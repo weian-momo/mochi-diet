@@ -159,6 +159,8 @@ section.view.on{display:block;animation:pop .35s ease}
 .seg{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line);overflow-x:auto;scrollbar-width:none}
 .seg button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;white-space:nowrap}
 .seg button.on{background:var(--peach)}
+.seg.sm{padding:4px;flex:none}
+.seg.sm button{min-height:34px;padding:0 12px;font-size:14px}
 .recipes{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .rc{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 0 var(--line)}
 .rc .hd{display:flex;gap:10px;align-items:center}
@@ -270,6 +272,11 @@ section.view.on{display:block;animation:pop .35s ease}
 .bcard{position:relative;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
 .bcard img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;cursor:zoom-in;background:var(--gray)}
 .bcard .cap2{padding:6px 8px;font-size:12px}
+.sweat{background:linear-gradient(160deg,#E3F4FF,#FFF 60%);margin-top:16px}
+.swgrid{grid-template-columns:repeat(3,1fr);gap:8px}
+.swgrid .bcard img{aspect-ratio:1/1}
+.swtag{font-size:12px}
+.swgrid .bcard .x{width:26px;height:26px;top:4px;right:4px}
 .bcard .x{position:absolute;top:6px;right:6px;width:30px;height:30px;background:rgba(75,58,51,.65);color:#fff}
 .bigupl{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:18px;border:2px dashed var(--peach2);background:#FFFBF6;font-weight:700;cursor:pointer}
 .bigupl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
@@ -413,6 +420,34 @@ section.view.on{display:block;animation:pop .35s ease}
 .plan.hl .lgo{grid-column:auto;justify-self:end}
 .plan.hl .pchk{display:grid;place-items:center}
 .help{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.6);text-decoration:none;font-size:16px}
+@media (max-width:430px){#todayLabel{display:none}}
+.sosbtn{display:grid;place-items:center;height:34px;padding:0 10px;border-radius:99px;background:#F0587E;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.grad{background:linear-gradient(135deg,#EDE4FF,#FFF4D6);margin-bottom:16px}
+.grad .big{font:700 40px Fredoka,sans-serif;line-height:1}
+.grad .gl{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.grad .bar{height:12px;border-radius:99px;background:#fff;overflow:hidden;margin:10px 0 4px;box-shadow:inset 0 0 0 2px var(--line)}
+.grad .bar i{display:block;height:100%;background:linear-gradient(90deg,#B9A3F0,#F0587E);border-radius:99px}
+.cheer{background:#fff;border-radius:14px;padding:8px 12px;margin-top:10px;font-size:14px}
+.sos h2{color:#E0457B}
+.sos .timer{font:700 44px Fredoka,sans-serif;text-align:center;margin:8px 0}
+.sos ul{margin:8px 0 0 18px;text-align:left;font-size:14px}
+.sos .why{background:#FFF4D6;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:left}
+.rate .score{font:700 48px Fredoka,sans-serif;text-align:center}
+.rate ul{margin:8px 0 0 18px;text-align:left;font-size:14px}
+.rate li{margin:4px 0}
+.recap .rg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.recap .rg div{background:var(--bg);border-radius:14px;padding:10px;text-align:center;font-size:13px}
+.recap .rg b{display:block;font:700 22px Fredoka,sans-serif}
+.menu .mrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 12px;margin-top:8px}
+.menu .mrow .e{font-size:28px}
+.menu .mrow small{display:block;color:#8A7266;font-size:12px;margin-top:2px}
+.menu .mrow .btn{min-height:36px;padding:0 12px;font-size:13px}
+.supp summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none}
+.supp summary::-webkit-details-marker{display:none}
+.supp h3{margin:12px 0 4px;font-size:15px}
+.supp li{margin:4px 0}
+.supp ul{margin:0 0 0 18px;font-size:14px}
+.vlink{font-size:13px;color:#E0457B;text-decoration:none;font-weight:700;margin-top:6px;display:inline-block}
 .howbar{display:block;margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--butter);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #EBC75F}
 .claims .lgo{align-self:flex-start;margin-top:4px;padding:0}
 .phtip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--butter);box-shadow:inset 0 0 0 2px #EBC75F}
@@ -444,7 +479,7 @@ section.view.on{display:block;animation:pop .35s ease}
 <header class="top">
   <div class="wrap brand">
     <h1>麻糬減脂小日記</h1>
-    <span class="row" style="gap:8px"><span class="sync" id="syncChip" role="status">📱 存在這台</span><span class="date" id="todayLabel"></span><a class="help" href="#learn" data-act="ltab" data-v="howto" aria-label="怎麼用">❓</a></span>
+    <span class="row" style="gap:8px"><span class="sync" id="syncChip" role="status">📱 存在這台</span><span class="date" id="todayLabel"></span><button class="sosbtn" data-act="sos" aria-label="我想爆吃">🚨 想爆吃</button><a class="help" href="#learn" data-act="ltab" data-v="howto" aria-label="怎麼用">❓</a></span>
   </div>
 </header>
 <nav class="tabs" aria-label="分頁">
@@ -1020,14 +1055,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    passes:  [{id,date,reason,demo?}]     reviews: {週一日期: {pick,demo?}}
    diary:   {日期: {b|l|d|s: {text, photos:[照片id]}, j:心得, mood, cheat:{v:'no'|'yes', text}, demo?}}
    body:    [{id,date,photo,kg,angle,note}]  體態照
+   sweat:   [{id,date,photo,tag,note}]  運動後的爆汗美照
    waist:   [{date, cm, demo?}]  腰圍          nsv: {勝利id: 達成日期}
    learn:   {read: {課id: 讀完日期}, plan: {日期: [打勾的安排id]}, why: 我的理由}
    meals 的 p = 蛋白質克數
    照片 id：'a:xxx' 是雲端照片，其他是存在這台 IndexedDB 的照片
    demo:true 的都是假資料，可一鍵清除
    ===================================================================== */
-const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
-const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'waist'];
+const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
+const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'waist'];
 let S;
 function load() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...blank(), ver: 1, ...JSON.parse(raw) }; } catch (e) {}  // 沒有 ver 的是舊版資料
@@ -1163,7 +1199,7 @@ const periodRecent = () => S.weights.some(w => isPeriod(w) && w.date >= addDays(
 // 🍡 歡迎回來：3 天以上沒有任何紀錄、今天也還沒記 → 不提斷掉，只給一件超小的事
 function lastActive() {
   const real = x => !x.demo;
-  const ds = [...S.weights, ...S.meals, ...S.lazy, ...S.moves, ...S.waist].filter(real).map(x => x.date)
+  const ds = [...S.weights, ...S.meals, ...S.lazy, ...S.moves, ...S.waist, ...S.sweat].filter(real).map(x => x.date)
     .concat(Object.keys(S.diary).filter(k => !S.diary[k].demo && diaryHas(k)));
   return ds.length ? ds.reduce((a, b) => a > b ? a : b) : null;
 }
@@ -1184,6 +1220,239 @@ function welcomeCard() {
     <button class="linkbtn" data-act="wbHide" style="margin-top:10px">今天先不要，明天再說</button>
   </div>`;
 }
+// 💗 鼓勵的話（每天換一句）
+const CHEERS = [
+  '你今天有打開 App，就已經贏過昨天想放棄的自己了。',
+  '體重是天氣，趨勢才是氣候。看粉色線就好 🌈',
+  '不用完美，只要比上週的你多做一點點。',
+  '你不是在減肥，你是在練習好好照顧自己。',
+  '慢慢來比較快。這次我們要走到終點。',
+  '每一杯沒喝的全糖，都在幫你存未來的漂亮。',
+  '你值得被好好對待，包括被你自己。',
+  '偷吃一餐不會胖，放棄才會。下一餐拉回來就好。',
+  '你已經做了很多人做不到的事：開始。',
+  '今天累的話，做 3 分鐘保底也是英雄 🦸‍♀️',
+  '肌肉在偷偷長，衣服會比體重計先告訴你。',
+  '把「我好胖」換成「我正在變好」。',
+  '那個穿上畢業服、笑得很燦爛的你，正在等你。',
+  '你流的每一滴汗，都在幫你畫線條 💦',
+  '喜歡自己，不用等到瘦下來那天。',
+  '記錄不是監視，是幫你看見自己有多努力。',
+  '想放棄的時候，回頭看看第 1 天的照片。',
+  '小小的習慣，會長成大大的改變 🌱',
+  '你不是一個人在努力，麻糬一直都在 🍡',
+  '明天的你，會謝謝今天沒放棄的你。'
+];
+const cheerToday = (k = 0) => CHEERS[(Math.floor(Date.now() / 864e5) + k) % CHEERS.length];
+
+// 🎓 目標日（例如畢業典禮）倒數
+function slopePerWeek() {   // 最近 4 週 7 日平均的變化（kg / 週），資料不夠就回 null
+  const list = sortedW().filter(w => !w.demo); if (list.length < 3) return null;
+  const avg = ma7(list), last = list.at(-1), cut = addDays(last.date, -28);
+  let i = list.findIndex(w => w.date >= cut); if (i < 0 || i === list.length - 1) return null;
+  const days = (toDate(last.date) - toDate(list[i].date)) / 864e5; if (days < 7) return null;
+  return (avg.at(-1) - avg[i]) / days * 7;
+}
+function gradPlan() {
+  const p = S.profile; if (!p.gradDate) return null;
+  const t = today(), days = Math.round((toDate(p.gradDate) - toDate(t)) / 864e5);
+  if (days < 0) return { days, past: true };
+  const weeks = Math.max(days / 7, 0.1), cur = currentKg();
+  const safe = Math.max(FINAL_GOAL, Math.round((cur - weeks * 0.75) * 10) / 10);   // 每週 0.5～1 kg 的中間值
+  const target = p.gradKg || safe;
+  const need = (cur - target) / weeks, sl = slopePerWeek();
+  const proj = sl === null ? null : cur + sl * weeks;
+  const lv = LEVELS.findIndex(l => target <= l.to + 0.05);
+  return { days, weeks, cur, target, safe, need, sl, proj, lvDone: LEVELS.filter(l => target <= l.to + 0.05).length };
+}
+function gradCard() {
+  const p = S.profile, g = gradPlan();
+  if (!g) return `<div class="card grad">
+    <h2>🎓 有沒有一個想瘦下來的日子？</h2>
+    <p class="muted" style="margin:4px 0 10px">例如畢業典禮、旅行、生日。麻糬會幫你倒數，算出健康又做得到的速度。</p>
+    <div class="row"><input type="date" id="gdDate" class="txt" min="${addDays(today(), 14)}" style="flex:1 1 160px;font-size:16px"><button class="btn pink" data-act="gradSet">開始倒數</button></div>
+  </div>`;
+  if (g.past) return '';
+  const pct = clamp((p.start - g.cur) / Math.max(0.1, p.start - g.target) * 100, 0, 100);
+  const tooFast = g.need > 1.0;
+  const st = g.sl === null ? '' : g.proj <= g.target + 0.3 ? '🟢 照現在的速度，<b>趕得上！</b>' : g.sl < -0.2 ? '🟡 有在往下，再多一點點就趕得上' : '🟠 這幾週比較慢，挑一個小習慣加強就好';
+  return `<div class="card grad">
+    <div class="gl">
+      <div style="text-align:center"><div class="big">${g.days}</div><small class="muted">天</small></div>
+      <div><b>🎓 距離 ${pdate(p.gradDate)}</b><br>
+        ${hid() ? `<span class="muted">目標：Lv.${Math.max(1, g.lvDone)} 附近</span>` : `<span>目標 <b class="num">${fmt(g.target)}</b> kg・還差 <b class="num">${fmt(Math.max(0, g.cur - g.target))}</b> kg</span><br><span class="muted">每週約 ${fmt(Math.max(0, g.need))} kg${tooFast ? '（有點快）' : ''}</span>`}</div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${st ? `<p style="font-size:14px;margin-top:6px">${st}</p>` : ''}
+    ${tooFast && !hid() ? '<p class="muted" style="font-size:13px;margin-top:4px">⚠️ 每週超過 1 kg 很容易掉肌肉、復胖。建議把這天的目標調低一點，之後繼續往最終目標走。到「設定」可以改。</p>' : ''}
+    <div class="cheer">💗 ${cheerToday()}</div>
+  </div>`;
+}
+
+// 📈 這週的變化（每 7 天自動跳一次，也可以自己點開）
+function recapModal() {
+  const t = today(), from = addDays(t, -6), inW = x => x.date >= from && x.date <= t;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(from, i)).filter(d => dayState(d) === 'ok').length;
+  const w = sortedW().filter(x => !x.demo), wk = w.filter(inW);
+  const prevW = w.filter(x => x.date < from).at(-1);
+  const dW = wk.length && (prevW || wk.length > 1) ? wk.at(-1).kg - (prevW || wk[0]).kg : null;
+  const tot = w.length ? w.at(-1).kg - S.profile.start : null;
+  const ws = [...S.waist].filter(x => !x.demo).sort((a, b) => a.date.localeCompare(b.date));
+  const dWaist = ws.length > 1 ? ws.at(-1).cm - ws[0].cm : null;
+  const stars = S.moves.filter(x => !x.demo && inW(x)).reduce((a, m) => a + (m.stars || 0), 0);
+  const sw = S.sweat.filter(inW).length, nsv = Object.keys(S.nsv || {}).length;
+  const kgTxt = v => v === null ? '—' : hid() ? (v < -0.05 ? '往下 ↓' : v > 0.05 ? '小上升' : '持平') : (v > 0 ? '+' : '') + fmt(v) + ' kg';
+  const head = dW !== null && dW < -0.05 ? '這週有往下走，你好棒 🎉' : days >= 5 ? '這週你超穩定，習慣正在長出來 🌱' : days >= 1 ? '這週有打開、有記錄，就是在前進 💗' : '休息了一下也沒關係，今天重新開始 🍡';
+  S.recapLast = t; save();
+  modal(`<div class="recap"><div style="font-size:48px;text-align:center">📈</div>
+    <h2 style="text-align:center">${head}</h2>
+    <div class="rg">
+      <div><b>${days} / 7</b>有記錄的天數</div>
+      <div><b>${kgTxt(dW)}</b>這週體重</div>
+      <div><b>${kgTxt(tot)}</b>從開始到現在</div>
+      <div><b>${dWaist === null ? '—' : hid() ? (dWaist < 0 ? '變細了' : '持平') : (dWaist > 0 ? '+' : '') + fmt(dWaist) + ' cm'}</b>腰圍變化</div>
+      <div><b>⭐ ${stars}</b>這週運動星星</div>
+      <div><b>${sw ? `💦 ${sw}` : nsv ? `🌟 ${nsv}` : '🔥 ' + streak()}</b>${sw ? '爆汗美照' : nsv ? '非體重勝利' : '連續天數'}</div>
+    </div>
+    <div class="cheer" style="background:var(--bg)">💗 ${cheerToday(3)}</div>
+    <div class="row" style="justify-content:center;margin-top:14px"><a class="btn ghost" href="#body" data-act="close">看體態對比</a><button class="btn pink" data-act="close">繼續加油</button></div></div>`);
+}
+
+// 🚨 爆食警報：先停 10 分鐘
+let sosT = null, sosLeft = 0;
+function sosOpen() {
+  const g = gradPlan(), why = (S.learn?.why || '').trim();
+  clearInterval(sosT); sosLeft = 600;
+  modal(`<div class="sos" style="text-align:center">
+    <div style="font-size:52px">😤</div>
+    <h2>等一下！麻糬要生氣了喔！</h2>
+    <p style="margin-top:6px">想爆吃的感覺，<b>10 分鐘後通常就會退一半</b>。先跟我撐 10 分鐘，撐完你想吃再說。</p>
+    <div class="timer num" id="sosClock">10:00</div>
+    ${g && !g.past ? `<p>🎓 再 <b>${g.days} 天</b>就是你的目標日。<br>現在這一口，值得換掉那天的笑容嗎？</p>` : ''}
+    ${why ? `<div class="why">📝 你當初寫下的理由：<br><b>「${esc(why)}」</b></div>` : ''}
+    <p style="margin-top:10px;font-size:14px">🧮 一份炸雞排＋全糖珍奶 ≈ 1,300 大卡 ≈ <b>快走 4 小時</b>才消得掉。</p>
+    <p style="margin-top:10px;text-align:left"><b>現在馬上做一件：</b></p>
+    <ul><li>💧 灌一大杯水（常常其實是渴）</li><li>🪥 去刷牙（刷完就不想吃了）</li><li>🚶‍♀️ 出門走 10 分鐘，離開廚房和外送 App</li><li>📱 傳訊息給朋友、洗個熱水澡</li><li>🥚 真的餓：茶葉蛋、無糖優格、毛豆、小黃瓜，選一個</li></ul>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn pink" data-act="sosWin">💪 我撐過去了！</button>
+      <button class="btn ghost" data-act="sosAte">還是吃了…</button>
+    </div></div>`);
+  sosT = setInterval(() => {
+    const el = $('#sosClock'); if (!el) { clearInterval(sosT); return; }
+    sosLeft--; el.textContent = sosLeft > 0 ? `${Math.floor(sosLeft / 60)}:${pad(sosLeft % 60)}` : '撐過了 🎉';
+    if (sosLeft <= 0) clearInterval(sosT);
+  }, 1000);
+}
+
+// 🍱 每日菜單：一個健康餐盒分兩餐，晚上再炒一份青菜＋一份蛋白質（每天換）
+const MENU_BREAKFAST = [
+  { e:'🥛', n:'無糖豆漿＋茶葉蛋 2 顆', p:20 }, { e:'🍠', n:'小地瓜＋水煮蛋 2 顆＋無糖茶', p:13 },
+  { e:'🥣', n:'無糖優格＋半根香蕉＋一小把堅果', p:12 }, { e:'🥪', n:'超商雞胸三明治＋無糖豆漿', p:25 },
+  { e:'🍙', n:'鮪魚飯糰 1 個＋茶葉蛋', p:15 }, { e:'🥚', n:'蛋餅不加醬＋無糖豆漿', p:16 }, { e:'🍌', n:'香蕉＋高蛋白牛奶', p:20 }
+];
+const MENU_BOX = [
+  { e:'🍗', n:'舒肥雞胸餐盒', tip:'醬汁另外放，沾一點就好' }, { e:'🐟', n:'烤鮭魚餐盒', tip:'鮭魚的好油對皮膚很好' },
+  { e:'🥩', n:'骰子牛／牛肉餐盒', tip:'牛肉有鐵，生理期前後特別推薦' }, { e:'🍖', n:'嫩煎雞腿餐盒', tip:'雞皮可以分給別人或拿掉' },
+  { e:'🐠', n:'鹽烤鯖魚餐盒', tip:'鯖魚 Omega-3 很多，一週吃 2 次魚' }, { e:'🦐', n:'蝦仁／海鮮餐盒', tip:'蝦仁低脂高蛋白' },
+  { e:'🐷', n:'豬里肌餐盒', tip:'選里肌、避開三層肉和炸豬排' }, { e:'🥢', n:'豆腐／毛豆素食餐盒', tip:'豆類蛋白質，換換口味' }
+];
+const MENU_VEG = ['蒜炒高麗菜', '清炒地瓜葉', '蒜炒菠菜', '蒜炒綠花椰', '炒小白菜', '炒空心菜', '炒青江菜', '炒四季豆', '炒鴻喜菇＋金針菇', '炒櫛瓜', '炒豆芽菜', '炒A菜', '番茄炒高麗菜', '炒甜椒＋洋蔥'];
+const MENU_PROT = [
+  { n:'炒蛋 2 顆', p:13 }, { n:'板豆腐半盒（煎或炒）', p:12 }, { n:'蝦仁 100g', p:20 }, { n:'雞胸肉絲 100g', p:23 },
+  { n:'豬里肌肉片 100g', p:21 }, { n:'毛豆仁 100g', p:13 }, { n:'牛肉片 100g', p:20 }, { n:'鯛魚片 100g', p:19 }
+];
+let menuShift = 0;
+function menuFor(d, k = 0) {
+  const n = Math.round(toDate(d) / 864e5) + k, pick = (a, m = 1) => a[((n * m) % a.length + a.length) % a.length];
+  return { br: pick(MENU_BREAKFAST), box: pick(MENU_BOX, 3), veg: pick(MENU_VEG, 5), prot: pick(MENU_PROT, 3) };
+}
+function menuCard(compact) {
+  const t = today(), m = menuFor(t, menuShift), eaten = onDay(S.meals, t).map(x => x.rid);
+  const boxP = 18, total = m.br.p + boxP * 2 + m.prot.p, goal = S.profile.protein || 80;
+  const row = (id, e, title, sub, p) => `<div class="mrow"><span class="e">${e}</span><span><b>${title}</b><small>${sub}</small></span>
+    ${eaten.includes(id) ? '<span class="muted" style="font-size:13px">✓ 記好了</span>' : `<button class="btn sm ghost" data-act="menuEat" data-id="${id}" data-n="${esc(title)}" data-e="${e}" data-p="${p}">吃了</button>`}</div>`;
+  return `<div class="card menu ${compact ? 'mt' : ''}">
+    <div class="hrow"><h2>🍱 今日菜單</h2><button class="linkbtn" data-act="menuShuffle">換一組 🔄</button></div>
+    <p class="muted" style="margin-top:4px">一個健康餐盒分兩餐，晚上再炒一份青菜＋蛋白質。</p>
+    ${row('mb', m.br.e, '早餐：' + m.br.n, `蛋白質約 ${m.br.p}g`, m.br.p)}
+    ${row('m1', m.box.e, '午餐：' + m.box.n + '（吃一半）', `${m.box.tip}・飯選糙米或地瓜更好`, boxP)}
+    ${row('m2', '🍳', '晚餐：餐盒另一半＋' + m.veg + '＋' + m.prot.n, `先炒${m.prot.n.replace(/ .*/, '')}盛起來，再炒青菜，最後拌在一起，鹽一小撮就好`, boxP + m.prot.p)}
+    <p style="margin-top:10px;font-size:14px">💪 這樣一天蛋白質約 <b>${total}g</b>${total >= goal ? '，有達標 🎉' : `，離目標 ${goal}g 還差一點，可以加一杯無糖豆漿`}</p>
+    ${compact ? '<a class="linkbtn" href="#food" style="display:inline-block;margin-top:6px">看保健食品建議和更多食譜 →</a>' : ''}
+  </div>`;
+}
+function suppCard() {
+  return `<details class="card supp mt"><summary>💊 保健食品要吃嗎？（點開看）</summary>
+    <p style="margin-top:10px"><b>先說結論：吃對食物是第一名。</b>保健食品是「補不足」，<b>不會幫你瘦</b>。下面是一般常見的建議，買之前最好問一下藥師或醫師，有在吃藥的人更要先問。</p>
+    <h3>✅ 可以考慮的</h3>
+    <ul>
+      <li><b>蛋白粉（乳清或植物蛋白）</b>：常常吃不到蛋白質目標再用。一匙約 20～25g，選無糖、成分單純的。<b>它是食物，不是減肥藥</b>。</li>
+      <li><b>維生素 D</b>：台灣很多人不足，尤其很少曬太陽的人。常見是每天 800～1000 IU。最好先抽血檢查。</li>
+      <li><b>魚油（Omega-3）</b>：如果一週吃魚少於 2 次再考慮。</li>
+      <li><b>鐵</b>：生理期量多、常常很累或頭暈，可能是缺鐵。<b>一定要先抽血（看鐵蛋白）再補</b>，亂補會胃痛、便秘。</li>
+      <li><b>鈣</b>：如果很少喝奶、吃豆腐和深綠色蔬菜。</li>
+      <li><b>膳食纖維（洋車前子）</b>：青菜吃不夠或便秘時，要配大量的水。</li>
+    </ul>
+    <h3>🚫 不要碰的</h3>
+    <ul>
+      <li>減肥藥、「燃脂」「阻斷澱粉」「排油」膠囊，尤其是網路代購的（常被驗出違法西藥，會傷心臟）</li>
+      <li>瀉藥、排毒茶、利尿劑：掉的是水，不是脂肪，還會傷腸胃</li>
+      <li>號稱「不用運動、不用節食就能瘦」的任何東西</li>
+    </ul>
+    <h3>🩺 最推薦的一件事</h3>
+    <p style="font-size:14px">到家醫科或新陳代謝科做一次<b>抽血健檢</b>（血糖、血脂、甲狀腺、維生素 D、鐵蛋白）。知道自己缺什麼再補，最省錢也最安全。也可以掛「營養諮詢」，請營養師幫你排專屬菜單。</p>
+  </details>`;
+}
+// 🍡 麻糬營養師：看你寫的三餐打分數（看關鍵字判斷）
+const FOOD_BAD = [
+  [/炸|雞排|鹽酥|薯條|炸雞|甜不辣|天婦羅|酥/, '油炸', '炸物換成烤、滷、蒸的，熱量差一半'],
+  [/珍奶|珍珠|奶茶|全糖|半糖|奶蓋|可樂|汽水|含糖|多多/, '含糖飲料', '飲料降一格甜度，或換無糖茶、氣泡水'],
+  [/蛋糕|甜點|餅乾|巧克力|冰淇淋|蛋塔|甜甜圈|鬆餅|布丁|糖果|麵包|可頌/, '甜點', '甜點留到運動完、一週一次，吃小份就好'],
+  [/泡麵|洋芋片|零食|速食|麥當勞|肯德基|披薩|漢堡|鹹酥|宵夜|滷味加|乾麵|炒飯|炒麵/, '高油加工', '下次挑有「看得到原形肉和菜」的選項'],
+  [/吃到飽|火鍋.*(肉片|沙茶)|大份|加大|兩碗|續碗/, '份量偏大', '吃到 8 分飽就停，先吃菜和肉，飯最後']
+];
+const FOOD_GOOD = [
+  [/雞胸|雞肉|雞腿|蛋|豆腐|豆漿|豆干|魚|鮭|鯖|蝦|牛肉|豬里肌|優格|毛豆|鷹嘴豆|起司/, '蛋白質'],
+  [/青菜|蔬菜|沙拉|花椰|高麗|菠菜|地瓜葉|燙青菜|番茄|小黃瓜|菇|木耳|海帶|蘿蔔/, '蔬菜'],
+  [/無糖|黑咖啡|美式|綠茶|烏龍|麥茶|水/, '無糖飲'],
+  [/地瓜|糙米|燕麥|五穀|玉米|南瓜|馬鈴薯/, '好澱粉'],
+  [/蒸|滷|燙|烤|水煮|清燉|涼拌/, '好的烹調']
+];
+function rateDay(d) {
+  const e = S.diary[d] || {}, texts = MEAL_SLOTS.map(m => e[m.id]?.text || '').join('｜') + '｜' + onDay(S.meals, d).map(m => m.name).join('｜');
+  const filled = MEAL_SLOTS.filter(m => slotFilled(d, m.id)).length + (onDay(S.meals, d).length ? 1 : 0);
+  if (!texts.replace(/｜/g, '').trim()) return null;
+  const bad = FOOD_BAD.filter(([r]) => r.test(texts)), good = FOOD_GOOD.filter(([r]) => r.test(texts));
+  const prot = proteinOn(d), goal = S.profile.protein || 80;
+  let score = 62 + good.length * 7 - bad.length * 9 + (prot >= goal * .8 ? 8 : 0) + (e.cheat?.v === 'no' ? 5 : 0);
+  score = clamp(Math.round(score), 30, 100);
+  const tips = [];
+  bad.forEach(([, n, tip]) => tips.push(`⚠️ 看到<b>${n}</b>：${tip}`));
+  if (!good.some(g => g[1] === '蛋白質')) tips.push('💪 今天蛋白質好像不太夠：每餐加一份「手掌大」的肉、蛋、豆腐或魚');
+  if (!good.some(g => g[1] === '蔬菜')) tips.push('🥦 沒看到蔬菜：每餐先吃一個拳頭的青菜，比較飽、也比較不會想吃甜的');
+  if (!good.some(g => g[1] === '無糖飲') && !bad.some(b => b[1] === '含糖飲料')) tips.push('💧 記得喝水，想喝飲料就選無糖茶');
+  if (!tips.length) tips.push('🌟 組合很漂亮！維持這個樣子就好，不用再減更多');
+  const praise = good.map(g => g[1]);
+  const pick = RECIPES.filter(r => (r.p || 0) >= 20);
+  const rec = pick.length ? pick[(Math.floor(Date.now() / 864e5) + d.length) % pick.length] : RECIPES[0];
+  return { score, tips: tips.slice(0, 4), praise, rec, filled };
+}
+function rateModal() {
+  const d = diaryDay || today(), r = rateDay(d);
+  if (!r) { modal(`<div class="rate" style="text-align:center"><div style="font-size:48px">🍡</div><h2>還沒有東西可以評分</h2><p class="muted">先在三餐寫下吃了什麼（隨便寫幾個字就好），再讓麻糬幫你看看。</p><button class="btn pink" data-act="close" style="margin-top:12px">好</button></div>`); return; }
+  const face = r.score >= 85 ? '🌟 超棒' : r.score >= 70 ? '👍 不錯' : r.score >= 55 ? '🌱 還可以更好' : '🫂 沒關係，明天拉回來';
+  modal(`<div class="rate"><div style="text-align:center"><span class="lv">麻糬營養師</span><div class="score">${r.score}</div><b>${face}</b></div>
+    ${r.praise.length ? `<p style="margin-top:10px">👏 做得好的地方：${[...new Set(r.praise)].join('、')}</p>` : ''}
+    <p style="margin-top:10px"><b>調整建議：</b></p><ul>${r.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+    <p style="margin-top:10px">🍽️ <b>下一餐推薦：</b>${r.rec.e} ${r.rec.n}<br><span class="muted" style="font-size:13px">${r.rec.how}</span></p>
+    <p class="muted" style="font-size:12px;margin-top:10px">麻糬是看你寫的字判斷的，寫越清楚越準（例如「雞腿便當、飯半碗、無糖綠茶」）。${r.filled < 2 ? '今天記得比較少，分數只是參考喔。' : ''}</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><a class="btn ghost" href="#food" data-act="close">看更多食譜</a><button class="btn pink" data-act="close">知道了</button></div></div>`);
+}
+
+// 🗑️ 防呆：重要操作前先存一份「後悔藥」，7 天內可以復原
+const UNDO_KEY = 'mochi-diet.undo';
+function snapshot(why) { try { localStorage.setItem(UNDO_KEY, JSON.stringify({ at: today(), why, data: clone(S) })); } catch (e) {} }
+function undoInfo() { try { const u = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); return u && u.at >= addDays(today(), -7) ? u : null; } catch (e) { return null; } }
 function plateauCard() {
   const pi = plateauInfo();
   if (!pi || (S.plateauHide && S.plateauHide >= today())) return '';
@@ -1218,6 +1487,7 @@ function badges() {
     { e: '🐣', t: '第一次記錄', ok: S.weights.length > 0 },
     ...LEVELS.map((l, i) => ({ e: l.e, t: `Lv.${i + 1} ${l.name}`, ok: S.weights.length > 0 && lv > i })),
     { e: '🔥', t: '連續 7 天', ok: st >= 7 },
+    { e: '🏆', t: '打敗爆食怪', ok: (S.sosWins || 0) >= 1 },
     { e: '🌟', t: '3 個非體重勝利', ok: Object.keys(S.nsv || {}).length >= 3 },
     { e: '🎫', t: '請假後回來', ok: S.passes.some(p => dayState(addDays(p.date, 1)) === 'ok') }
   ];
@@ -1291,6 +1561,7 @@ function rDash() {
   $('#v-dash').innerHTML = `
     ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
+    ${gradCard()}
     ${backupNudge()}
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
 
@@ -1349,6 +1620,7 @@ function rDash() {
     ${learnDashCard()}
     ${proteinCard(true)}
 
+    <button class="btn ghost mt" data-act="recap" style="width:100%">📈 看看我這週的變化</button>
     <div class="stats mt">
       <a href="#keep" class="stat"><span class="num">🔥 ${streak()}</span><small>連續天數</small></a>
       <a href="#move" class="stat"><span class="num">⭐ ${totalStars()}</span><small>星星</small></a>
@@ -1406,7 +1678,8 @@ function rWeight() {
       </div>
     </div>
     <div class="card mt">
-      <div class="hrow"><h2>趨勢圖</h2><span class="muted">粉色虛線＝7 日平均${S.weights.some(isPeriod) ? '・🩸 實心粉點＝生理期' : ''}</span></div>
+      <div class="hrow"><h2>趨勢圖</h2><div class="seg sm" role="tablist">${CHART_MODES.map(([v, t]) => `<button class="${chartMode === v ? 'on' : ''}" data-act="chartMode" data-v="${v}" role="tab" aria-selected="${chartMode === v}">${t}</button>`).join('')}</div></div>
+      <p class="muted" style="font-size:13px;margin:4px 0 6px">${chartMode === 'd' ? `最近 30 天・粉色虛線＝7 日平均${S.weights.some(isPeriod) ? '・🩸 實心粉點＝生理期' : ''}` : chartMode === 'w' ? '最近 12 週，每一點是那一週的平均' : chartMode === 'm' ? '最近 12 個月，每一點是那個月的平均' : '每一點是那一年的平均'}</p>
       <div class="chartbox"><canvas id="wChart" aria-label="體重趨勢圖"></canvas></div>
       <div class="tip ${tip === WATER_TIP || tip === PERIOD_TIP ? 'water' : ''}" style="margin-top:14px">${tip}</div>
     </div>
@@ -1449,13 +1722,26 @@ function nsvCard() {
     <div class="nsv">${NSV_LIST.map(x => `<button class="chip ${n[x.id] ? 'on' : ''}" data-act="nsv" data-id="${x.id}" aria-pressed="${!!n[x.id]}">${x.e} ${x.t}${n[x.id] ? ` ✓ <small>${md(n[x.id])}</small>` : ''}</button>`).join('')}</div>
   </div>`;
 }
-function drawChart(list) {
+// 📊 趨勢圖切換：天／週／月／年（週以上用平均，比較看得出方向）
+const CHART_MODES = [['d', '天'], ['w', '週'], ['m', '月'], ['y', '年']];
+let chartMode = 'd';
+function chartBuckets(list, mode) {
+  const key = mode === 'w' ? w => weekStart(w.date) : mode === 'm' ? w => w.date.slice(0, 7) : w => w.date.slice(0, 4);
+  const g = new Map();
+  list.forEach(w => { const k = key(w); g.has(k) ? g.get(k).push(w.kg) : g.set(k, [w.kg]); });
+  const out = [...g.entries()].map(([k, v]) => ({ k, kg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length }));
+  const label = mode === 'w' ? k => md(k) + ' 週' : mode === 'm' ? k => `${+k.slice(5)} 月${k.slice(0, 4) !== today().slice(0, 4) ? `('${k.slice(2, 4)})` : ''}` : k => k + ' 年';
+  return out.slice(mode === 'y' ? 0 : -12).map(x => ({ ...x, label: label(x.k) }));
+}
+function drawChart(all) {
+  if (chartMode !== 'd') return drawAvgChart(all);
+  const list = all.filter(w => w.date >= addDays(today(), -29));
   const cv = $('#wChart');
   if (!cv) return;
   chart && chart.destroy();
   if (!window.Chart) { cv.parentElement.innerHTML = '<p class="muted">圖表需要網路才能載入，資料仍然安全保存。</p>'; return; }
   if (!list.length) { cv.parentElement.innerHTML = '<p class="muted">記下第一筆體重，這裡就會長出趨勢線 🌱</p>'; return; }
-  const vals = list.map(w => w.kg), avg = ma7(list);
+  const vals = list.map(w => w.kg), avg = ma7(all).slice(all.length - list.length);
   chart = new Chart(cv, {
     type: 'line',
     data: {
@@ -1478,11 +1764,35 @@ function drawChart(list) {
   });
 }
 
+function drawAvgChart(all) {
+  const cv = $('#wChart'); if (!cv) return;
+  chart && chart.destroy();
+  if (!window.Chart) { cv.parentElement.innerHTML = '<p class="muted">圖表需要網路才能載入，資料仍然安全保存。</p>'; return; }
+  const b = chartBuckets(all, chartMode);
+  if (!b.length) { cv.parentElement.innerHTML = '<p class="muted">記下第一筆體重，這裡就會長出趨勢線 🌱</p>'; return; }
+  const vals = b.map(x => x.kg);
+  chart = new Chart(cv, {
+    type: 'line',
+    data: { labels: b.map(x => x.label), datasets: [{ label: chartMode === 'w' ? '每週平均' : chartMode === 'm' ? '每月平均' : '每年平均', data: vals, borderColor: '#F0587E', backgroundColor: 'rgba(240,88,126,.12)', fill: true, pointBackgroundColor: '#fff', pointBorderColor: '#F0587E', pointBorderWidth: 3, pointRadius: 6, tension: .35 }] },
+    options: {
+      maintainAspectRatio: false,
+      animation: { duration: 600 },
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: c => hid() ? `${b[c.dataIndex].n} 筆紀錄` : `平均 ${fmt(c.parsed.y)} kg（${b[c.dataIndex].n} 筆）` } } },
+      scales: { y: { min: Math.floor(Math.min(...vals) - 1.5), max: Math.ceil(Math.max(...vals) + 1), grid: { color: '#F5EADF' }, ticks: { display: !hid(), font: { family: 'Fredoka' } } },
+        x: { grid: { display: false }, ticks: { font: { family: 'Fredoka' }, maxRotation: 0, autoSkip: true } } }
+    }
+  });
+}
+
 let scene = 'cvs', flavor = 'all';
 function rFood() {
   const t = today(), meals = onDay(S.meals, t);
   const shown = RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor));
   $('#v-food').innerHTML = `
+    ${menuCard(false)}
+    ${suppCard()}
+    <div class="mt"></div>
     ${proteinCard(false)}
     <div class="card mt" style="margin-bottom:16px">
       <div class="hrow"><h2>今日餐點紀錄</h2><span class="muted">80% 靠吃，選對就贏一半</span></div>
@@ -1525,6 +1835,7 @@ function rMove() {
       </div>
       <p style="margin-top:6px">零裝備、不流大汗也算數。做完按一下就拿星星，其他類別也都可以做。</p>
     </div>
+    ${sweatCard()}
     <div class="knee ${knee ? 'on' : ''}">
       <div><b>🦵 ${knee ? '護膝模式開啟中' : '今天膝蓋不舒服？'}</b><br><span class="muted">${knee ? '只顯示不傷膝蓋的動作，明天會自動關掉。痛超過幾天請看醫師。' : '開啟後只顯示坐著、躺著、水中這類不傷膝蓋的動作。'}</span></div>
       <button class="btn sm ${knee ? 'ghost' : ''}" data-act="knee">${knee ? '關掉護膝模式' : '開啟護膝模式'}</button>
@@ -1538,6 +1849,7 @@ function rMove() {
             <div class="t"><span class="e">${m.e}</span><h3>${m.n}</h3><span class="min">${m.m} 分・⭐${m.star}</span></div>
             ${m.knee === 1 ? '<span class="kn">🦵 護膝友善</span>' : ''}
             <p class="muted">${m.d}</p>
+            ${m.timer ? '' : `<a class="vlink" href="${ytLink(m.n + ' 教學 初學者')}" target="_blank" rel="noopener">▶ 看教學影片</a>`}
             <button class="btn sm ${ok ? 'ghost' : m.timer ? 'pink' : ''}" style="align-self:flex-start;margin-top:auto" data-act="${m.timer && !ok ? 'floor' : 'move'}" data-id="${m.id}">
               ${ok ? '✓ 做完了（點我取消）' : m.timer ? '⏱️ 開始 3 分鐘' : `做完了 ＋${m.star}⭐`}</button>
           </div>`; }).join('')}</div>
@@ -1546,6 +1858,7 @@ function rMove() {
       <div class="hrow"><h2>🎀 星星貼紙簿</h2><span class="muted">${next ? `再 ${next.at - stars} 顆解鎖 ${next.e}` : '全部收集完成！'}</span></div>
       <div class="stickers">${STICKERS.map(s => `<div class="sk ${stars >= s.at ? 'on' : ''}"><span class="e">${s.e}</span>${stars >= s.at ? s.n : `⭐ ${s.at}`}</div>`).join('')}</div>
     </div>`;
+  fillPhotos();
 }
 
 /* ---------- 📚 學堂：每日安排、觀念小課、器械教學 ---------- */
@@ -1575,9 +1888,15 @@ const nextLesson = () => LESSONS.find(l => !ensureLearn().read[l.id]);
 function learnDashCard() {
   const n = nextLesson(), a = ensureLearn().plan[today()] || [], pl = planToday(), core = pl.filter(x => x.core);
   const cd = core.filter(x => a.includes(x.id)).length;
+  const dayN = Math.floor(Date.now() / 864e5), li = Math.min(levelIndex(), VIDEO_LEVELS.length - 1);
+  const vl = (VIDEO_LEVELS.find(v => v.lv === li) || VIDEO_LEVELS[0]).list, vid = vl[dayN % vl.length];
+  const rp = RECIPES.filter(r => (r.p || 0) >= 15), rec = rp.length ? rp[dayN % rp.length] : RECIPES[dayN % RECIPES.length];
   return `<div class="card mt learnmini">
+    <div style="grid-column:1/-1;font-weight:700">📖 今天看這些就好</div>
     <a href="#learn" data-act="ltab" data-v="plan"><span class="e">🗓️</span><span><b>今日安排</b><br><small class="muted">核心 ${cd} / ${core.length}${cd === core.length ? '・完成 💗' : ''}</small></span></a>
     <a href="#learn" data-act="ltab" data-v="lesson"><span class="e">${n ? n.e : '🎓'}</span><span><b>${n ? '今日一課' : '小課全部讀完'}</b><br><small class="muted">${n ? n.t : '可以隨時回去複習'}</small></span></a>
+    <a href="${ytLink(vid.q)}" target="_blank" rel="noopener"><span class="e">🎬</span><span><b>今日影片</b><br><small class="muted">${vid.who}・${vid.what}</small></span></a>
+    <a href="#food"><span class="e">🍱</span><span><b>今日菜單</b><br><small class="muted">${menuFor(today()).box.n}＋${menuFor(today()).veg}</small></span></a>
   </div>`;
 }
 
@@ -1984,6 +2303,7 @@ function rDiary() {
           ${photos.length < PHOTOS_PER_MEAL ? `<label class="upl"><span>📷</span>拍照／上傳<input type="file" accept="image/*" multiple data-photo="${m.id}" aria-label="上傳${m.t}照片"></label>` : ''}
         </div>
       </div>`; }).join('')}</div>
+    <button class="btn pink mt" data-act="rateDay" style="width:100%">🍡 請麻糬營養師幫${d === t ? '今天' : '這天'}打分數</button>
     ${diaryExtras(d, e)}
     <p class="muted mt">${Sync.ready ? '☁️ 文字和照片會同步到你的 Claude 帳號，手機和電腦打開都看得到。' : '📦 目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步到其他裝置。'}</p>`;
   fillPhotos();
@@ -2146,6 +2466,8 @@ function rKeep() {
         <label>目標體重 kg<input id="sG" class="txt" type="number" step="0.1" value="${FINAL_GOAL}"></label>
         <label>每月請假券<input id="sP" class="txt" type="number" min="0" max="10" value="${p.passPerMonth}"></label>
         <label>每日蛋白質目標 g<input id="sPr" class="txt" type="number" min="30" max="200" value="${p.protein || 80}"></label>
+        <label>🎓 目標日（例如畢業）<input id="sGd" class="txt" type="date" value="${p.gradDate || ''}"></label>
+        <label>目標日想到幾 kg（空白＝麻糬幫你算）<input id="sGk" class="txt" type="number" step="0.1" value="${p.gradKg || ''}" placeholder="${(() => { const g = gradPlan(); return g && !g.past ? fmt(g.safe) : ''; })()}"></label>
       </div>
       <div class="toggles">
         <div><span><b>🙈 不想看數字</b><br><span class="muted">只看趨勢和關卡進度，藏起公斤數</span></span>
@@ -2174,6 +2496,7 @@ function rKeep() {
         <button class="btn ghost" data-act="photosPrep"><i data-lucide="image-down"></i>體態照存到相簿</button>
       </div>`}
       <p class="muted" style="margin-top:8px;font-size:13px">${S.lastBackup ? `上次備份：${S.lastBackup}` : '還沒備份過，建議每週備份一次 🌱'}</p>
+      ${undoInfo() ? `<p style="margin-top:8px;font-size:13px">🩹 ${undoInfo().at} 做過「${esc(undoInfo().why)}」。按錯了？<button class="linkbtn" data-act="undo">復原到那之前</button></p>` : ''}
     </div>
     ${remindCard()}`;
 }
@@ -2205,6 +2528,7 @@ function rSetup() {
       <p class="muted" id="suHint" style="margin-top:8px;font-size:13px">目標不用一次定很低，之後在「堅持」頁的設定隨時可以改。</p>
       <button class="btn pink" data-act="setupGo" style="width:100%;margin-top:14px">開始冒險 ✨</button>
       <p class="muted" style="margin-top:12px;font-size:13px;text-align:center">有之前的備份？<button class="lgo" data-act="restoreOpen">從備份還原</button></p>
+      ${undoInfo() ? `<p style="margin-top:8px;font-size:14px;text-align:center">🩹 剛剛不小心清空了？<button class="lgo" data-act="undo">復原到清空之前</button></p>` : ''}
     </div>`;
   $('#suH').addEventListener('input', () => {
     const h = parseFloat($('#suH').value) / 100;
@@ -2494,7 +2818,7 @@ function remindCard() {
 }
 // 📷 所有照片 id（體態照＋三餐照）
 function allPhotoIds() {
-  const ids = S.body.map(x => x.photo);
+  const ids = [...S.body, ...S.sweat].map(x => x.photo);
   for (const d in S.diary) MEAL_SLOTS.forEach(m => (S.diary[d][m.id]?.photos || []).forEach(id => ids.push(id)));
   return [...new Set(ids.filter(Boolean))];
 }
@@ -2614,6 +2938,8 @@ const ACT = {
     const n = id => parseFloat($(id).value);
     const p = { height: n('#sH'), start: n('#sS'), passPerMonth: clamp(parseInt($('#sP').value) || 0, 0, 10), protein: clamp(parseInt($('#sPr').value) || 80, 30, 200) };
     const goal = n('#sG');
+    p.gradDate = /^\d{4}-\d{2}-\d{2}$/.test($('#sGd')?.value || '') ? $('#sGd').value : null;
+    p.gradKg = n('#sGk') > 30 ? Math.round(n('#sGk') * 10) / 10 : null;
     if (!(p.height > 100 && p.height < 250)) { toast('身高好像怪怪的，再看一下 🙈'); return; }
     if (!(goal > 30 && p.start - goal >= 3)) { toast('目標體重要比起始體重少 3 kg 以上喔'); return; }
     // 目標或起點改了 → 關卡照比例重新分配；沒改就保留原本的關卡
@@ -2624,13 +2950,30 @@ const ACT = {
     S.profile = { ...S.profile, ...p }; applyLevels(); save(); renderAll(); toast('設定好了 ✅');
   },
   askClearDemo() { ask('會刪掉所有標示「假資料」的紀錄，你自己記的都會留下。', 'doClearDemo'); },
-  doClearDemo() { closeModal(); clearDemo(); },
-  askReset() { ask('全部資料（包含你自己記的）都會清空，回到第一天。', 'doReset'); },
+  doClearDemo() { closeModal(); snapshot('清空假資料'); clearDemo(); },
+  askReset() {
+    modal(`<h2 style="margin-bottom:10px">⚠️ 真的要全部重來嗎？</h2>
+      <p>你自己記的<b>體重、日記、照片紀錄</b>都會清空。</p>
+      <p class="muted" style="margin-top:6px">為了怕手滑，請在下面打「<b>我確定</b>」三個字。清空後 7 天內還可以在「備份／還原」復原。</p>
+      <input id="rsConfirm" class="txt" placeholder="我確定" style="margin-top:10px;font-size:16px" autocomplete="off">
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn pink" data-act="close">不要，我按錯了</button><button class="btn ghost" data-act="doReset">清空</button></div>`);
+  },
   doReset() {
+    if (($('#rsConfirm')?.value || '').trim() !== '我確定') { toast('要打「我確定」才會清空喔，這是防手滑 🛡️'); return; }
     closeModal();
-    for (const d in S.diary) for (const m of MEAL_SLOTS) (S.diary[d][m.id]?.photos || []).forEach(forgetPhoto);
-    S.body.forEach(x => forgetPhoto(x.photo));
-    S = blank(); save(); PhotoDB.clear().catch(() => {}); Object.keys(localStorage).filter(k => k.startsWith('mochi-photo.')).forEach(k => localStorage.removeItem(k)); renderAll(); toast('全新開始 🌱');
+    snapshot('全部重來');   // 照片先不刪，後悔了還能找回來
+    S = blank(); save(); go(); toast('全新開始 🌱（7 天內可以在「備份／還原」復原）');
+  },
+  undo() {
+    const u = undoInfo(); if (!u) { toast('找不到可以復原的紀錄'); return; }
+    ask(`要回到 ${u.at}「${esc(u.why)}」之前的樣子嗎？`, 'doUndo');
+  },
+  doUndo() {
+    const u = undoInfo(); if (!u) return;
+    const cur = clone(S);
+    S = migrate({ ...blank(), ver: 1, ...u.data }); S.profile = { ...DEFAULT_PROFILE, ...S.profile };
+    try { localStorage.setItem(UNDO_KEY, JSON.stringify({ at: today(), why: '復原', data: cur })); } catch (e) {}
+    applyLevels(); save(); closeModal(); go(); toast('復原好了 💗');
   },
   // 三餐日記
   dday(b) { diaryDay = addDays(diaryDay || today(), +b.dataset.n); renderAll(); },
@@ -2674,7 +3017,20 @@ const ACT = {
   // 體態
   bangle(b) { bodyAngle = b.dataset.v; renderAll(); },
   cangle(b) { cmpAngle = b.dataset.v; renderAll(); },
+  swtag(b) { sweatTag = b.dataset.v; document.querySelectorAll('[data-act=swtag]').forEach(c => c.classList.toggle('on', c.dataset.v === sweatTag)); },
+  sweatAll() { sweatAll = !sweatAll; renderAll(); },
+  askDelSweat(b) { pendingDel = { sweat: b.dataset.id }; ask('要刪掉這張爆汗美照嗎？刪了就找不回來囉。', 'doDelSweat'); },
+  doDelSweat() {
+    closeModal();
+    const x = S.sweat.find(y => y.id === pendingDel?.sweat);
+    if (x) { forgetPhoto(x.photo); S.sweat = S.sweat.filter(y => y !== x); save(); renderAll(); }
+    pendingDel = null;
+  },
   bodyDate(b) {
+    const sw = S.sweat.find(y => y.id === b.dataset.id);
+    if (sw) return modal(`<h2 style="margin-bottom:8px">📅 修改拍攝日期</h2>
+      <input type="date" id="bdDate" class="txt" value="${sw.date}" max="${today()}" style="margin-top:12px;font-size:16px">
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="bodyDateSave" data-id="${esc(sw.id)}">儲存</button></div>`);
     const x = S.body.find(y => y.id === b.dataset.id); if (!x) return;
     modal(`<h2 style="margin-bottom:8px">📅 修改拍攝日期</h2>
       <p class="muted">「第幾天」和體重會跟著這個日期重新算。</p>
@@ -2684,6 +3040,11 @@ const ACT = {
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="bodyDateSave" data-id="${esc(x.id)}">儲存</button></div>`);
   },
   bodyDateSave(b) {
+    const sw = S.sweat.find(y => y.id === b.dataset.id), v0 = $('#bdDate')?.value;
+    if (sw) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v0 || '') || v0 > today()) { toast('請選今天以前的日期 📅'); return; }
+      sw.date = v0; save(); closeModal(); renderAll(); toast(`改好了，記在 ${pdate(v0)} 📅`); return;
+    }
     const x = S.body.find(y => y.id === b.dataset.id), v = $('#bdDate')?.value;
     if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(v || '')) { toast('請選一個日期 📅'); return; }
     if (v > today()) { toast('不能選未來的日期喔'); return; }
@@ -2707,6 +3068,29 @@ const ACT = {
   toggleBody() { S.profile = { ...S.profile, hideBody: !S.profile.hideBody }; bodyPeek = false; save(); renderAll(); },
   bodyPeek() { bodyPeek = true; renderAll(); },
   // 📉 停滯期提醒：7 天後再出現
+  sos() { sosOpen(); },
+  chartMode(b) { chartMode = b.dataset.v; renderAll(); },
+  menuShuffle() { menuShift++; renderAll(); },
+  menuEat(b) {
+    const t = today();
+    S.meals.push({ id: uid(), date: t, rid: b.dataset.id, name: b.dataset.n.replace(/^(早餐|午餐|晚餐)：/, ''), e: b.dataset.e, p: +b.dataset.p || 0 });
+    save(); renderAll(); toast('記好了，蛋白質也幫你算進去 💪');
+  },
+  sosWin(b) { clearInterval(sosT); S.sosWins = (S.sosWins || 0) + 1; save(); closeModal(); burst(b, '💪', 12); toast(`你好強！這是第 ${S.sosWins} 次打敗爆食怪 🏆`); },
+  sosAte() {
+    clearInterval(sosT);
+    modal(`<div style="text-align:center"><div style="font-size:48px">🫂</div><h2>好，吃了就吃了</h2>
+      <p style="margin-top:8px">現在<b>坐下來、慢慢吃、好好享受</b>，不要邊罵自己邊吃。<br>一餐不會讓你胖，「反正都破功了」才會。</p>
+      <p style="margin-top:8px">明天早上照常喝水、照常吃早餐，<b>不要餓自己來補償</b>，那只會讓下一次更想爆吃。</p>
+      <button class="btn pink" data-act="close" style="margin-top:14px">好，明天照常 💗</button></div>`);
+  },
+  recap() { recapModal(); },
+  rateDay() { rateModal(); },
+  gradSet() {
+    const v = $('#gdDate')?.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '') || v <= today()) { toast('選一個未來的日子 📅'); return; }
+    S.profile.gradDate = v; save(); renderAll(); toast('開始倒數！麻糬陪你一起 🎓');
+  },
   wbHide() { S.wbHide = today(); save(); renderAll(); },
   backupLater() { S.bkHide = addDays(today(), 3); save(); renderAll(); },
   plateauOk() { S.plateauHide = addDays(today(), 7); save(); renderAll(); },
@@ -2823,6 +3207,7 @@ const ACT = {
     if (!restoreData) return;
     const d = restoreData; restoreData = null;
     const ph = d.__photos;
+    snapshot('還原備份');
     S = migrate({ ...blank(), ver: 1, ...d });
     if (ph) (async () => {   // 照片放回這支手機
       let ok = 0;
@@ -2908,6 +3293,7 @@ function onFilePicked(e) {
   if (!files.length) return flushRender();
   if (el.dataset.photo) addPhotos(el.dataset.photo, files).finally(flushRender);
   else if (el.dataset.bodyphoto) addBodyPhoto(files[0]).finally(flushRender);
+  else if (el.dataset.sweatphoto) addSweatPhoto(files[0]).finally(flushRender);
 }
 document.addEventListener('change', e => {
   // 改了拍攝日期 → 體重欄跟著換成那天的紀錄（沒有就留空）
@@ -2976,6 +3362,40 @@ function kgOn(date) {
 function journeyStart() {
   const ds = [...S.weights, ...S.meals, ...S.lazy, ...S.moves, ...S.waist].map(x => x.date).concat(Object.keys(S.diary));
   return ds.length ? ds.reduce((a, b) => a < b ? a : b) : null;
+}
+// 💦 爆汗美照：運動完臭美一下
+const SWEAT_TAGS = ['💦 大爆汗', '🔥 燃起來了', '💪 好有力', '✨ 今天好美', '😮‍💨 活下來了'];
+const SWEAT_PRAISE = ['運動完的發光肌，最好看的妝 ✨', '這張要好好收藏，你超帥 💪', '流汗的樣子最美 💦', '麻糬幫你按了一百個讚 👍', '今天的你，比昨天更厲害 🔥'];
+let sweatTag = SWEAT_TAGS[0], sweatAll = false;
+async function addSweatPhoto(file) {
+  if (!isImg(file)) { photoFail('type'); return; }
+  toast('照片處理中…');
+  try {
+    const taken = await photoTakenDate(file);
+    const date = taken || today();
+    const photo = await storePhoto(await withTimeout(shrink(file), 30000));
+    S.sweat.push({ id: uid(), date, photo, tag: sweatTag, note: ($('#swNote')?.value || '').trim() });
+    save(); renderAll();
+    burst($('#sweatBox'), '💦', 10);
+    toast(taken && taken !== today() ? `💦 存好了！照片是 ${pdate(taken)} 拍的，已記在那天` : SWEAT_PRAISE[Math.floor(Math.random() * SWEAT_PRAISE.length)]);
+  } catch (e) { photoFail(e.why || 'decode'); }
+}
+function sweatCard() {
+  const all = [...S.sweat].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const shown = sweatAll ? all : all.slice(0, 6);
+  const doneOn = d => onDay(S.moves, d).map(m => m.name).slice(0, 2).join('、');
+  return `<div class="card sweat" id="sweatBox">
+    <div class="hrow"><h2>💦 爆汗美照牆</h2><span class="muted">${all.length ? `${all.length} 張` : '運動完的你最好看'}</span></div>
+    <p class="muted" style="margin:4px 0 10px">剛運動完？臉紅紅、滿身汗的時候最上鏡，拍一張臭美一下！</p>
+    <div class="qs" style="margin-bottom:8px">${SWEAT_TAGS.map(t => `<button class="chip ${t === sweatTag ? 'on' : ''}" data-act="swtag" data-v="${t}">${t}</button>`).join('')}</div>
+    <input id="swNote" class="txt" placeholder="一句話（可不填），例如：第一次跑完 20 分鐘！" style="margin-bottom:10px">
+    <label class="bigupl">🤳 拍一張／從相簿選<input type="file" accept="image/*" data-sweatphoto="1" aria-label="上傳爆汗美照"></label>
+    ${all.length ? `<div class="bgrid swgrid mt">${shown.map(x => `<div class="bcard"><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${pdate(x.date)} 爆汗美照">
+        <button class="x" data-act="askDelSweat" data-id="${esc(x.id)}" aria-label="刪除這張爆汗照"><i data-lucide="x"></i></button>
+        <div class="cap2"><b class="swtag">${esc(x.tag || '💦')}</b><br><button class="dedit" data-act="bodyDate" data-id="${esc(x.id)}" aria-label="修改拍攝日期">${pdate(x.date)} ✏️</button>${doneOn(x.date) ? `<br><span class="muted">${esc(doneOn(x.date))}</span>` : ''}${x.note ? `<br>${esc(x.note)}` : ''}</div></div>`).join('')}</div>
+      ${all.length > 6 ? `<button class="linkbtn" data-act="sweatAll" style="margin-top:10px">${sweatAll ? '收起來' : `看全部 ${all.length} 張 →`}</button>` : ''}`
+      : '<p class="soft" style="margin-top:10px">還沒有照片。下次運動完，記得來這裡留下發光的自己 ✨</p>'}
+  </div>`;
 }
 async function addBodyPhoto(file) {
   if (!isImg(file)) { photoFail('type'); return; }
@@ -3046,6 +3466,7 @@ function dayBodies() {
     if (Object.keys(x).length) g(d).diary = x;
   }
   for (const x of S.body) if (!x.demo) (g(x.date).body ??= []).push({ id: x.id, photo: x.photo, kg: x.kg, angle: x.angle || '', note: x.note || '' });
+  for (const x of S.sweat) (g(x.date).sweat ??= []).push({ id: x.id, photo: x.photo, tag: x.tag || '', note: x.note || '' });
   return out;
 }
 const metaBody = () => ({ profile: S.profile, reviews: Object.fromEntries(Object.entries(S.reviews).filter(([, v]) => !v.demo)), nsv: S.nsv || {}, learn: learnBody() });
@@ -3057,6 +3478,7 @@ function applyDay(d, b) {
   S.moves = S.moves.filter(x => x.demo || x.date !== d);
   S.passes = S.passes.filter(x => x.demo || x.date !== d);
   S.body = S.body.filter(x => x.demo || x.date !== d);
+  S.sweat = S.sweat.filter(x => x.date !== d);
   S.waist = S.waist.filter(x => x.demo || x.date !== d);
   if (S.diary[d] && !S.diary[d].demo) delete S.diary[d];
   if (!b) return;
@@ -3067,6 +3489,7 @@ function applyDay(d, b) {
   (b.moves || []).forEach(m => S.moves.push({ ...m, date: d }));
   (b.passes || []).forEach(p => S.passes.push({ ...p, date: d }));
   (b.body || []).forEach(x => S.body.push({ ...x, date: d }));
+  (b.sweat || []).forEach(x => S.sweat.push({ ...x, date: d }));
   if (b.waist) S.waist.push({ date: d, cm: b.waist });
   if (b.diary) S.diary[d] = b.diary;
 }
@@ -3080,6 +3503,7 @@ function mergeBody(c, l) {
   m.passes = byId(c.passes || [], l.passes || []);
   m.lazy = [...new Set([...(c.lazy || []), ...(l.lazy || [])])];
   const bd = byId(c.body || [], l.body || []); if (bd.length) m.body = bd;
+  const sw = byId(c.sweat || [], l.sweat || []); if (sw.length) m.sweat = sw;
   if (!m.waist && l.waist) m.waist = l.waist;
   if (l.diary) {
     m.diary ??= {};
@@ -3210,7 +3634,7 @@ async function uploadLocalPhotos() {
       }
     }
   }
-  for (const x of S.body) {
+  for (const x of [...S.body, ...S.sweat]) {
     if (x.demo || x.photo.startsWith('a:')) continue;
     try {
       const blob = await photoBlob(x.photo); if (!blob) continue;
@@ -3248,6 +3672,9 @@ $('#todayLabel').textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日 �
 if (window.Chart) Chart.defaults.color = '#8A7266';
 go();
 startSync();
+// 📈 每 7 天自動跳一次「這週的變化」（開始記錄滿 6 天後）
+{ const js = journeyStart(), real = lastActive();
+  if (!needSetup() && real && js && js <= addDays(today(), -6) && (!S.recapLast || S.recapLast <= addDays(today(), -7))) setTimeout(() => { if (!$('#modal.open, #modal[open]')) recapModal(); }, 1500); }
 // 📴 沒網路也能打開（只有獨立版；Claude 裡不需要）
 if (!IS_ARTIFACT && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
