@@ -521,6 +521,25 @@ section.view.on{display:block;animation:pop .35s ease}
 .toab{display:flex;gap:6px;margin-top:6px}
 .toab button{flex:1;min-height:32px;border-radius:99px;background:var(--bg);font-size:12px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}
 .dedit{background:none;padding:0 2px;font:inherit;font-size:inherit;color:var(--ink);text-decoration:underline dotted;cursor:pointer;min-height:28px}
+.musmap{width:180px;max-width:100%;display:block;margin:6px 0 4px}.musmap text{font-size:9px;fill:#9A8A80}
+.gymc{background:linear-gradient(135deg,#FFF1F5,#FFF8E6)}
+.gph{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:10px}
+.gph div{background:#fff;border-radius:12px;padding:8px 10px;font-size:14px}.gph div.cur{outline:2px solid var(--pink,#FF8FAB)}
+.gph small,.gpick small,.groad small{display:block;color:var(--muted,#8a7f78);font-size:12px;font-weight:400}
+.gweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.gweek span{text-align:center;border-radius:10px;padding:5px 0;font-size:13px;background:#fff}.gweek small{display:block;font-size:11px}
+.gweek .tr{background:#FFD6E0;font-weight:700}.gweek .td{outline:2px solid var(--ink,#4a3b35)}
+.gtoday{background:#fff;border-radius:14px;padding:12px}.gtoday small{display:block;color:var(--muted,#8a7f78);margin-top:4px}
+.gtoday.rest{background:#EEF4FF}.gtoday.ok{background:#E8F7EE}
+.gup{background:#FFF4D6;border-radius:14px;padding:12px;margin-top:10px}
+.gpick{display:grid;gap:6px;margin-top:10px}.gpick button{text-align:left;background:#fff;border:2px solid #F1E2D8;border-radius:12px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer}
+.gpick button.on{border-color:var(--pink,#FF8FAB);background:#FFF1F5}
+.glist{padding-left:0;list-style:none;display:grid;gap:8px;margin-top:6px}
+.gi{display:flex;gap:10px;background:#FFFaf6;border-radius:12px;padding:8px 10px}.gi .e{font-size:22px}.gi .sets{color:#D2557A;font-weight:700;white-space:nowrap}
+.gi .vlink{margin-left:6px;font-size:13px}.gdet summary{cursor:pointer;color:var(--muted,#8a7f78);font-size:13px;margin-top:4px}.gdet ol{padding-left:18px;font-size:14px}
+.gsec{background:#FFFaf6;border-radius:12px;padding:8px 12px;margin-top:10px}.gsec summary{cursor:pointer;font-weight:700}
+.gchk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.gmod{text-align:left}.gchk input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#FF8FAB}
+.groad details{background:#FFFaf6;border-radius:12px;padding:8px 12px;margin-top:8px}.groad summary{cursor:pointer}.groad h4{margin:8px 0 2px}
 </style>
 </head>
 <body>
@@ -934,8 +953,86 @@ const MACHINES = [
     setup:['調整座椅，讓把手在肩膀的高度'],
     steps:['背貼椅背', '吐氣，往上推，手肘留一點彎度', '吸氣，慢慢放回到耳朵高度'],
     bad:['腰往前拱', '推太重，聳肩'],
-    start:'2～3 組 × 12 下', tip:'肩膀有舊傷或推起來會痛，先跳過這台。' }
+    start:'2～3 組 × 12 下', tip:'肩膀有舊傷或推起來會痛，先跳過這台。' },
+  { id:'hipthrust', e:'🍑', n:'臀推機（或啞鈴臀橋）', cat:'strength', knee:1, area:'臀部（最有感的一台）', mus:['glute','ham'],
+    setup:['坐在地上，上背靠著板凳邊緣（臀推機就靠在靠墊上）', '腳踩地、腳掌和肩膀差不多寬，膝蓋彎 90 度', '新手先不放重量，或啞鈴橫放在骨盆上、墊毛巾'],
+    steps:['下巴微收，眼睛看前面不看天花板', '吐氣，腳跟用力把屁股往上推，推到身體從肩膀到膝蓋一直線', '在最上面夾緊屁股停 1 秒', '吸氣，慢慢放下，屁股快碰地就再推上去'],
+    bad:['腰往上拱、肚子挺出去（應該是屁股出力，不是腰）', '腳放太遠，變成大腿後側在出力', '頭往後仰'],
+    start:'2～3 組 × 12 下（先不加重量）', tip:'大腿前側很酸＝腳太近；大腿後側很酸＝腳太遠。屁股有感才對。' },
+  { id:'kickback', e:'🦶', n:'繩索後踢腿（臀）', cat:'strength', knee:1, area:'臀部上方、側邊', mus:['glute'],
+    setup:['滑輪調到最低，接上腳踝綁帶', '綁帶套在一隻腳的腳踝', '面對機器，兩手扶好'],
+    steps:['身體微微往前傾，肚子收緊', '吐氣，綁帶那隻腳往後、往上踢，膝蓋微彎', '踢到屁股夾緊就好，不用踢很高', '吸氣慢慢放回來，做完換腳'],
+    bad:['踢太高，變成腰在往後折', '用甩的', '重量太重身體跟著晃'],
+    start:'2 組 × 每邊 12 下（最輕的重量）', tip:'沒有綁帶也可以：趴在墊子上做「四足跪姿後抬腿」。' },
+  { id:'goblet', e:'🏺', n:'箱上坐站 → 高腳杯深蹲', cat:'strength', knee:0, area:'大腿前側、臀部', mus:['quad','glute'],
+    setup:['身後放一張板凳或跳箱（高度到膝蓋附近）', '雙腳比肩膀寬一點，腳尖微微朝外', '剛開始不拿啞鈴；熟了再兩手捧一顆輕啞鈴在胸前'],
+    steps:['吸氣，屁股往後往下坐，像要坐椅子', '屁股輕輕碰到板凳（不要整個坐下去放鬆）', '吐氣，腳跟踩地站起來', '站直時夾一下屁股'],
+    bad:['膝蓋往內夾', '腳跟離地', '背彎下去、低頭看地板'],
+    start:'2～3 組 × 10 下（先徒手坐站）', tip:'膝蓋會痛就把板凳加高一點，蹲淺一點也算。' },
+  { id:'rdl', e:'🏋️‍♀️', n:'啞鈴羅馬尼亞硬舉', cat:'strength', knee:1, area:'大腿後側、臀部、下背', mus:['ham','glute','back'],
+    setup:['兩手各拿一顆輕啞鈴（2～4 kg 起），放在大腿前面', '雙腳和骨盆一樣寬，膝蓋微彎'],
+    steps:['吸氣，屁股往後推，上半身往前倒，背保持平', '啞鈴貼著大腿往下滑，到膝蓋下面一點、大腿後側有拉到就好', '吐氣，屁股往前推、站起來，夾臀', '整個過程膝蓋角度幾乎不變'],
+    bad:['駝背（最重要，背一定要平）', '變成蹲下去', '啞鈴離身體太遠'],
+    start:'2～3 組 × 10 下（很輕的重量）', tip:'先對著鏡子側身看：背是一條直線才對。腰有舊傷先問醫師。' },
+  { id:'legext', e:'🦵', n:'腿伸屈機（大腿前側）', cat:'strength', knee:0, area:'大腿前側', mus:['quad'],
+    setup:['調椅背，讓膝蓋對準機器的轉軸（通常有紅點）', '小腿下面的滾筒放在腳踝上方'],
+    steps:['手抓兩側把手', '吐氣，小腿往上踢到腿快打直', '停 1 秒', '吸氣，慢慢放下'],
+    bad:['用甩的', '重量太重屁股離開椅子'],
+    start:'2 組 × 12 下（輕重量）', tip:'膝蓋本來就會痛的話先跳過，用腿推機代替。' },
+  { id:'pecfly', e:'🦋', n:'蝴蝶機夾胸', cat:'strength', knee:1, area:'胸口、肩膀前側', mus:['chest','shoulder'],
+    setup:['調座椅，讓把手和胸口同高', '背貼椅背，手肘微彎'],
+    steps:['吐氣，兩手往中間合起來，像抱一棵大樹', '在中間停 1 秒，感覺胸口在夾', '吸氣，慢慢打開，打到胸口有拉開的感覺就好'],
+    bad:['打開太多，肩膀前面很緊會痛', '聳肩'],
+    start:'2～3 組 × 12 下', tip:'同一台機器反過來坐就是「反向飛鳥」，練肩膀後面、改善圓肩。' },
+  { id:'reardelt', e:'🪽', n:'反向飛鳥（改善圓肩）', cat:'strength', knee:1, area:'肩膀後側、上背', mus:['shoulder','back'],
+    setup:['在蝴蝶機上「面對椅背」坐', '把手調到最後面，手抓直立的把手或橫的把手'],
+    steps:['胸口貼著靠墊', '吐氣，兩手往後打開到身體兩側', '肩胛骨往後夾 1 秒', '吸氣，慢慢回來'],
+    bad:['聳肩', '身體往後仰離開靠墊'],
+    start:'2 組 × 12 下（很輕就很有感）', tip:'常坐著滑手機、念書的人很需要這一台。' },
+  { id:'lateral', e:'🙆', n:'啞鈴側平舉', cat:'strength', knee:1, area:'肩膀側邊', mus:['shoulder'],
+    setup:['兩手各拿 1～2 kg 的啞鈴，放在身體兩側', '可以坐著做，比較不會晃'],
+    steps:['手肘微彎，吐氣，兩手往旁邊抬', '抬到和肩膀同高就停', '吸氣，慢慢放下（放下比抬起來還慢）'],
+    bad:['聳肩、脖子用力', '抬超過肩膀', '用身體甩上去'],
+    start:'2 組 × 12 下（1～2 kg 就夠）', tip:'這個動作重量一定要輕，輕到你覺得「這也太輕了吧」剛剛好。' },
+  { id:'curl', e:'💪', n:'啞鈴二頭彎舉（手臂前側）', cat:'strength', knee:1, area:'手臂前側', mus:['bicep'],
+    setup:['兩手各拿一顆輕啞鈴（2～4 kg），手心朝前', '手肘貼在身體旁邊'],
+    steps:['吐氣，手肘不動，把啞鈴往上彎到肩膀前面', '停 1 秒', '吸氣，慢慢放到手快打直'],
+    bad:['手肘往前跑', '身體往後仰借力'],
+    start:'2 組 × 12 下', tip:'繩索機上用直槓或繩子做也可以，一樣手肘固定。' },
+  { id:'triceps', e:'🫳', n:'繩索三頭下壓（掰掰袖）', cat:'strength', knee:1, area:'手臂後側（掰掰袖）', mus:['tricep'],
+    setup:['滑輪調到最高，接上繩子或直槓', '面對機器站好，膝蓋微彎'],
+    steps:['兩手抓住，手肘夾在身體旁邊', '吐氣，往下壓到手打直', '吸氣，慢慢回到手肘 90 度'],
+    bad:['手肘往外打開', '身體往前壓，用體重在壓'],
+    start:'2 組 × 12 下', tip:'練這裡不會「只瘦手臂」，但手臂會變緊實，配合整體變瘦最明顯。' },
+  { id:'deadbug', e:'🪲', n:'死蟲式（核心）', cat:'strength', knee:1, area:'肚子深層、保護腰', mus:['abs'],
+    setup:['躺在墊子上，腰貼地', '兩手往天花板伸直，兩腿抬起、膝蓋 90 度'],
+    steps:['吐氣，右手往頭後方、左腳往前慢慢伸', '腰一直貼地，不要拱起來', '吸氣收回來，換另一邊', '左右各一次算 1 下'],
+    bad:['腰離開地板', '動作太快'],
+    start:'2 組 × 8 下', tip:'比仰臥起坐安全很多，練肚子先從這個開始。' },
+  { id:'plank', e:'🧱', n:'跪姿平板支撐', cat:'strength', knee:0, area:'核心、肩膀', mus:['abs','shoulder'],
+    setup:['趴在墊子上，手肘放在肩膀正下方', '膝蓋跪地（新手版）'],
+    steps:['肚子收緊、屁股夾緊，從頭到膝蓋一直線', '正常呼吸，不要憋氣', '撐到時間就趴下休息'],
+    bad:['屁股翹太高或腰往下塌', '憋氣'],
+    start:'2 組 × 20 秒', tip:'膝蓋不舒服就在膝蓋下面墊毛巾，或改做死蟲式。' }
 ];
+// 每個動作練到哪裡（用來畫肌肉小圖）
+const MUS_OF = { tread:['quad','glute','calf'], recumbent:['quad','glute'], bike:['quad','calf'], elliptical:['quad','glute','shoulder'], legpress:['quad','glute','ham'], legcurl:['ham'], abduct:['glute'], pulldown:['back','bicep'], row:['back','bicep'], chest:['chest','tricep'], shoulder:['shoulder','tricep'] };
+const musOf = m => m.mus || MUS_OF[m.id] || [];
+// 🧍‍♀️ 肌肉小圖：正面＋背面，練到的地方變粉紅
+function musMap(list) {
+  const on = k => list.includes(k) ? '#FF7FA0' : '#F1E2D8', P = (k, d) => `<path d="${d}" fill="${on(k)}"/>`;
+  const R = (k, x, y, w, h, r = 4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${on(k)}"/>`;
+  const base = ox => `<circle cx="${ox + 50}" cy="14" r="9" fill="#F1E2D8"/>${R('x', ox + 36, 26, 28, 50, 8)}${R('x', ox + 24, 60, 7, 22, 3)}${R('x', ox + 69, 60, 7, 22, 3)}`;
+  const front = `${base(0)}<circle cx="33" cy="31" r="7" fill="${on('shoulder')}"/><circle cx="67" cy="31" r="7" fill="${on('shoulder')}"/>
+    ${R('chest', 38, 30, 11, 14)}${R('chest', 51, 30, 11, 14)}${R('abs', 42, 47, 16, 26)}${R('bicep', 24, 37, 7, 22, 3)}${R('bicep', 69, 37, 7, 22, 3)}
+    ${R('quad', 37, 79, 12, 34, 5)}${R('quad', 51, 79, 12, 34, 5)}${R('x', 38, 115, 10, 28, 4)}${R('x', 52, 115, 10, 28, 4)}`;
+  const back = `${base(100)}<circle cx="133" cy="31" r="7" fill="${on('shoulder')}"/><circle cx="167" cy="31" r="7" fill="${on('shoulder')}"/>
+    ${P('back', 'M138 29 H162 L160 60 L150 66 L140 60 Z')}${R('tricep', 124, 37, 7, 22, 3)}${R('tricep', 169, 37, 7, 22, 3)}
+    ${R('glute', 137, 66, 12, 15, 6)}${R('glute', 151, 66, 12, 15, 6)}${R('ham', 137, 83, 12, 30, 5)}${R('ham', 151, 83, 12, 30, 5)}
+    ${R('calf', 138, 115, 10, 28, 4)}${R('calf', 152, 115, 10, 28, 4)}`;
+  return `<svg class="musmap" viewBox="0 0 200 158" role="img" aria-label="練到的部位">${front}${back}
+    <text x="50" y="155" text-anchor="middle">正面</text><text x="150" y="155" text-anchor="middle">背面</text></svg>`;
+}
 
 // 🏠 居家動作教學：lv = 建議從第幾關（0 起算）開始；knee 1 = 護膝友善；格式跟器械一樣
 const HOME_MOVES = [
@@ -1055,6 +1152,42 @@ const GYM_FIRST = [
   '穿舒服、會流汗的衣服和有支撐的運動鞋，帶水和毛巾，用完器材擦一擦。',
   '第一次去只要把菜單做一半就好，目標是「想再去第二次」。'
 ];
+
+// 🏋️‍♀️ 循序漸進健身計畫：從一週 1 次開始，永遠有休息日
+const WARMUP = ['跑步機坡度快走或臥式腳踏車 5～8 分鐘（身體暖、還能聊天）', '手臂往前、往後畫圈 各 10 下', '原地抬膝 20 下（扶著東西也可以）', '站著轉髖（膝蓋畫圈）左右各 8 下', '箱上坐站 10 下（坐到椅子上再站起來）', '今天要練的第一台機器，先用很輕的重量做 1 組 15 下'];
+const COOLDOWN = ['大腿前側：扶牆、抓腳背往屁股拉 各 30 秒', '大腿後側：腳跟放矮凳、背打直往前傾 各 30 秒', '屁股：坐著翹二郎腿、身體往前傾 各 30 秒', '胸口：手扶門框或柱子，身體往前 30 秒', '肩膀：一手橫過胸前，另一手勾住 各 30 秒', '坐著或躺著，慢慢深呼吸 5 次'];
+const GYM_PHASES = [
+  { n:'居家暖機', e:'🏠', kg:90, freq:2, days:[2, 6], weeks:3, min:'15～20 分鐘', where:'在家',
+    why:'先讓身體記得「動一動也不會累死」。不跳、不喘到講不出話，做完還有力氣洗澡、念書。',
+    sess:[{ n:'低衝擊全身', items:[['t','低衝擊有氧影片（無跳躍、站著做）8 分鐘','低衝擊 無跳躍 站立 有氧 初學者 10分鐘'], ['t','椅子坐站 2 組 × 10 下','椅子 坐站 深蹲 初學者'], ['t','扶牆伏地挺身 2 組 × 8 下','扶牆 伏地挺身 初學者'], ['t','臀橋 2 組 × 12 下','臀橋 教學 初學者'], ['t','站姿側抬腿 每邊 2 組 × 10 下','站姿 側抬腿 臀部']] }] },
+  { n:'健身房入門', e:'🌱', kg:85, freq:1, days:[3], weeks:4, min:'35～40 分鐘', where:'健身房',
+    why:'一週只去 1 次，目標不是練很累，是「認識機器、想再去第二次」。每台只做 2 組。',
+    sess:[{ n:'全身 A', items:[['legpress',2,'12'], ['row',2,'12'], ['chest',2,'12'], ['abduct',2,'15'], ['c','跑步機坡度快走 10 分鐘（想走再走）']] }] },
+  { n:'一週兩練', e:'🌸', kg:80, freq:2, days:[2, 5], weeks:6, min:'40～45 分鐘', where:'健身房',
+    why:'A、B 兩份輪流，中間至少隔 2 天。開始加入臀推和核心。',
+    sess:[{ n:'全身 A', items:[['legpress',3,'12'], ['row',3,'12'], ['chest',3,'12'], ['abduct',2,'15'], ['deadbug',2,'8']] },
+          { n:'全身 B', items:[['hipthrust',3,'12'], ['pulldown',3,'12'], ['legcurl',3,'12'], ['shoulder',2,'12'], ['plank',2,'20 秒']] }] },
+  { n:'一週三練', e:'🔥', kg:75, freq:3, days:[1, 3, 5], weeks:8, min:'45～50 分鐘', where:'健身房',
+    why:'分成「下半身臀腿」「上半身」「全身＋核心」。練完隔天休息，臀腿日不會連著上半身累。',
+    sess:[{ n:'下半身・臀腿', items:[['legpress',3,'12'], ['hipthrust',3,'12'], ['legcurl',3,'12'], ['abduct',3,'15'], ['kickback',2,'每邊 12']] },
+          { n:'上半身・胸肩背臂', items:[['pulldown',3,'12'], ['chest',3,'12'], ['row',3,'12'], ['lateral',2,'12'], ['curl',2,'12'], ['triceps',2,'12']] },
+          { n:'全身＋核心', items:[['goblet',3,'10'], ['rdl',3,'10'], ['pecfly',2,'12'], ['reardelt',2,'12'], ['deadbug',2,'10'], ['plank',2,'30 秒']] }] },
+  { n:'一週四練', e:'👑', kg:70, freq:4, days:[1, 2, 4, 5], weeks:0, min:'50 分鐘左右', where:'健身房',
+    why:'分部位練：臀腿、胸肩三頭、背二頭、臀腿＋核心。週三、週末一定休息。',
+    sess:[{ n:'臀腿日', items:[['hipthrust',4,'10'], ['legpress',3,'12'], ['rdl',3,'10'], ['abduct',3,'15'], ['kickback',2,'每邊 12']] },
+          { n:'胸・肩・手臂後側', items:[['chest',3,'12'], ['pecfly',3,'12'], ['shoulder',3,'10'], ['lateral',3,'12'], ['triceps',3,'12']] },
+          { n:'背・手臂前側', items:[['pulldown',3,'12'], ['row',3,'12'], ['reardelt',3,'12'], ['curl',3,'12'], ['plank',3,'30 秒']] },
+          { n:'臀腿＋核心', items:[['goblet',3,'10'], ['legext',3,'12'], ['legcurl',3,'12'], ['kickback',3,'每邊 12'], ['deadbug',3,'10']] }] }
+];
+const GYM_EASY = [
+  '每一組都「留 2～3 下的力氣」：做完覺得還可以再做幾下，就是對的重量。',
+  '前 2 週不管多有精神，都照菜單的組數，不要加碼。今天練太猛＝明天擺爛。',
+  '練完 1 小時內吃「本來就排好的」那一餐或一份蛋白質（茶葉蛋、無糖豆漿、雞胸）。不是獎勵自己吃大餐。',
+  '練完覺得「太累」，下次 app 會自動每個動作少做 1 組。',
+  '沒去成不用補，也不用加倍，下一次照常就好。',
+  '生理期、沒睡好、很不想去：按「今天只做迷你版」，做前 2 個動作就回家，也算數。'
+];
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
 
 // 🏃 日記裡的「運動紀錄」：點種類＋分鐘就記好（每筆 +1⭐）
 const EX_KINDS = ['🚶 走路', '🐢 超慢跑', '🧘 伸展', '💪 肌力', '🪑 椅子操', '🌊 水中走路', '🚲 騎車', '🏊 游泳', '💃 跳舞', '✨ 其他'];
@@ -2227,6 +2360,7 @@ function rMove() {
       </div>
       <p style="margin-top:6px">${S.profile.eatFirst ? '🍽️ <b>先專心吃模式中</b>：運動現在不用做，想動的時候再來就好，沒有壓力。' : '零裝備、不流大汗也算數。做完按一下就拿星星，其他類別也都可以做。'}</p>
     </div>
+    ${gymCard()}
     ${sweatCard()}
     <div class="knee ${knee ? 'on' : ''}">
       <div><b>🦵 ${knee ? '護膝模式開啟中' : '今天膝蓋不舒服？'}</b><br><span class="muted">${knee ? '只顯示不傷膝蓋的動作，明天會自動關掉。痛超過幾天請看醫師。' : '開啟後只顯示坐著、躺著、水中這類不傷膝蓋的動作。'}</span></div>
@@ -2379,6 +2513,8 @@ const howCard = m => `
         <details class="lesson mach">
           <summary><span class="e">${m.e}</span><b>${m.n}</b>${m.cat ? `<span class="rd ${m.cat}">${m.cat === 'cardio' ? '有氧' : '肌力'}</span>` : ''}${m.knee === 1 ? '<span class="rd" title="護膝友善">🦵</span>' : ''}</summary>
           <p class="muted">練到：${m.area}</p>
+          ${musOf(m).length ? musMap(musOf(m)) : ''}
+          ${m.cat ? `<a class="vlink" href="${ytLink(m.n.replace(/（.*）/, '') + ' 教學 新手')}" target="_blank" rel="noopener">▶ 看示範影片</a>` : ''}
           <h4>⚙️ 先準備</h4><ul>${m.setup.map(x => `<li>${x}</li>`).join('')}</ul>
           <h4>👣 步驟</h4><ol>${m.steps.map(x => `<li>${x}</li>`).join('')}</ol>
           <h4>🙅‍♀️ 常見錯誤</h4><ul class="bad">${m.bad.map(x => `<li>${x}</li>`).join('')}</ul>
@@ -2649,19 +2785,120 @@ function learnHowto(L) {
     </div>`;
 }
 
+// 🏋️‍♀️ 健身計畫
+function gymSt() { return S.profile.gym || null; }
+function gymPhase() { const g = gymSt(); return g ? GYM_PHASES[g.phase] : null; }
+function gymPhaseLog() { const g = gymSt(); return g ? (g.log || []).filter(x => x.phase === g.phase) : []; }
+function gymSession() {   // 今天輪到哪一份菜單（照這個階段做完的次數輪流）
+  const ph = gymPhase(); return ph.sess[gymPhaseLog().length % ph.sess.length];
+}
+function gymSets(n) { const L = gymPhaseLog().at(-1); return Math.max(1, n - (L && L.feel === 'hard' ? 1 : 0)); }
+function gymItemHtml(it, mini) {
+  const m = MACHINES.find(x => x.id === it[0]);
+  if (!m) return `<li class="gi"><span class="e">${it[0] === 'c' ? '🚶‍♀️' : '✨'}</span><span><b>${it[1]}</b>${it[2] ? `<a class="vlink" href="${ytLink(it[2])}" target="_blank" rel="noopener">▶ 跟著做</a>` : ''}</span></li>`;
+  return `<li class="gi"><span class="e">${m.e}</span><span><b>${m.n}</b> <span class="sets">${gymSets(it[1])} 組 × ${it[2]}</span>
+    <a class="vlink" href="${ytLink(m.n.replace(/（.*）/, '') + ' 教學 新手')}" target="_blank" rel="noopener">▶ 影片</a>
+    ${mini ? '' : `<details class="gdet"><summary>怎麼做？</summary>${musMap(musOf(m))}<ol>${m.steps.map(x => `<li>${x}</li>`).join('')}</ol><p class="muted">⚠️ ${m.bad[0]}</p></details>`}</span></li>`;
+}
+function gymCard() {
+  const g = gymSt(), kg = currentKg(), dow = toDate(today()).getDay();
+  if (!g) {
+    const sug = GYM_PHASES.findIndex(p => kg && kg <= p.kg + 0.01) ;
+    return `<div class="card gymc">
+      <div class="hrow"><h2>🏋️‍♀️ 我的運動計畫</h2><span class="muted">還沒開始</span></div>
+      <p style="margin-top:6px">${S.profile.eatFirst ? '現在先專心吃很好，不用急。' : ''}準備好的時候，從<b>一週 1～2 次、每次 20 分鐘</b>開始，每一階段都有休息日。不會一開始就讓你累死。</p>
+      <div class="gph">${GYM_PHASES.map((p, i) => `<div class="${i === Math.max(0, sug) ? 'cur' : ''}"><b>${p.e} ${p.n}</b><small>建議約 ${p.kg} kg 以下・一週 ${p.freq} 次</small></div>`).join('')}</div>
+      <button class="btn pink" style="margin-top:12px" data-act="gymPick">選一個階段開始 →</button>
+      <a class="lgo" href="#learn" data-act="ltab" data-v="gym" style="margin-left:8px">先看健身房新手教學</a>
+    </div>`;
+  }
+  const ph = gymPhase(), isDay = g.days.includes(dow), doneToday = (g.log || []).some(x => x.date === today());
+  const n = gymPhaseLog().length, need = ph.freq * ph.weeks, ses = gymSession();
+  const next = GYM_PHASES[g.phase + 1], last3 = gymPhaseLog().slice(-3), canUp = next && need && n >= need && !last3.some(x => x.feel === 'hard');
+  const nextDay = [1, 2, 3, 4, 5, 6, 7].map(k => (dow + k) % 7).find(d => g.days.includes(d));
+  return `<div class="card gymc">
+    <div class="hrow"><h2>${ph.e} ${ph.n}</h2><button class="linkbtn" data-act="gymPick">換階段／換日子</button></div>
+    <p class="muted" style="margin-top:2px">一週 ${ph.freq} 次（${g.days.map(d => '週' + WD[d]).join('、')}）・每次 ${ph.min}・這階段做了 ${n} 次${need ? ` / 建議 ${need} 次` : ''}</p>
+    <div class="gweek">${[1, 2, 3, 4, 5, 6, 0].map(d => `<span class="${g.days.includes(d) ? 'tr' : 'rs'} ${d === dow ? 'td' : ''}">${WD[d]}<small>${g.days.includes(d) ? '練' : '休'}</small></span>`).join('')}</div>
+    ${doneToday ? `<div class="gtoday ok">✅ 今天練完了！好好吃飯、早點睡，肌肉是休息的時候長出來的 💗</div>`
+      : isDay ? `<div class="gtoday"><b>今天練：${ses.n}</b><small>${ses.items.map(it => (MACHINES.find(m => m.id === it[0]) || { n: it[1] }).n.replace(/（.*）/, '')).join('・')}</small>
+          <div class="row" style="margin-top:10px"><button class="btn pink" data-act="gymGo">開始今天的訓練</button><button class="btn ghost sm" data-act="gymGo" data-mini="1">今天只做迷你版</button></div></div>`
+      : `<div class="gtoday rest">💤 今天是<b>休息日</b>。休息也是計畫的一部分，飯後散步 10 分鐘就很好。下次練：週${WD[nextDay]}（${ses.n}）
+          <button class="linkbtn" data-act="gymGo" style="display:block;margin-top:6px">今天想先練也可以 →</button></div>`}
+    ${canUp ? `<div class="gup">🎉 這階段做滿 ${n} 次，而且最近都不會太累，可以升到「${next.e} ${next.n}」（一週 ${next.freq} 次）了！
+        <div class="row" style="margin-top:8px"><button class="btn sm pink" data-act="gymUp">好，升級</button><span class="muted" style="font-size:13px">想再待久一點也完全可以</span></div></div>` : ''}
+  </div>`;
+}
+function gymPickModal() {
+  const g = gymSt(), cur = g ? g.phase : -1, kg = currentKg();
+  gymDraft = { phase: Math.max(0, cur), days: g ? [...g.days] : [...GYM_PHASES[0].days] };
+  modal(gymPickHtml());
+}
+let gymDraft = null, gymMini = false;
+function gymPickHtml() {
+  const d = gymDraft, ph = GYM_PHASES[d.phase], sorted = [...d.days].sort((a, b) => a - b);
+  const adj = d.phase < 4 && sorted.some((x, i) => sorted.includes((x + 1) % 7));
+  const ok = d.days.length === ph.freq;
+  return `<div class="gmod"><h2>🏋️‍♀️ 選階段和練習日</h2>
+    <div class="gpick">${GYM_PHASES.map((p, i) => `<button class="${i === d.phase ? 'on' : ''}" data-act="gymDraftP" data-v="${i}"><b>${p.e} ${p.n}</b><small>${p.where}・一週 ${p.freq} 次・${p.min}・建議約 ${p.kg} kg 以下</small></button>`).join('')}</div>
+    <p style="margin:10px 0">${ph.why}</p>
+    <h3>哪幾天練？（選 ${ph.freq} 天）</h3>
+    <div class="row" style="gap:6px;margin-top:6px">${[1, 2, 3, 4, 5, 6, 0].map(x => `<button class="chip ${d.days.includes(x) ? 'on' : ''}" data-act="gymDraftD" data-v="${x}">週${WD[x]}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:8px">${!ok ? `還要再選 ${ph.freq - d.days.length > 0 ? ph.freq - d.days.length + ' 天' : '少一點（多選了 ' + (d.days.length - ph.freq) + ' 天）'}` : adj ? '⚠️ 有兩天連在一起。這個階段建議中間至少休息 1 天，比較不會累到想擺爛。' : '👍 中間都有休息日，很好。'}</p>
+    <div class="row" style="margin-top:14px"><button class="btn pink" data-act="gymSave" ${ok ? '' : 'disabled'}>就這樣開始</button><button class="btn ghost" data-act="close">先不要</button>
+    ${gymSt() ? '<button class="linkbtn" data-act="gymStop" style="margin-left:auto">先暫停計畫</button>' : ''}</div></div>`;
+}
+function gymRunHtml() {
+  const ph = gymPhase(), ses = gymSession(), items = gymMini ? ses.items.slice(0, 2) : ses.items;
+  const box = (id, txt) => `<label class="gchk"><input type="checkbox" data-gchk="${id}"> ${txt}</label>`;
+  return `<div class="gmod"><h2>${ph.e} ${gymMini ? '迷你版：' : ''}${ses.n}</h2>
+    <p class="muted">每組留 2～3 下的力氣。組間休息 60～90 秒、喝口水。哪裡刺痛就停。</p>
+    <details class="gsec" ${ph.where === '在家' ? '' : 'open'}><summary>🔥 熱身 5～10 分鐘</summary>
+      <div>${(ph.where === '在家' ? WARMUP.slice(1, 4) : WARMUP).map((x, i) => box('w' + i, x)).join('')}</div>
+      <a class="vlink" href="${ytLink('健身房 熱身 動態伸展 新手 5分鐘')}" target="_blank" rel="noopener">▶ 熱身影片</a></details>
+    <h3 style="margin-top:12px">💪 主菜單</h3>
+    <ol class="glist">${items.map(it => gymItemHtml(it)).join('')}</ol>
+    <details class="gsec"><summary>🧘‍♀️ 收操伸展 5 分鐘（不要跳過，隔天比較不痠）</summary>
+      <div>${COOLDOWN.map((x, i) => box('c' + i, x)).join('')}</div>
+      <a class="vlink" href="${ytLink('運動後 伸展 收操 全身 5分鐘')}" target="_blank" rel="noopener">▶ 伸展影片</a></details>
+    <h3 style="margin-top:14px">練完了！感覺怎麼樣？</h3>
+    <div class="row" style="gap:6px;margin-top:6px">
+      <button class="btn sm ghost" data-act="gymDone" data-v="easy">😌 太輕鬆</button>
+      <button class="btn sm pink" data-act="gymDone" data-v="ok">😊 剛剛好</button>
+      <button class="btn sm ghost" data-act="gymDone" data-v="hard">😵 太累了</button></div>
+    <button class="linkbtn" data-act="close" style="margin-top:10px">先關掉，等一下再回來</button></div>`;
+}
+
 // 🏋️ 器械教學
 function learnGym() {
-  const cats = [['all', '全部'], ['cardio', '❤️ 有氧'], ['strength', '💪 肌力'], ['knee', '🦵 護膝友善']];
-  const list = MACHINES.filter(m => machineCat === 'all' || (machineCat === 'knee' ? m.knee === 1 : m.cat === machineCat));
+  const cats = [['all', '全部'], ['cardio', '❤️ 有氧'], ['strength', '💪 肌力'], ['lower', '🍑 臀腿'], ['upper', '💪 胸肩背臂'], ['core', '🧱 核心'], ['knee', '🦵 護膝友善']];
+  const zone = { lower: ['glute', 'quad', 'ham'], upper: ['chest', 'shoulder', 'back', 'bicep', 'tricep'], core: ['abs'] }[machineCat];
+  const list = MACHINES.filter(m => machineCat === 'all' || (zone ? m.cat === 'strength' && musOf(m).some(x => zone.includes(x)) : machineCat === 'knee' ? m.knee === 1 : m.cat === machineCat));
   return `
     <div class="card mt">
       <h2>👟 第一次去健身房</h2>
       <ul class="tips">${GYM_FIRST.map(x => `<li>${x}</li>`).join('')}</ul>
     </div>
     <div class="card mt">
-      <div class="hrow"><h2>🧾 新手菜單</h2><span class="muted">一週 2～3 次，A、B 輪流</span></div>
-      <div class="gplan">${GYM_PLAN.map(g => `<div><h3>${g.n}</h3><ol>${g.items.map(x => `<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
-      <h3 style="margin-top:14px">📏 怎麼練才對</h3>
+      <div class="hrow"><h2>🗺️ 從零開始的 5 個階段</h2><span class="muted">每一階段都有休息日</span></div>
+      <div class="groad">${GYM_PHASES.map((p, i) => `<details ${gymSt()?.phase === i ? 'open' : ''}><summary><b>${p.e} ${i + 1}. ${p.n}</b><small>${p.where}・一週 ${p.freq} 次・${p.min}${p.weeks ? `・約 ${p.weeks} 週` : ''}・建議約 ${p.kg} kg 以下</small></summary>
+        <p>${p.why}</p>${p.sess.map(se => `<h4>${se.n}</h4><ol class="glist">${se.items.map(it => gymItemHtml(it, true)).join('')}</ol>`).join('')}</details>`).join('')}</div>
+      <p class="muted" style="margin-top:8px">建議體重只是參考：覺得身體準備好、膝蓋不痛，就可以提早；想晚一點也沒關係。到「運動」頁可以選階段、選練習日，app 會告訴你今天練什麼、哪天休息。</p>
+    </div>
+    <div class="card mt">
+      <h2>🙅‍♀️ 不讓自己累到隔天擺爛</h2>
+      <ul class="tips">${GYM_EASY.map(x => `<li>${x}</li>`).join('')}</ul>
+    </div>
+    <div class="card mt">
+      <div class="hrow"><h2>🔥 熱身 & 🧘‍♀️ 收操</h2></div>
+      <h3 style="margin-top:6px">練之前（5～10 分鐘）</h3><ol class="tips">${WARMUP.map(x => `<li>${x}</li>`).join('')}</ol>
+      <a class="vlink" href="${ytLink('健身房 熱身 動態伸展 新手 5分鐘')}" target="_blank" rel="noopener">▶ 熱身影片</a>
+      <h3 style="margin-top:12px">練完之後（5 分鐘）</h3><ol class="tips">${COOLDOWN.map(x => `<li>${x}</li>`).join('')}</ol>
+      <a class="vlink" href="${ytLink('運動後 伸展 收操 全身 5分鐘')}" target="_blank" rel="noopener">▶ 伸展影片</a>
+      <p class="muted" style="margin-top:8px">熱身是讓關節和肌肉「醒過來」，不是先把自己操累；收操伸展每個姿勢停 30 秒，不要彈、不要痛。</p>
+    </div>
+    <div class="card mt">
+      <h3>📏 怎麼練才對</h3>
       <ul class="tips">${GYM_RULES.map(x => `<li>${x}</li>`).join('')}</ul>
     </div>
     <div class="card mt">
@@ -3788,6 +4025,24 @@ const ACT = {
   homeAdded() { S.homeAdded = !S.homeAdded; save(); renderAll(); },
   quiz(b) { const i = +b.dataset.q; if (quizPick[i] !== undefined) return; quizPick[i] = +b.dataset.o; if (quizPick[i] === LABEL_QUIZ[i].a) burst(b, '⭕', 6); renderAll(); },
   mcat(b) { machineCat = b.dataset.v; renderAll(); },
+  gymPick() { gymPickModal(); },
+  gymDraftP(b) { gymDraft.phase = +b.dataset.v; gymDraft.days = [...GYM_PHASES[gymDraft.phase].days]; modal(gymPickHtml()); },
+  gymDraftD(b) { const v = +b.dataset.v, a = gymDraft.days; a.includes(v) ? a.splice(a.indexOf(v), 1) : a.push(v); const s2 = $('#modalBox').scrollTop; modal(gymPickHtml()); $('#modalBox').scrollTop = s2; },
+  gymSave() {
+    const g = gymSt(), d = gymDraft;
+    S.profile.gym = { phase: d.phase, days: [...d.days].sort((a, b) => a - b), start: g && g.phase === d.phase ? g.start : today(), log: g ? g.log || [] : [] };
+    save(); closeModal(); renderAll(); toast(`${GYM_PHASES[d.phase].e} 計畫排好了！照表走、休息日就好好休息 💗`);
+  },
+  gymStop() { delete S.profile.gym; save(); closeModal(); renderAll(); toast('計畫先暫停，紀錄還在。想回來隨時按一下 🌱'); },
+  gymGo(b) { gymMini = b.dataset.mini === '1'; modal(gymRunHtml()); },
+  gymDone(b) {
+    const g = gymSt(), ses = gymSession();
+    g.log = g.log || []; g.log.push({ date: today(), phase: g.phase, sess: ses.n, feel: b.dataset.v, mini: gymMini || undefined });
+    const L = ensureLearn(), a = L.plan[today()] = L.plan[today()] || []; if (!a.includes('gym')) a.push('gym');
+    save(); closeModal(); renderAll(); burst(document.body, '💪', 10);
+    toast({ easy: '好輕鬆！下次可以每台加一格重量 😎', ok: '剛剛好最棒！這就是可以一直做下去的強度 💗', hard: '辛苦了！下次每個動作自動少 1 組，慢慢來 🫶' }[b.dataset.v]);
+  },
+  gymUp() { const g = gymSt(); g.phase++; g.days = [...GYM_PHASES[g.phase].days]; g.start = today(); save(); renderAll(); gymPickModal(); toast('升級了！確認一下練習日 🎉'); },
   knee() { S.kneeDay = S.kneeDay === today() ? '' : today(); save(); renderAll(); },
   close() { closeModal(); }
 };
