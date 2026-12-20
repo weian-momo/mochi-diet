@@ -454,6 +454,14 @@ section.view.on{display:block;animation:pop .35s ease}
 .bmibar span{height:100%}
 .bmibar .pin{position:absolute;top:-6px;width:4px;height:26px;border-radius:4px;background:var(--ink);transform:translateX(-2px)}
 .bmilab{display:flex;font-size:11px;color:#8A7266;white-space:nowrap}
+.ibform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ibform label{font-size:13px;color:#8A7266;display:grid;gap:4px}
+.ibform .txt{font-size:16px}
+.ibtable{overflow-x:auto;margin-top:10px}
+.ibtable table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+.ibtable th,.ibtable td{padding:6px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.ibtable th:first-child,.ibtable td:first-child{text-align:left}
+.ibtable th{font-weight:700;color:#8A7266;font-size:12px}
 .vlink{font-size:13px;color:#E0457B;text-decoration:none;font-weight:700;margin-top:6px;display:inline-block}
 .howbar{display:block;margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--butter);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #EBC75F}
 .claims .lgo{align-self:flex-start;margin-top:4px;padding:0}
@@ -1063,14 +1071,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    diary:   {日期: {b|l|d|s: {text, photos:[照片id]}, j:心得, mood, cheat:{v:'no'|'yes', text}, demo?}}
    body:    [{id,date,photo,kg,angle,note}]  體態照
    sweat:   [{id,date,photo,tag,note}]  運動後的爆汗美照
+   inbody:  [{id,date,kg,smm,fat,pbf,bmr}]  InBody 身體組成（骨骼肌、體脂肪、體脂率、基礎代謝）
    waist:   [{date, cm, demo?}]  腰圍          nsv: {勝利id: 達成日期}
    learn:   {read: {課id: 讀完日期}, plan: {日期: [打勾的安排id]}, why: 我的理由}
    meals 的 p = 蛋白質克數
    照片 id：'a:xxx' 是雲端照片，其他是存在這台 IndexedDB 的照片
    demo:true 的都是假資料，可一鍵清除
    ===================================================================== */
-const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
-const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'waist'];
+const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
+const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'waist'];
 let S;
 function load() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...blank(), ver: 1, ...JSON.parse(raw) }; } catch (e) {}  // 沒有 ver 的是舊版資料
@@ -1265,7 +1274,7 @@ function gradPlan() {
   const t = today(), days = Math.round((toDate(p.gradDate) - toDate(t)) / 864e5);
   if (days < 0) return { days, past: true };
   const weeks = Math.max(days / 7, 0.1), cur = currentKg();
-  const safe = Math.max(FINAL_GOAL, Math.round((cur - weeks * 0.75) * 10) / 10);   // 每週 0.5～1 kg 的中間值
+  const safe = Math.max(FINAL_GOAL, Math.round((cur - weeks * (p.eatFirst ? 0.55 : 0.75)) * 10) / 10);   // 每週約 0.5～0.75 kg（先專心吃會慢一點）
   const target = p.gradKg || safe;
   const need = (cur - target) / weeks, sl = slopePerWeek();
   const proj = sl === null ? null : cur + sl * weeks;
@@ -1361,13 +1370,17 @@ function bodyNums(kg = currentKg()) {
   const bmi = kg / h / h, band = BMI_BANDS.findIndex(b => bmi < b[0]);
   const nextKg = band > 1 ? BMI_BANDS[band - 1][0] * h * h - 0.05 : null;   // 進到下一個區間要到幾 kg
   const out = { bmi, band, nextKg, healthy: [18.5 * h * h, 24 * h * h] };
-  if (p.age > 10) {
-    const bmr = 10 * kg + 6.25 * p.height - 5 * p.age + (p.sex === 'm' ? 5 : -161);
-    const act = (ACTIVITY.find(a => a[0] === p.activity) || ACTIVITY[0]);
-    const tdee = bmr * act[2];
-    // 建議吃：比消耗少 300～500 大卡，但不低於基礎代謝（吃太少會掉肌肉、代謝變慢）
-    out.bmr = Math.round(bmr); out.tdee = Math.round(tdee); out.act = act[1];
-    out.eatLo = Math.round(Math.max(bmr, tdee - 500) / 10) * 10; out.eatHi = Math.round(Math.max(bmr + 100, tdee - 300) / 10) * 10;
+  // InBody 每次會跳動：用最近一筆往前 60 天內（最多 3 筆）的平均
+  const ibl = latestInbody('bmr'), ibs = ibl ? S.inbody.filter(x => x.bmr > 0 && x.date >= addDays(ibl.date, -60)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3) : [];
+  const ib = ibl ? { date: ibl.date, n: ibs.length, bmr: ibs.reduce((a, x) => a + x.bmr, 0) / ibs.length } : null;
+  if (ib || p.age > 10) {
+    // 有 InBody 就用實測（用肌肉量算，比較準）；沒有才用 Mifflin-St Jeor 公式
+    const bmr = ib ? ib.bmr : 10 * kg + 6.25 * p.height - 5 * p.age + (p.sex === 'm' ? 5 : -161);
+    const act = p.eatFirst ? ACTIVITY[0] : (ACTIVITY.find(a => a[0] === p.activity) || ACTIVITY[0]);
+    const tdee = bmr * act[2] + (ib ? 150 : 0);   // InBody 的代謝不含日常走動，多加一點點日常消耗
+    // 建議吃：比消耗少 300～500 大卡，但不要長期低於 1200（吃太少會掉肌肉、更容易爆吃）
+    out.bmr = Math.round(bmr); out.tdee = Math.round(tdee); out.act = act[1]; out.src = ib ? ib.date : null; out.srcN = ib ? ib.n : 0;
+    out.eatLo = Math.round(Math.max(1200, tdee - 500) / 10) * 10; out.eatHi = Math.round(Math.max(1300, tdee - 300) / 10) * 10;
   }
   return out;
 }
@@ -1388,10 +1401,66 @@ function bodyStatCard() {
         <div><b>${n.tdee}</b>一天消耗<br>大卡</div>
         <div><b>${n.eatLo}～${n.eatHi}</b>建議每天吃<br>大卡</div>
       </div>
-      <p class="muted" style="font-size:13px;margin-top:8px">🔥 <b>基礎代謝</b>＝整天躺著不動，身體也要燒掉的熱量。<b>一天消耗</b>是用「${n.act}」估的。<br>建議吃的量比消耗少 300～500 大卡，而且<b>不要低於基礎代謝</b>。吃太少會掉肌肉、代謝變慢，反而更難瘦。這些都是公式估算，大概參考就好，不用每天算熱量。</p>`
+      <p class="muted" style="font-size:13px;margin-top:8px">🔥 <b>基礎代謝</b>＝整天躺著不動，身體也要燒掉的熱量。${n.src ? `用你 <b>InBody 實測</b>（${n.srcN > 1 ? `最近 ${n.srcN} 次平均，最後一次 ` : ''}${pdate(n.src)}）${n.src < addDays(today(), -180) ? '（超過半年了，有機會再測一次會更準）' : ''}。` : '用公式估算，有 InBody 數字的話填在下面會更準。'}<b>一天消耗</b>是用「${n.act}」估的。<br>建議吃的量比消耗少 300～500 大卡，<b>不要長期低於 1,200 大卡</b>。吃太少會掉肌肉、更容易爆吃。<b>蛋白質一定要吃夠</b>，它是守住肌肉的關鍵。大概參考就好，不用每天算熱量。</p>`
       : `<div class="row" style="margin-top:10px"><input id="bsAge" class="txt" type="number" inputmode="numeric" placeholder="年齡" style="flex:0 1 110px;font-size:16px"><button class="btn sm pink" data-act="bsAge">算我的基礎代謝</button></div>
       <p class="muted" style="font-size:13px;margin-top:6px">基礎代謝要用到年齡，填一次就好，之後到「設定」可以改。</p>`}
   </div>`;
+}
+// 📋 InBody 紀錄
+const IB_FIELDS = [['kg', '體重', 'kg'], ['smm', '骨骼肌', 'kg'], ['fat', '體脂肪', 'kg'], ['pbf', '體脂率', '%'], ['bmr', '基礎代謝', '大卡']];
+let ibMetric = 'fat', ibChart = null, ibOpen = false;
+const latestInbody = f => [...S.inbody].filter(x => x[f] > 0).sort((a, b) => a.date.localeCompare(b.date)).at(-1) || null;
+function inbodyCard() {
+  const list = [...S.inbody].sort((a, b) => a.date.localeCompare(b.date));
+  const v = (x, f) => x[f] > 0 ? (hid() && f !== 'bmr' ? '•••' : f === 'bmr' ? Math.round(x[f]) : fmt(x[f])) : '—';
+  const first = list[0], last = list.at(-1);
+  const diff = f => first && last && first !== last && first[f] > 0 && last[f] > 0 ? last[f] - first[f] : null;
+  const dS = diff('smm'), dF = diff('fat');
+  return `<div class="card mt inb">
+    <div class="hrow"><h2>📋 InBody 紀錄</h2><button class="linkbtn" data-act="ibToggle">${ibOpen ? '收起' : '＋ 新增一筆'}</button></div>
+    <p class="muted" style="font-size:13px;margin-top:4px">把 InBody 報告上的數字抄進來。最重要的是看<b>肌肉有沒有守住、脂肪有沒有往下</b>。</p>
+    ${ibOpen ? `<div class="ibform">
+      <label>測量日期<input id="ib-date" type="date" class="txt" value="${today()}" max="${today()}"></label>
+      ${IB_FIELDS.map(([f, t, u]) => `<label>${t}（${u}）<input id="ib-${f}" type="number" step="0.1" inputmode="decimal" class="txt"></label>`).join('')}
+      <button class="btn pink" data-act="ibSave" style="grid-column:1/-1">存起來</button>
+      <p class="muted" style="font-size:12px;grid-column:1/-1">不用每格都填，有的就填。體脂率沒填會用體重和體脂肪幫你算。測量盡量固定在同一個時間、空腹、上完廁所，比較才準。</p>
+    </div>` : ''}
+    ${list.length ? `
+      ${list.length > 1 ? `<p style="margin-top:10px">${dS !== null ? (dS >= -0.3 ? '💪 <b>肌肉守住了</b>' : '⚠️ 肌肉少了一點，<b>蛋白質要吃夠</b>') + (hid() ? '' : `（${dS > 0 ? '+' : ''}${fmt(dS)} kg）`) : ''}${dF !== null ? `${dS !== null ? '・' : ''}${dF < 0 ? '🔥 <b>脂肪少了</b>' : '脂肪持平'}${hid() ? '' : `（${dF > 0 ? '+' : ''}${fmt(dF)} kg）`}` : ''}</p>
+      <div class="seg sm" style="margin-top:10px">${IB_FIELDS.filter(([f]) => list.filter(x => x[f] > 0).length > 1).map(([f, t]) => `<button class="${ibMetric === f ? 'on' : ''}" data-act="ibMetric" data-v="${f}">${t}</button>`).join('')}</div>
+      <div class="chartbox" style="height:200px;margin-top:8px"><canvas id="ibChart" aria-label="InBody 趨勢圖"></canvas></div>` : ''}
+      <div class="ibtable"><table><thead><tr><th>日期</th>${IB_FIELDS.map(([, t]) => `<th>${t}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${list.slice().reverse().map(x => `<tr><td>${pdate(x.date)}</td>${IB_FIELDS.map(([f]) => `<td class="num">${v(x, f)}</td>`).join('')}<td><button class="linkbtn" data-act="ibDel" data-id="${esc(x.id)}" aria-label="刪除這筆">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <p class="muted" style="font-size:12px;margin-top:6px">InBody 是用電流量的，喝水、吃飯、生理期都會讓數字跳動。看好幾次的趨勢，不要看單一次。</p>`
+      : '<p class="soft" style="margin-top:10px">還沒有紀錄。下次去量 InBody，拍下報告，回來抄幾個數字就好 📋</p>'}
+  </div>`;
+}
+function drawInbody() {
+  const cv = $('#ibChart'); if (!cv || !window.Chart) return;
+  ibChart && ibChart.destroy();
+  const list = [...S.inbody].filter(x => x[ibMetric] > 0).sort((a, b) => a.date.localeCompare(b.date));
+  if (list.length < 2) { const ok = IB_FIELDS.find(([f]) => S.inbody.filter(x => x[f] > 0).length > 1); if (ok && ok[0] !== ibMetric) { ibMetric = ok[0]; return renderAll(); } return; }
+  const vals = list.map(x => x[ibMetric]), F = IB_FIELDS.find(f => f[0] === ibMetric);
+  const color = ibMetric === 'smm' ? '#4FB38A' : ibMetric === 'bmr' ? '#B9A3F0' : '#F0587E';
+  ibChart = new Chart(cv, {
+    type: 'line',
+    data: { labels: list.map(x => pdate(x.date)), datasets: [{ label: F[1], data: vals, borderColor: color, pointBackgroundColor: '#fff', pointBorderColor: color, pointBorderWidth: 3, pointRadius: 5, tension: .3 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => hid() && ibMetric !== 'bmr' ? F[1] : `${F[1]}：${ibMetric === 'bmr' ? Math.round(c.parsed.y) : fmt(c.parsed.y)} ${F[2]}` } } },
+      scales: { y: { grace: '15%', ticks: { display: !hid() || ibMetric === 'bmr', font: { family: 'Fredoka' } }, grid: { color: '#F5EADF' } }, x: { grid: { display: false }, ticks: { font: { family: 'Fredoka' }, maxRotation: 0 } } } }
+  });
+}
+// 🍽️ 先專心吃模式：暫時不推運動
+function eatFirstCard() {
+  const p = S.profile;
+  if (p.eatFirst === undefined && !needSetup()) return `<div class="card mt" style="background:#FFF4D6">
+    <h2>🍽️ 不想運動也沒關係</h2>
+    <p style="margin-top:6px">減重大約 8 成靠吃。如果運動完反而容易爆吃，可以開「<b>先專心吃</b>」模式：麻糬暫時不推運動，熱量也照「不運動」來算。等你過了第 2 關，再問你要不要慢慢加。</p>
+    <div class="row" style="margin-top:10px"><button class="btn pink" data-act="eatFirst" data-v="1">開啟先專心吃</button><button class="btn ghost" data-act="eatFirst" data-v="0">我想要運動</button></div></div>`;
+  if (p.eatFirst && levelIndex() >= 2 && !p.eatFirstAsked) return `<div class="card mt" style="background:#E8F7EE">
+    <h2>🎉 你已經過了第 2 關！</h2>
+    <p style="margin-top:6px">身體比較輕了，膝蓋也比較不吃力。要不要開始加一點點運動？一週 2 次、每次 15 分鐘就好，可以讓你<b>吃多一點也不會胖</b>，線條也會更好看。</p>
+    <div class="row" style="margin-top:10px"><button class="btn pink" data-act="eatFirstAsk" data-v="go">好，慢慢加</button><button class="btn ghost" data-act="eatFirstAsk" data-v="later">再等等</button></div></div>`;
+  return '';
 }
 // 🍱 每日菜單：一個健康餐盒分兩餐，晚上再炒一份青菜＋一份蛋白質（每天換）
 const MENU_BREAKFAST = [
@@ -1611,6 +1680,7 @@ function rDash() {
     ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
     ${gradCard()}
+    ${eatFirstCard()}
     ${backupNudge()}
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
 
@@ -1727,6 +1797,7 @@ function rWeight() {
       </div>
     </div>
     ${bodyStatCard()}
+    ${inbodyCard()}
     <div class="card mt">
       <div class="hrow"><h2>趨勢圖</h2><div class="seg sm" role="tablist">${CHART_MODES.map(([v, t]) => `<button class="${chartMode === v ? 'on' : ''}" data-act="chartMode" data-v="${v}" role="tab" aria-selected="${chartMode === v}">${t}</button>`).join('')}</div></div>
       <p class="muted" style="font-size:13px;margin:4px 0 6px">${chartMode === 'd' ? `最近 30 天・粉色虛線＝7 日平均${S.weights.some(isPeriod) ? '・🩸 實心粉點＝生理期' : ''}` : chartMode === 'w' ? '最近 12 週，每一點是那一週的平均' : chartMode === 'm' ? '最近 12 個月，每一點是那個月的平均' : '每一點是那一年的平均'}</p>
@@ -1743,6 +1814,7 @@ function rWeight() {
         <button class="x" data-act="delW" data-d="${w.date}" aria-label="刪除 ${md(w.date)}"><i data-lucide="x"></i></button></li>`).join('') || '<li class="muted">還沒有紀錄，上面記一筆試試 👆</li>'}</ul>
     </div>`;
   drawChart(list);
+  drawInbody();
 }
 // 📏 腰圍卡
 function waistCard() {
@@ -1883,7 +1955,7 @@ function rMove() {
           <h2 style="margin-top:4px">${recG.e} ${recG.t}</h2></div>
         <span class="num" style="font-size:26px">⭐ ${stars}</span>
       </div>
-      <p style="margin-top:6px">零裝備、不流大汗也算數。做完按一下就拿星星，其他類別也都可以做。</p>
+      <p style="margin-top:6px">${S.profile.eatFirst ? '🍽️ <b>先專心吃模式中</b>：運動現在不用做，想動的時候再來就好，沒有壓力。' : '零裝備、不流大汗也算數。做完按一下就拿星星，其他類別也都可以做。'}</p>
     </div>
     ${sweatCard()}
     <div class="knee ${knee ? 'on' : ''}">
@@ -1932,7 +2004,13 @@ function mergeLearn(c, l) {
   return { read: { ...(l.read || {}), ...(c.read || {}) }, plan, why: c.why || l.why || '' };
 }
 // 依照目前關卡，挑出今天的安排
-function planToday() { const li = Math.min(levelIndex(), LEVELS.length - 1); return DAILY_PLAN.filter(x => x.lv <= li); }
+function planToday() {
+  const li = Math.min(levelIndex(), LEVELS.length - 1);
+  if (!S.profile.eatFirst) return DAILY_PLAN.filter(x => x.lv <= li);
+  // 先專心吃：拿掉運動，蛋白質一開始就排進來，飯後改成散步
+  return DAILY_PLAN.filter(x => !['home', 'gym'].includes(x.id) && (x.lv <= li || x.id === 'protein' || x.id === 'after'))
+    .map(x => x.id === 'protein' ? { ...x, core: true } : x.id === 'after' ? { ...x, n: '飯後散步 10 分鐘（走路不算運動，不會讓你更餓）' } : x);
+}
 // 今日一課：第一個還沒讀的
 const nextLesson = () => LESSONS.find(l => !ensureLearn().read[l.id]);
 function learnDashCard() {
@@ -1945,7 +2023,8 @@ function learnDashCard() {
     <div style="grid-column:1/-1;font-weight:700">📖 今天看這些就好</div>
     <a href="#learn" data-act="ltab" data-v="plan"><span class="e">🗓️</span><span><b>今日安排</b><br><small class="muted">核心 ${cd} / ${core.length}${cd === core.length ? '・完成 💗' : ''}</small></span></a>
     <a href="#learn" data-act="ltab" data-v="lesson"><span class="e">${n ? n.e : '🎓'}</span><span><b>${n ? '今日一課' : '小課全部讀完'}</b><br><small class="muted">${n ? n.t : '可以隨時回去複習'}</small></span></a>
-    <a href="${ytLink(vid.q)}" target="_blank" rel="noopener"><span class="e">🎬</span><span><b>今日影片</b><br><small class="muted">${vid.who}・${vid.what}</small></span></a>
+    ${S.profile.eatFirst ? `<a href="#learn" data-act="ltab" data-v="food"><span class="e">🥗</span><span><b>今日飲食重點</b><br><small class="muted">${['先吃菜和肉，飯最後', '每餐一個手掌大的蛋白質', '飲料只喝無糖', '晚餐 8 點前吃完', '吃到 8 分飽就停', '看營養標示挑零食', '外食醬料另外放'][dayN % 7]}</small></span></a>`
+      : `<a href="${ytLink(vid.q)}" target="_blank" rel="noopener"><span class="e">🎬</span><span><b>今日影片</b><br><small class="muted">${vid.who}・${vid.what}</small></span></a>`}
     <a href="#food"><span class="e">🍱</span><span><b>今日菜單</b><br><small class="muted">${menuFor(today()).box.n}＋${menuFor(today()).veg}</small></span></a>
   </div>`;
 }
@@ -2523,6 +2602,8 @@ function rKeep() {
         <label>目標日想到幾 kg（空白＝麻糬幫你算）<input id="sGk" class="txt" type="number" step="0.1" value="${p.gradKg || ''}" placeholder="${(() => { const g = gradPlan(); return g && !g.past ? fmt(g.safe) : ''; })()}"></label>
       </div>
       <div class="toggles">
+        <div><span><b>🍽️ 先專心吃</b><br><span class="muted">暫時不推運動，熱量照「不運動」來算</span></span>
+          <button class="chip ${p.eatFirst ? 'on' : ''}" data-act="eatFirst" data-v="${p.eatFirst ? 0 : 1}" aria-pressed="${!!p.eatFirst}">${p.eatFirst ? '開啟中' : '關閉'}</button></div>
         <div><span><b>🙈 不想看數字</b><br><span class="muted">只看趨勢和關卡進度，藏起公斤數</span></span>
           <button class="chip ${p.hideNum ? 'on' : ''}" data-act="toggleHide" aria-pressed="${!!p.hideNum}">${p.hideNum ? '開啟中' : '關閉'}</button></div>
         <div><span><b>⚖️ 量體重頻率</b><br><span class="muted">每週一次比較不會被每天的水腫影響心情</span></span>
@@ -3131,6 +3212,34 @@ const ACT = {
     if (!(a > 10 && a < 100)) { toast('年齡好像怪怪的，再看一下 🙈'); return; }
     S.profile.age = a; save(); renderAll(); toast('算好了！🔥');
   },
+  eatFirst(b) {
+    S.profile.eatFirst = b.dataset.v === '1'; save(); renderAll();
+    toast(S.profile.eatFirst ? '好，先專心吃！運動之後再說 🍽️' : '好，運動的建議會繼續出現 💪');
+  },
+  eatFirstAsk(b) {
+    S.profile.eatFirstAsked = true;
+    if (b.dataset.v === 'go') { S.profile.eatFirst = false; toast('慢慢來，一週 2 次就很棒 💪'); }
+    else toast('好，再等等，想動的時候到設定關掉就好 🍡');
+    save(); renderAll();
+  },
+  ibToggle() { ibOpen = !ibOpen; renderAll(); },
+  ibMetric(b) { ibMetric = b.dataset.v; renderAll(); },
+  ibSave() {
+    const date = $('#ib-date')?.value, x = { id: uid(), date };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || date > today()) { toast('請選測量日期 📅'); return; }
+    const lim = { kg: [30, 300], smm: [5, 80], fat: [2, 200], pbf: [3, 75], bmr: [600, 4000] };
+    for (const [f] of IB_FIELDS) {
+      const raw = $('#ib-' + f)?.value.trim(); if (!raw) continue;
+      const v = parseFloat(raw);
+      if (!(v >= lim[f][0] && v <= lim[f][1])) { toast(`${IB_FIELDS.find(z => z[0] === f)[1]}的數字怪怪的，再看一下 🙈`); return; }
+      x[f] = Math.round(v * 10) / 10;
+    }
+    if (!x.pbf && x.kg && x.fat) x.pbf = Math.round(x.fat / x.kg * 1000) / 10;
+    if (IB_FIELDS.every(([f]) => !x[f])) { toast('至少填一個數字喔'); return; }
+    S.inbody.push(x); ibOpen = false; save(); renderAll(); toast('InBody 存好了 📋');
+  },
+  ibDel(b) { pendingDel = { inbody: b.dataset.id }; ask('要刪掉這筆 InBody 紀錄嗎？', 'doIbDel'); },
+  doIbDel() { closeModal(); S.inbody = S.inbody.filter(x => x.id !== pendingDel?.inbody); pendingDel = null; save(); renderAll(); },
   menuShuffle() { menuShift++; renderAll(); },
   menuEat(b) {
     const t = today();
@@ -3528,6 +3637,7 @@ function dayBodies() {
   }
   for (const x of S.body) if (!x.demo) (g(x.date).body ??= []).push({ id: x.id, photo: x.photo, kg: x.kg, angle: x.angle || '', note: x.note || '' });
   for (const x of S.sweat) (g(x.date).sweat ??= []).push({ id: x.id, photo: x.photo, tag: x.tag || '', note: x.note || '' });
+  for (const x of S.inbody) { const { date, ...r } = x; (g(date).inbody ??= []).push(r); }
   return out;
 }
 const metaBody = () => ({ profile: S.profile, reviews: Object.fromEntries(Object.entries(S.reviews).filter(([, v]) => !v.demo)), nsv: S.nsv || {}, learn: learnBody() });
@@ -3540,6 +3650,7 @@ function applyDay(d, b) {
   S.passes = S.passes.filter(x => x.demo || x.date !== d);
   S.body = S.body.filter(x => x.demo || x.date !== d);
   S.sweat = S.sweat.filter(x => x.date !== d);
+  S.inbody = S.inbody.filter(x => x.date !== d);
   S.waist = S.waist.filter(x => x.demo || x.date !== d);
   if (S.diary[d] && !S.diary[d].demo) delete S.diary[d];
   if (!b) return;
@@ -3551,6 +3662,7 @@ function applyDay(d, b) {
   (b.passes || []).forEach(p => S.passes.push({ ...p, date: d }));
   (b.body || []).forEach(x => S.body.push({ ...x, date: d }));
   (b.sweat || []).forEach(x => S.sweat.push({ ...x, date: d }));
+  (b.inbody || []).forEach(x => S.inbody.push({ ...x, date: d }));
   if (b.waist) S.waist.push({ date: d, cm: b.waist });
   if (b.diary) S.diary[d] = b.diary;
 }
@@ -3565,6 +3677,7 @@ function mergeBody(c, l) {
   m.lazy = [...new Set([...(c.lazy || []), ...(l.lazy || [])])];
   const bd = byId(c.body || [], l.body || []); if (bd.length) m.body = bd;
   const sw = byId(c.sweat || [], l.sweat || []); if (sw.length) m.sweat = sw;
+  const ib = byId(c.inbody || [], l.inbody || []); if (ib.length) m.inbody = ib;
   if (!m.waist && l.waist) m.waist = l.waist;
   if (l.diary) {
     m.diary ??= {};
