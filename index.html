@@ -538,7 +538,7 @@ section.view.on{display:block;animation:pop .35s ease}
 .gi{display:flex;gap:10px;background:#FFFaf6;border-radius:12px;padding:8px 10px}.gi .e{font-size:22px}.gi .sets{color:#D2557A;font-weight:700;white-space:nowrap}
 .gi .vlink{margin-left:6px;font-size:13px}.gdet summary{cursor:pointer;color:var(--muted,#8a7f78);font-size:13px;margin-top:4px}.gdet ol{padding-left:18px;font-size:14px}
 .gsec{background:#FFFaf6;border-radius:12px;padding:8px 12px;margin-top:10px}.gsec summary{cursor:pointer;font-weight:700}
-.gchk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.gmod{text-align:left}.gchk input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#FF8FAB}
+.gchk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.gmod{text-align:left}.galt{background:#FFF4D6;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.galt p{margin:4px 0}.gchk input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#FF8FAB}
 .groad details{background:#FFFaf6;border-radius:12px;padding:8px 12px;margin-top:8px}.groad summary{cursor:pointer}.groad h4{margin:8px 0 2px}
 </style>
 </head>
@@ -1159,7 +1159,8 @@ const COOLDOWN = ['大腿前側：扶牆、抓腳背往屁股拉 各 30 秒', '�
 const GYM_PHASES = [
   { n:'居家暖機', e:'🏠', kg:90, freq:2, days:[2, 6], weeks:3, min:'15～20 分鐘', where:'在家',
     why:'先讓身體記得「動一動也不會累死」。不跳、不喘到講不出話，做完還有力氣洗澡、念書。',
-    sess:[{ n:'低衝擊全身', items:[['t','低衝擊有氧影片（無跳躍、站著做）8 分鐘','低衝擊 無跳躍 站立 有氧 初學者 10分鐘'], ['t','椅子坐站 2 組 × 10 下','椅子 坐站 深蹲 初學者'], ['t','扶牆伏地挺身 2 組 × 8 下','扶牆 伏地挺身 初學者'], ['t','臀橋 2 組 × 12 下','臀橋 教學 初學者'], ['t','站姿側抬腿 每邊 2 組 × 10 下','站姿 側抬腿 臀部']] }] },
+    sess:[{ n:'低衝擊全身', items:[['t','低衝擊有氧影片（無跳躍、站著做）8 分鐘','低衝擊 無跳躍 站立 有氧 初學者 10分鐘'], ['t','椅子坐站 2 組 × 10 下','椅子 坐站 深蹲 初學者'], ['t','扶牆伏地挺身 2 組 × 8 下','扶牆 伏地挺身 初學者'], ['t','臀橋 2 組 × 12 下','臀橋 教學 初學者'], ['t','站姿側抬腿 每邊 2 組 × 10 下','站姿 側抬腿 臀部']] }],
+    alt:{ t:'💃 想跳劉耕宏也可以', d:'不想做上面這份，就改跟劉耕宏的影片跳 <b>20～30 分鐘</b>：跳完一段就停，不用跳完整場；跳躍動作可以改成原地踏步，膝蓋會比較舒服。跳完一樣按「練完了」就算數。', q:'劉耕宏 健身操 20分鐘' } },
   { n:'健身房入門', e:'🌱', kg:85, freq:1, days:[3], weeks:4, min:'35～40 分鐘', where:'健身房',
     why:'一週只去 1 次，目標不是練很累，是「認識機器、想再去第二次」。每台只做 2 組。',
     sess:[{ n:'全身 A', items:[['legpress',2,'12'], ['row',2,'12'], ['chest',2,'12'], ['abduct',2,'15'], ['c','跑步機坡度快走 10 分鐘（想走再走）']] }] },
@@ -2858,6 +2859,7 @@ function gymRunHtml() {
       <a class="vlink" href="${ytLink('健身房 熱身 動態伸展 新手 5分鐘')}" target="_blank" rel="noopener">▶ 熱身影片</a></details>
     <h3 style="margin-top:12px">💪 主菜單</h3>
     <ol class="glist">${items.map(it => gymItemHtml(it)).join('')}</ol>
+    ${ph.alt ? `<div class="galt"><b>${ph.alt.t}</b><p>${ph.alt.d}</p><a class="vlink" href="${ytLink(ph.alt.q)}" target="_blank" rel="noopener">▶ 找劉耕宏的影片</a></div>` : ''}
     <details class="gsec"><summary>🧘‍♀️ 收操伸展 5 分鐘（不要跳過，隔天比較不痠）</summary>
       <div>${COOLDOWN.map((x, i) => box('c' + i, x)).join('')}</div>
       <a class="vlink" href="${ytLink('運動後 伸展 收操 全身 5分鐘')}" target="_blank" rel="noopener">▶ 伸展影片</a></details>
@@ -2882,7 +2884,7 @@ function learnGym() {
     <div class="card mt">
       <div class="hrow"><h2>🗺️ 從零開始的 5 個階段</h2><span class="muted">每一階段都有休息日</span></div>
       <div class="groad">${GYM_PHASES.map((p, i) => `<details ${gymSt()?.phase === i ? 'open' : ''}><summary><b>${p.e} ${i + 1}. ${p.n}</b><small>${p.where}・一週 ${p.freq} 次・${p.min}${p.weeks ? `・約 ${p.weeks} 週` : ''}・建議約 ${p.kg} kg 以下</small></summary>
-        <p>${p.why}</p>${p.sess.map(se => `<h4>${se.n}</h4><ol class="glist">${se.items.map(it => gymItemHtml(it, true)).join('')}</ol>`).join('')}</details>`).join('')}</div>
+        <p>${p.why}</p>${p.alt ? `<p class="muted">${p.alt.t}：${p.alt.d}</p>` : ''}${p.sess.map(se => `<h4>${se.n}</h4><ol class="glist">${se.items.map(it => gymItemHtml(it, true)).join('')}</ol>`).join('')}</details>`).join('')}</div>
       <p class="muted" style="margin-top:8px">建議體重只是參考：覺得身體準備好、膝蓋不痛，就可以提早；想晚一點也沒關係。到「運動」頁可以選階段、選練習日，app 會告訴你今天練什麼、哪天休息。</p>
     </div>
     <div class="card mt">
