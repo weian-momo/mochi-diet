@@ -549,6 +549,14 @@ section.view.on{display:block;animation:pop .35s ease}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}.lg.on{background:#F28BA8}.lg.pred{outline:2px dashed #F7B6C8;outline-offset:-2px}.lg.dot{background:#C45AA0;border-radius:50%;width:7px;height:7px}
 .psel{background:#FFF1F5;border-radius:12px;padding:10px 12px;margin-top:10px}
 .pchip[data-act]{cursor:pointer}
+.three{background:linear-gradient(135deg,#FFF8E6,#FFF1F5)}.tcount{font:700 18px Fredoka,sans-serif;color:var(--mintd)}
+.tstep{display:flex;gap:10px;padding:12px 0;border-top:1px dashed #F1E2D8}.tstep:first-of-type{border-top:0}.tstep>div{flex:1;min-width:0}
+.tstep .no{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 14px Fredoka,sans-serif}
+.tstep p{font-size:14px;margin-top:4px}.tdone{display:block;color:var(--mintd);font-weight:700;font-size:14px;margin-top:4px}
+.tmeal{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 8px;margin-top:6px}.tmeal .e{font-size:20px}
+.tmeal .n{flex:1;min-width:0;font-size:14px}.tmeal .n small{display:block;color:var(--muted,#8a7f78);font-size:11px}.tmeal.ok{opacity:.7}.tmeal .tdone{margin:0}
+.tall{background:#E8F7EE;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
+.mini .hrow span{font-size:15px}.more summary{cursor:pointer;font-weight:700}.morein{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1343,15 +1351,16 @@ const onDay = (arr, d) => arr.filter(x => x.date === d);
 const slotFilled = (d, id) => { const x = S.diary[d]?.[id]; return !!(x && (x.text?.trim() || x.photos?.length)); };
 const diaryHas = d => MEAL_SLOTS.some(m => slotFilled(d, m.id)) || !!(S.diary[d]?.j?.trim() || S.diary[d]?.cheat?.v);
 // 今日愛心數（0～4）：記體重 1、每個好習慣 1、記餐點或三餐日記 1、做運動 1
+const gymOn = d => (S.profile.gym?.log || []).some(x => x.date === d);
 function todayHearts() {
   const d = today();
   return Math.min(4,
     (onDay(S.weights, d).length ? 1 : 0) + onDay(S.lazy, d).length +
-    (onDay(S.meals, d).length || diaryHas(d) ? 1 : 0) + (onDay(S.moves, d).length ? 1 : 0));
+    (onDay(S.meals, d).length || diaryHas(d) ? 1 : 0) + (onDay(S.moves, d).length || gymOn(d) ? 1 : 0));
 }
 // 某天狀態：'ok' 有打卡、'pass' 用請假券、'' 沒有
 function dayState(d) {
-  if (onDay(S.weights, d).length || onDay(S.lazy, d).length || onDay(S.meals, d).length || onDay(S.moves, d).length || diaryHas(d)) return 'ok';
+  if (onDay(S.weights, d).length || onDay(S.lazy, d).length || onDay(S.meals, d).length || onDay(S.moves, d).length || diaryHas(d) || gymOn(d)) return 'ok';
   if (onDay(S.passes, d).length) return 'pass';
   return '';
 }
@@ -2120,7 +2129,68 @@ function mochiSVG(lv) {
    🖼️ 6. 各分頁畫面
    ===================================================================== */
 let lastHearts = -1;
+// 🏠 精簡首頁：每天只要做 3 件事
+function todayThree() {
+  const t = today(), kg = currentKg(), tw = onDay(S.weights, t)[0], m = menuFor(t, menuShift), eaten = onDay(S.meals, t).map(x => x.rid);
+  const g = S.profile.gym, gph = g ? GYM_PHASES[g.phase] : null, dow = toDate(t).getDay(), gymDone = gymOn(t);
+  const walked = onDay(S.moves, t).some(x => x.mid === 'walk');
+  // ① 體重
+  const w = tw ? `<span class="tdone">✓ 記好了${hid() ? '' : `：${fmt(tw.kg)} kg`}</span>`
+    : nextWeighDay() ? `<span class="tdone">✓ 這週量過了，${md(nextWeighDay())} 再量</span>`
+    : `<div class="row" style="gap:6px;margin-top:6px"><input id="dW" class="txt" style="flex:1 1 90px;font:600 18px Fredoka,sans-serif;text-align:center;padding:8px" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重"><button class="btn sm pink" data-act="saveW" data-src="d">記下來</button></div>`;
+  // ② 吃
+  const meals = [['mb', '早', m.br.e, m.br.n, m.br.p], ['m1', '午', m.box.e, m.box.n + '（吃一半）', 18], ['m2', '晚', { stir: '🍳', pot: '🍲', curry: '🍛', kimchi: '🥬' }[m.style], MENU_STYLES[m.style].t(m.veg, m.prot.n), 18 + m.prot.p]];
+  const mealHtml = meals.map(([id, w2, e, n, pr]) => `<div class="tmeal ${eaten.includes(id) ? 'ok' : ''}"><span class="e">${e}</span><span class="n"><small>${w2}餐</small>${n}</span>
+    ${eaten.includes(id) ? '<span class="tdone">✓</span>' : `<button class="btn sm ghost" data-act="menuEat" data-id="${id}" data-n="${esc(w2 + '餐：' + n)}" data-e="${e}" data-p="${pr}">吃了</button>`}</div>`).join('');
+  // ③ 動（或休息）
+  let mv;
+  if (g && gymDone) mv = `<span class="tdone">✓ 今天練完了，好好休息 💗</span>`;
+  else if (g && g.days.includes(dow)) mv = `<p>今天練：<b>${gymSession().n}</b>（${gph.min}）</p><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pink" data-act="gymGo">開始</button><button class="btn sm ghost" data-act="gymGo" data-mini="1">只做迷你版</button></div>`;
+  else mv = walked ? `<span class="tdone">✓ 散步了，很棒 🚶‍♀️</span>`
+    : `<p>${g ? '今天是休息日 💤' : S.profile.eatFirst ? '先專心吃，不用運動 🍽️' : '今天不用練'}　有空的話飯後走 10 分鐘就好（不走也沒關係）</p><button class="btn sm ghost" data-act="move" data-id="walk" style="margin-top:6px">🚶‍♀️ 散步了</button>`;
+  const n = (tw || nextWeighDay() ? 1 : 0) + (eaten.length ? 1 : 0) + (gymDone || walked || (g && !g.days.includes(dow)) || (!g && S.profile.eatFirst) ? 1 : 0);
+  return `<div class="card three">
+    <div class="hrow"><h2>☀️ 今天只要做這 3 件事</h2><span class="tcount">${n} / 3</span></div>
+    <div class="tstep"><span class="no">1</span><div><b>⚖️ ${S.profile.weighFreq === 'weekly' ? '這週量一次體重' : '量體重'}</b>${w}</div></div>
+    <div class="tstep"><span class="no">2</span><div><b>🍱 照菜單吃，吃完按一下</b>${mealHtml}<a class="linkbtn" href="#food" style="display:inline-block;margin-top:4px;font-size:13px">看做法、換菜單、想吃甜的 →</a></div></div>
+    <div class="tstep"><span class="no">3</span><div><b>${g ? gph.e + ' 運動計畫' : '🚶‍♀️ 動一動（可選）'}</b>${mv}</div></div>
+    ${n >= 3 ? '<p class="tall">🎉 今天都做到了！剩下的時間好好過生活就好。</p>' : ''}
+  </div>`;
+}
+function miniProgress() {
+  const li = levelIndex(), done = li >= LEVELS.length, cur = Math.min(li, LEVELS.length - 1), L = LEVELS[cur], from = levelFrom(cur), kg = currentKg();
+  const lvPct = done ? 100 : clamp((from - kg) / (from - L.to) * 100, 0, 100), hearts = todayHearts();
+  return `<div class="card mini mt"><div class="hrow"><span>${done ? '🎓 全部破關' : `${L.e} Lv.${li + 1} ${L.name}`}</span>
+      <span class="muted">${done ? '' : hid() ? `這關 ${Math.round(lvPct)}%` : `這關還差 <b class="num" style="color:var(--mintd)">${fmt(Math.max(0, kg - L.to))}</b> kg`}</span></div>
+    <div class="bar lvbar" style="margin-top:6px"><div class="fill" style="width:${lvPct}%"></div></div>
+    <p class="muted" style="font-size:13px;margin-top:6px">今日麻糬 ${[0, 1, 2, 3].map(i => `<span style="opacity:${i < hearts ? 1 : .25}">❤️</span>`).join('')}　${MOCHI[hearts].line}</p></div>`;
+}
 function rDash() {
+  if (!S.profile.fullDash) return rDashSimple();
+  rDashFull();
+}
+function rDashSimple() {
+  const hasDemo = LISTS.some(k => S[k].some(x => x.demo));
+  dashInMore = true; rDashFull(); dashInMore = false;   // 先畫完整版（不含上面已經有的卡片），再把它收進「更多」
+  const full = $('#v-dash').innerHTML;
+  $('#v-dash').innerHTML = `
+    ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
+    ${welcomeCard()}
+    ${periodDashCard()}
+    ${eatFirstCard()}
+    ${backupNudge()}
+    ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
+    ${plateauCard()}
+    ${todayThree()}
+    ${miniProgress()}
+    <details class="card more mt" ${dashMoreOpen ? 'open' : ''}><summary>📂 更多（關卡、畢業倒數、今日一課、蛋白質、徽章…）</summary>
+      <div class="morein">${full}</div>
+      <button class="linkbtn" data-act="dashMode" data-v="full" style="margin-top:12px">改回以前的完整首頁</button>
+    </details>`;
+  $('#v-dash details.more').addEventListener('toggle', e => { dashMoreOpen = e.target.open; });
+}
+let dashMoreOpen = false, dashInMore = false;
+function rDashFull() {
   const hearts = todayHearts(), p = S.profile, kg = currentKg(), t = today();
   const li = levelIndex(), done = li >= LEVELS.length;
   const cur = Math.min(li, LEVELS.length - 1), L = LEVELS[cur], from = levelFrom(cur);
@@ -2133,13 +2203,13 @@ function rDash() {
   const bs = badges();
 
   $('#v-dash').innerHTML = `
-    ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
+    ${dashInMore ? gradCard() : `${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
     ${periodDashCard()}
     ${gradCard()}
     ${eatFirstCard()}
-    ${backupNudge()}
-    ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
+    ${backupNudge()}`}
+    ${hasDemo && !dashInMore ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
 
     <div class="card">
       <div class="prog">
@@ -2170,7 +2240,7 @@ function rDash() {
 
     <div class="hero mt">
       <div class="card pal">
-        <div id="mochiBox">${mochiSVG(hearts)}</div>
+        <div ${dashInMore ? '' : 'id="mochiBox"'}>${mochiSVG(hearts)}</div>
         <div>
           <span class="lv">今日麻糬</span>
           <h2>${MOCHI[hearts].name}</h2>
@@ -2185,14 +2255,14 @@ function rDash() {
             return `<button class="lz ${on ? 'on' : ''}" data-act="lazy" data-id="${r.id}" aria-pressed="${on}">
               <span class="box">${on ? '✓' : r.e}</span><b>${r.t}</b><small>${r.s}</small></button>`; }).join('')}
         </div>
-        ${nextWeighDay() ? `<p class="soft mt">⚖️ 這週量過了，下次 ${md(nextWeighDay())} 再量就好～</p>` : `<div class="row mt">
+        ${dashInMore ? '' : nextWeighDay() ? `<p class="soft mt">⚖️ 這週量過了，下次 ${md(nextWeighDay())} 再量就好～</p>` : `<div class="row mt">
           <input id="dW" class="txt" style="flex:1 1 110px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重">
           <button class="btn pink" data-act="saveW" data-src="d">⚖️ 記${S.profile.weighFreq === 'weekly' ? '本週' : '今天'}體重</button>
         </div>`}
       </div>
     </div>
 
-    ${plateauCard()}
+    ${dashInMore ? '' : plateauCard()}
     ${learnDashCard()}
     ${proteinCard(true)}
 
@@ -2207,6 +2277,7 @@ function rDash() {
       <div class="hrow"><h2>徽章收集冊</h2><span class="muted">${bs.filter(b => b.ok).length} / ${bs.length}</span></div>
       <div class="badges">${bs.map(b => `<div class="bd ${b.ok ? '' : 'lock'}"><span class="e">${b.e}</span>${b.t}</div>`).join('')}</div>
     </div>`;
+  if (S.profile.fullDash) $('#v-dash').insertAdjacentHTML('afterbegin', '<button class="linkbtn" data-act="dashMode" data-v="simple" style="margin-bottom:8px">✨ 換成精簡首頁（今天只要做 3 件事）</button>');
   // 愛心變多時讓麻糬彈一下
   if (lastHearts !== -1 && hearts > lastHearts) $('#mochiBox .mochi')?.classList.add('bounce');
   lastHearts = hearts;
@@ -3844,6 +3915,7 @@ const ACT = {
     const x = S.periods.find(y => y.id === b.dataset.id), d = diaryDay || today(); if (!x) return;
     x.end = d < x.start ? x.start : d; delete x.auto; save(); renderAll(); toast('辛苦了！經期結束後一週，常常是體重掉最快的時候 ✨');
   },
+  dashMode(b) { S.profile.fullDash = b.dataset.v === 'full'; save(); renderAll(); window.scrollTo({ top: 0 }); toast(S.profile.fullDash ? '換回完整首頁了' : '首頁變簡單了 ✨'); },
   pcal() { pcalMonth = today().slice(0, 7); pcalSel = null; pcalDelAsk = false; modal(pcalHtml()); },
   pcalNav(b) { pcalMonth = b.dataset.v; pcalSel = null; pcalDelAsk = false; pcalShow(); },
   pcalPick(b) { pcalSel = b.dataset.d; pcalDelAsk = false; pcalShow(); },
