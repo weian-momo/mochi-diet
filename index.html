@@ -277,6 +277,15 @@ section.view.on{display:block;animation:pop .35s ease}
 
 /* 停滯期、腰圍、非體重勝利、蛋白質、護膝 */
 .plateau{background:var(--sky)}
+.wb{background:linear-gradient(135deg,#FFE4EC,#FFF4D6);text-align:center;margin-bottom:16px}
+.wb .wbm{font-size:52px;animation:wbBob 2.4s ease-in-out infinite}
+@keyframes wbBob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.wb .row{justify-content:center}
+.linkbtn{background:none;border:0;color:#8A7266;text-decoration:underline;font-size:13px;cursor:pointer}
+.bknudge{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--butter);border-radius:16px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.remind{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.remind a.chip{color:var(--ink);text-decoration:none;display:inline-flex;flex-direction:column;justify-content:center;padding:6px 14px}
+.wb a.btn{color:#fff;text-decoration:none}
 .plateau .tips{display:grid;gap:6px;margin:10px 0}
 .plateau .tips div{background:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
 .nsv{display:flex;flex-wrap:wrap;gap:8px}
@@ -466,8 +475,8 @@ section.view.on{display:block;animation:pop .35s ease}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="lib/chart.umd.min.js"></script>
+<script src="lib/lucide.min.js"></script>
 <script>
 {
 /* =====================================================================
@@ -982,6 +991,7 @@ const TIPS = [
   '一週掉 0.5～1 kg 剛剛好，慢慢掉才不會回來。',
   '今天有記錄就是贏，數字只是參考資料。'
 ];
+const PERIOD_TIP = '🩸 生理期前後 1～2 kg 的水腫很正常，通常結束後 3～5 天就會退。<b>這是水，不是胖</b>，你沒有白努力，看粉色趨勢線就好 💗';
 const WATER_TIP = '💧 單日變重通常是水分！鹽、生理期、睡不好、聚餐都會讓體重暫時 +0.5～1.5 kg，2～3 天就會退，看粉色趨勢線就好。';
 
 /* =====================================================================
@@ -1147,6 +1157,33 @@ function plateauInfo() {
   const diff = avg.at(-1) - avg[i];
   return diff > -PLATEAU_KG ? { diff, days: Math.round((toDate(last.date) - toDate(list[i].date)) / 864e5) } : null;
 }
+// 最近 7 天有標「生理期」嗎？
+const isPeriod = w => (w?.note || '').includes('生理期');
+const periodRecent = () => S.weights.some(w => isPeriod(w) && w.date >= addDays(today(), -7));
+// 🍡 歡迎回來：3 天以上沒有任何紀錄、今天也還沒記 → 不提斷掉，只給一件超小的事
+function lastActive() {
+  const real = x => !x.demo;
+  const ds = [...S.weights, ...S.meals, ...S.lazy, ...S.moves, ...S.waist].filter(real).map(x => x.date)
+    .concat(Object.keys(S.diary).filter(k => !S.diary[k].demo && diaryHas(k)));
+  return ds.length ? ds.reduce((a, b) => a > b ? a : b) : null;
+}
+function welcomeCard() {
+  const last = lastActive(), t = today();
+  if (!last || last >= addDays(t, -2) || S.wbHide === t) return '';
+  const gap = Math.round((toDate(t) - toDate(last)) / 864e5);
+  return `<div class="card wb">
+    <div class="wbm">🍡</div>
+    <h2>歡迎回來！麻糬好想你 💗</h2>
+    <p>${gap >= 14 ? '隔了一段時間也沒關係，' : ''}休息幾天完全不用愧疚。<b>會回來的人，才是真正會成功的人。</b></p>
+    <p style="margin-top:6px">今天不用全部重來，<b>只挑一件小事</b>就好：</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn pink sm" data-act="lazy" data-id="water">💧 喝一杯水</button>
+      <a class="btn sm" href="#weight">⚖️ 量個體重</a>
+      <a class="btn sm" href="#diary">✏️ 寫一句心情</a>
+    </div>
+    <button class="linkbtn" data-act="wbHide" style="margin-top:10px">今天先不要，明天再說</button>
+  </div>`;
+}
 function plateauCard() {
   const pi = plateauInfo();
   if (!pi || (S.plateauHide && S.plateauHide >= today())) return '';
@@ -1155,6 +1192,7 @@ function plateauCard() {
   return `<div class="card plateau mt">
     <div class="hrow"><h2>🍡 麻糬發現：最近 ${pi.days} 天趨勢線幾乎沒動</h2></div>
     <p>這很正常！身體在適應新的體重，大多數人 2～3 個月會遇到一次，<b>不是你做錯了</b>。繼續記錄就會過去。</p>
+    ${periodRecent() ? '<p style="margin-top:8px">🩸 你最近有標生理期，這段時間的水腫會蓋住真正的進步，<b>等生理期結束一週後再看</b>，常常就會突然掉下來。</p>' : ''}
     <p style="margin-top:8px">這兩週只要挑一個小調整試試：</p>
     <div class="tips">${tips.map(t => `<div>✨ ${t}</div>`).join('')}</div>
     <div class="row"><a class="btn sm" href="#weight">📏 去看腰圍</a><button class="btn sm ghost" data-act="plateauOk">知道了，7 天後再提醒</button></div>
@@ -1252,6 +1290,8 @@ function rDash() {
 
   $('#v-dash').innerHTML = `
     ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
+    ${welcomeCard()}
+    ${backupNudge()}
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
 
     <div class="card">
@@ -1334,7 +1374,7 @@ function rWeight() {
   const dStart = ref ? ref.kg - p.start : null;
   const L = LEVELS[levelIndex()];
   const toNext = L ? Math.max(0, currentKg() - L.to) : 0;
-  const tip = dPrev !== null && dPrev > 0.2 ? WATER_TIP : TIPS[new Date().getDate() % TIPS.length];
+  const tip = periodRecent() ? PERIOD_TIP : dPrev !== null && dPrev > 0.2 ? WATER_TIP : TIPS[new Date().getDate() % TIPS.length];
   const sign = v => v === null ? '—' : hid() ? (v > 0.05 ? '↑ 上升' : v < -0.05 ? '↓ 往下' : '→ 持平') : (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v));
   if (wTag === null) wTag = todayW?.note || '';
 
@@ -1366,9 +1406,9 @@ function rWeight() {
       </div>
     </div>
     <div class="card mt">
-      <div class="hrow"><h2>趨勢圖</h2><span class="muted">粉色虛線＝7 日平均</span></div>
+      <div class="hrow"><h2>趨勢圖</h2><span class="muted">粉色虛線＝7 日平均${S.weights.some(isPeriod) ? '・🩸 實心粉點＝生理期' : ''}</span></div>
       <div class="chartbox"><canvas id="wChart" aria-label="體重趨勢圖"></canvas></div>
-      <div class="tip ${tip === WATER_TIP ? 'water' : ''}" style="margin-top:14px">${tip}</div>
+      <div class="tip ${tip === WATER_TIP || tip === PERIOD_TIP ? 'water' : ''}" style="margin-top:14px">${tip}</div>
     </div>
     ${plateauCard()}
     ${waistCard()}
@@ -1421,7 +1461,9 @@ function drawChart(list) {
     data: {
       labels: list.map(w => md(w.date)),
       datasets: [
-        { label: '每日體重', data: vals, borderColor: '#E8A08A', pointBackgroundColor: '#fff', pointBorderColor: '#E8A08A', pointBorderWidth: 3, pointRadius: 5, tension: .35 },
+        { label: '每日體重', data: vals, borderColor: '#E8A08A', tension: .35, pointBorderWidth: 3,
+          // 🩸 生理期那天：實心粉紅大點
+          pointBackgroundColor: list.map(w => isPeriod(w) ? '#F48FB1' : '#fff'), pointBorderColor: list.map(w => isPeriod(w) ? '#E0457B' : '#E8A08A'), pointRadius: list.map(w => isPeriod(w) ? 7 : 5) },
         { label: '7 日平均', data: avg, borderColor: '#F0587E', borderDash: [6, 5], borderWidth: 3, pointRadius: 0, tension: .4 }
       ]
     },
@@ -1429,7 +1471,7 @@ function drawChart(list) {
       maintainAspectRatio: false,
       animation: { duration: 700, easing: 'easeOutBack' },
       plugins: { legend: { labels: { usePointStyle: true, font: { family: 'Noto Sans TC', size: 13 } } },
-        tooltip: { callbacks: { label: c => hid() ? c.dataset.label : `${c.dataset.label}：${fmt(c.parsed.y)} kg` } } },
+        tooltip: { callbacks: { label: c => hid() ? c.dataset.label : `${c.dataset.label}：${fmt(c.parsed.y)} kg`, afterLabel: c => c.datasetIndex === 0 && list[c.dataIndex]?.note ? list[c.dataIndex].note : '' } } },
       scales: { y: { min: Math.floor(Math.min(...vals) - 1.5), max: Math.ceil(Math.max(...vals) + 1), grid: { color: '#F5EADF' }, ticks: { display: !hid(), font: { family: 'Fredoka' } } },
         x: { grid: { display: false }, ticks: { font: { family: 'Fredoka' } } } }
     }
@@ -2013,6 +2055,7 @@ function rBody() {
         <input id="bNote" class="txt" placeholder="一句備註（可不填），例如：褲子變鬆了" style="margin-bottom:10px">
         <label class="bigupl">📷 拍照／從相簿選<input type="file" accept="image/*" data-bodyphoto="1" aria-label="上傳體態照"></label>
         ${photoTip()}
+        ${!IS_ARTIFACT && S.body.length ? '<button class="linkbtn" data-act="photosPrep" style="margin-top:6px">📥 把體態照全部存到相簿</button>' : ''}
         <p class="muted" style="margin-top:8px">會自動帶入當天最新體重${hid() ? '（藏數字模式中，不會顯示）' : ` ${fmt(currentKg())} kg`}。</p>
       </div>
       <div class="card">
@@ -2120,14 +2163,19 @@ function rKeep() {
     </div>
     <div class="card mt" id="backup">
       <h2>💾 備份／還原</h2>
-      <p class="muted" style="margin:4px 0 10px">把所有紀錄（體重、日記文字、腰圍、勾選、學堂進度、設定）變成一段文字。貼到「備忘錄」存起來，換手機、換版本都能還原。<b>照片不會包在裡面</b>，喜歡的照片請另外存到相簿。</p>
+      <p class="muted" style="margin:4px 0 10px">把所有紀錄（體重、日記文字、腰圍、勾選、學堂進度、設定）變成一段文字。貼到「備忘錄」存起來，換手機、換版本都能還原。${IS_ARTIFACT ? '<b>照片不會包在裡面</b>，喜歡的照片請另外存到相簿。' : '<b>複製的文字不含照片</b>；想連照片一起留下來，用「完整備份（含照片）」存成檔案。'}</p>
       <div class="row">
         <button class="btn pink" data-act="backupCopy"><i data-lucide="copy"></i>複製備份</button>
         ${IS_ARTIFACT ? '' : '<button class="btn ghost" data-act="backupFile"><i data-lucide="download"></i>下載備份檔</button>'}
         <button class="btn ghost" data-act="restoreOpen"><i data-lucide="upload"></i>還原</button>
       </div>
+      ${IS_ARTIFACT ? '' : `<div class="row" style="margin-top:8px">
+        <button class="btn ghost" data-act="backupFull"><i data-lucide="archive"></i>完整備份（含照片）</button>
+        <button class="btn ghost" data-act="photosPrep"><i data-lucide="image-down"></i>體態照存到相簿</button>
+      </div>`}
       <p class="muted" style="margin-top:8px;font-size:13px">${S.lastBackup ? `上次備份：${S.lastBackup}` : '還沒備份過，建議每週備份一次 🌱'}</p>
-    </div>`;
+    </div>
+    ${remindCard()}`;
 }
 
 const VIEWS = { dash: rDash, weight: rWeight, food: rFood, diary: rDiary, body: rBody, move: rMove, keep: rKeep, learn: rLearn };
@@ -2420,6 +2468,51 @@ function forgetPhoto(id) {
 /* =====================================================================
    💾 備份／還原：整份資料變成一段文字（照片不包含）
    ===================================================================== */
+// 💾 首頁小提醒：一週沒備份（獨立版才有，因為資料只在這支手機）
+function backupNudge() {
+  if (IS_ARTIFACT || (S.bkHide && S.bkHide >= today())) return '';
+  const start = journeyStart(); if (!start || !lastActive()) return '';
+  const due = S.lastBackup ? S.lastBackup <= addDays(today(), -7) : start <= addDays(today(), -5);
+  return due ? `<div class="bknudge"><span>💾 ${S.lastBackup ? '一週沒備份了' : '還沒備份過'}，花 10 秒存一下比較安心</span>
+    <span class="row" style="gap:6px"><button class="btn sm pink" data-act="goBackup">去備份</button><button class="linkbtn" data-act="backupLater">晚點</button></span></div>` : '';
+}
+// ⏰ 每日提醒：加到 iPhone 行事曆（網頁 App 不能自己推通知）
+const REMINDERS = [
+  { f: 'r0730', t: '🌅 早上 7:30', s: '量體重＋喝杯水' },
+  { f: 'r0830', t: '🌅 早上 8:30', s: '量體重＋喝杯水' },
+  { f: 'r1200', t: '🍱 中午 12:00', s: '先吃菜和肉' },
+  { f: 'r2100', t: '🌙 晚上 9:00', s: '寫一句今天的心得' },
+  { f: 'r2200', t: '🌙 晚上 10:00', s: '寫一句今天的心得' }
+];
+function remindCard() {
+  return `<div class="card mt" id="remind">
+    <h2>⏰ 每日小提醒</h2>
+    ${IS_ARTIFACT ? '' : `<p class="muted" style="margin:4px 0 0">點一個時間 → 跳出「加入行事曆」→ 按「加入」。之後每天那個時間 iPhone 會跳通知。不想要了，到行事曆把那個活動刪掉就好。</p>
+    <div class="remind">${REMINDERS.map(r => `<a class="chip" href="remind/${r.f}.ics">${r.t}<small style="display:block;font-size:11px" class="muted">${r.s}</small></a>`).join('')}</div>`}
+    <p class="muted" style="margin-top:10px;font-size:13px">${IS_ARTIFACT ? '' : '加不進去的話也可以：'}打開 iPhone「提醒事項」→ 新增「🍡 打開麻糬記一下」→ 點 ⓘ → 開啟「日期」「時間」→「重複：每天」。</p>
+  </div>`;
+}
+// 📷 所有照片 id（體態照＋三餐照）
+function allPhotoIds() {
+  const ids = S.body.map(x => x.photo);
+  for (const d in S.diary) MEAL_SLOTS.forEach(m => (S.diary[d][m.id]?.photos || []).forEach(id => ids.push(id)));
+  return [...new Set(ids.filter(Boolean))];
+}
+const blobToURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+// 存檔：能用分享就用分享（iPhone 會出現「儲存到檔案／儲存影像」），不行就下載
+let shareFiles = null;
+function shareOrDownload(files) {
+  if (navigator.canShare?.({ files })) return navigator.share({ files }).then(() => true, e => e?.name === 'AbortError' ? false : dl());
+  return Promise.resolve(dl());
+  function dl() {
+    files.forEach((f, i) => setTimeout(() => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    }, i * 300));
+    return true;
+  }
+}
+const ANGLE_EN = { '正面': 'front', '側面': 'side', '背面': 'back' };
 function backupText() {
   const data = clone(S);
   delete data.lastBackup;
@@ -2434,6 +2527,7 @@ function parseBackup(text) {
   try {
     const o = JSON.parse(t.slice(i, j + 1));
     const d = o?.app === 'mochi-diet' ? o.data : o;
+    if (d && o.photos && typeof o.photos === 'object') Object.defineProperty(d, '__photos', { value: o.photos, enumerable: false });
     return d && d.profile && Array.isArray(d.weights) ? d : null;
   } catch (e) { return null; }
 }
@@ -2444,7 +2538,7 @@ function restoreFrom(text) {
   restoreData = d;
   const n = (d.weights || []).filter(x => !x.demo).length, days = Object.keys(d.diary || {}).length;
   modal(`<h2 style="margin-bottom:8px">要還原這份備份嗎？</h2>
-    <p>裡面有 <b>${n}</b> 筆體重、<b>${days}</b> 天的日記。</p>
+    <p>裡面有 <b>${n}</b> 筆體重、<b>${days}</b> 天的日記${d.__photos ? `、<b>${Object.keys(d.__photos).length}</b> 張照片` : ''}。</p>
     <p class="muted" style="margin-top:6px">現在這裡的紀錄會被換成備份的內容。</p>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" data-act="close">先不要</button><button class="btn pink" data-act="doRestore">還原</button></div>`);
 }
@@ -2613,6 +2707,8 @@ const ACT = {
   toggleBody() { S.profile = { ...S.profile, hideBody: !S.profile.hideBody }; bodyPeek = false; save(); renderAll(); },
   bodyPeek() { bodyPeek = true; renderAll(); },
   // 📉 停滯期提醒：7 天後再出現
+  wbHide() { S.wbHide = today(); save(); renderAll(); },
+  backupLater() { S.bkHide = addDays(today(), 3); save(); renderAll(); },
   plateauOk() { S.plateauHide = addDays(today(), 7); save(); renderAll(); },
   // 📏 腰圍、🌟 非體重勝利
   saveWaist(b) {
@@ -2684,11 +2780,61 @@ const ACT = {
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="restoreGo">下一步</button></div>`);
     $('#rsFile')?.addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) restoreFrom(await f.text()); });
   },
+  goBackup() { location.hash = 'keep'; setTimeout(() => $('#backup')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); },
+  async photosPrep() {
+    const list = [...S.body].sort((a, c) => a.date.localeCompare(c.date));
+    if (!list.length) { toast('還沒有體態照喔 📷'); return; }
+    toast('整理照片中…');
+    const files = [];
+    for (const [i, x] of list.entries()) {
+      const b = await photoBlob(x.photo).catch(() => null);
+      if (b) files.push(new File([b], `mochi-${x.date}-${ANGLE_EN[x.angle] || 'photo'}-${i + 1}.jpg`, { type: b.type || 'image/jpeg' }));
+    }
+    if (!files.length) { toast('這支手機裡找不到照片檔 🙈'); return; }
+    shareFiles = files;
+    modal(`<h2 style="margin-bottom:8px">📷 準備好 ${files.length} 張體態照</h2>
+      <p class="muted">按下面的按鈕 → 選「儲存 ${files.length} 張影像」，就會存進相簿。${files.length < list.length ? `<br>（有 ${list.length - files.length} 張這支手機裡沒有原檔）` : ''}</p>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="shareGo">存到相簿</button></div>`);
+  },
+  async backupFull() {
+    toast('打包中，照片多的話要等一下…');
+    const ids = allPhotoIds(), photos = {};
+    for (const id of ids) { const b = await photoBlob(id).catch(() => null); if (b) photos[id] = await blobToURL(b); }
+    const o = JSON.parse(backupText()); o.photos = photos;
+    const f = new File([JSON.stringify(o)], `mochi-full-backup-${today()}.json`, { type: 'application/json' });
+    shareFiles = [f];
+    modal(`<h2 style="margin-bottom:8px">💾 完整備份準備好了</h2>
+      <p class="muted">包含所有紀錄和 <b>${Object.keys(photos).length}</b> 張照片（約 ${Math.max(0.1, f.size / 1048576).toFixed(1)} MB）。<br>按下面的按鈕 → 選「儲存到檔案」→ 建議存到 iCloud 雲碟。</p>
+      <p class="muted" style="margin-top:6px;font-size:13px">還原時：設定 → 還原 →「選備份檔」選這個檔案。</p>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="shareGo" data-bk="1">存成檔案</button></div>`);
+  },
+  shareGo(b) {
+    const files = shareFiles; if (!files) return;
+    const isBk = !!b.dataset.bk;
+    shareOrDownload(files).then(done => {
+      if (!done) return;
+      shareFiles = null; closeModal();
+      if (isBk) { markBackup(); renderAll(); }
+      toast(isBk ? '完整備份存好了 💾' : '照片交給相簿了 📷');
+    });
+  },
   restoreGo() { restoreFrom($('#rsTxt')?.value); },
   doRestore() {
     if (!restoreData) return;
     const d = restoreData; restoreData = null;
+    const ph = d.__photos;
     S = migrate({ ...blank(), ver: 1, ...d });
+    if (ph) (async () => {   // 照片放回這支手機
+      let ok = 0;
+      for (const [id, url] of Object.entries(ph)) {
+        try {
+          if (id.startsWith('l:')) localStorage.setItem('mochi-photo.' + id.slice(2), url);
+          else await PhotoDB.put(id, await (await fetch(url)).blob());
+          delete urlCache[id]; ok++;
+        } catch (e) {}
+      }
+      renderAll(); toast(`照片也放回來了（${ok} 張）📷`);
+    })();
     S.profile = { ...DEFAULT_PROFILE, ...S.profile };
     applyLevels(); save(); closeModal(); go(); toast('還原好了，歡迎回來 💗');
   },
@@ -3102,6 +3248,8 @@ $('#todayLabel').textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日 �
 if (window.Chart) Chart.defaults.color = '#8A7266';
 go();
 startSync();
+// 📴 沒網路也能打開（只有獨立版；Claude 裡不需要）
+if (!IS_ARTIFACT && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
