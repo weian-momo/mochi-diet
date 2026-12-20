@@ -313,7 +313,7 @@ section.view.on{display:block;animation:pop .35s ease}
 /* 對話框 / 提示 / 星星特效 */
 .modal{position:fixed;inset:0;background:rgba(75,58,51,.35);display:none;place-items:center;z-index:50;padding:16px}
 .modal.on{display:grid}
-.modal .card{max-width:420px;width:100%;text-align:center;animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
+.modal .card{max-width:420px;width:100%;text-align:center;animation:pop .3s cubic-bezier(.3,1.5,.5,1);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .timer{font:700 64px Fredoka,sans-serif;line-height:1;margin:10px 0}
 .steps{list-style:none;padding:0;margin:10px 0 16px;display:grid;gap:6px;text-align:left}
 .steps li{padding:8px 12px;border-radius:12px;background:var(--bg)}
@@ -462,6 +462,18 @@ section.view.on{display:block;animation:pop .35s ease}
 .ibtable th,.ibtable td{padding:6px 6px;text-align:right;border-bottom:1px solid var(--line)}
 .ibtable th:first-child,.ibtable td:first-child{text-align:left}
 .ibtable th{font-weight:700;color:#8A7266;font-size:12px}
+.levers{display:grid;gap:8px;margin-top:8px}
+.lever{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;background:var(--bg);border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 2px var(--line)}
+.lever.on{background:#E8F7EE;box-shadow:inset 0 0 0 2px #7FCB9F}
+.lever .e{font-size:24px}
+.lever small{display:block;color:#8A7266;font-size:12px;margin-top:2px}
+.brk ul,.nextul{margin:6px 0 0 18px;font-size:14px}
+.brk li,.nextul li{margin:4px 0}
+.brkc{background:linear-gradient(135deg,#E3F4FF,#E8F7EE)}
+.bdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:10px}
+.bdots i{height:10px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.bdots i.h{background:#BEE8C9}.bdots i.f{background:#4FB38A}
+.bdots i.now{box-shadow:0 0 0 2px var(--ink)}
 .vlink{font-size:13px;color:#E0457B;text-decoration:none;font-weight:700;margin-top:6px;display:inline-block}
 .howbar{display:block;margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--butter);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #EBC75F}
 .claims .lgo{align-self:flex-start;margin-top:4px;padding:0}
@@ -1571,8 +1583,79 @@ function rateModal() {
 const UNDO_KEY = 'mochi-diet.undo';
 function snapshot(why) { try { localStorage.setItem(UNDO_KEY, JSON.stringify({ at: today(), why, data: clone(S) })); } catch (e) {} }
 function undoInfo() { try { const u = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); return u && u.at >= addDays(today(), -7) ? u : null; } catch (e) { return null; } }
+// 🧗 瓶頸突破計畫：14 天、挑 2 個方法每天打勾，結束時幫你判斷有沒有突破
+const BREAK_LEVERS = [
+  { id: 'track',   e: '🔍', t: '每一口都記下來',     s: '包含飲料、醬料、零食、試吃。最常見的瓶頸原因是「不知不覺多吃了」' },
+  { id: 'liquid',  e: '💧', t: '液體熱量歸零',       s: '只喝水、無糖茶、黑咖啡；手搖、果汁、拿鐵先停兩週' },
+  { id: 'protein', e: '💪', t: '蛋白質吃到 90g',     s: '每餐一個手掌大的肉、蛋、豆腐或魚，比較飽，也守住肌肉' },
+  { id: 'carb',    e: '🍚', t: '晚餐澱粉換青菜',     s: '晚餐的飯換成多一份炒青菜或豆腐，白天照常吃' },
+  { id: 'walk',    e: '🚶', t: '每天多走 2,000 步',  s: '飯後散步 15 分鐘、提早一站下車。走路不算運動，不太會讓你更餓' },
+  { id: 'sleep',   e: '😴', t: '睡滿 7 小時',         s: '睡不夠隔天食慾變大，身體也比較容易囤水' },
+  { id: 'salt',    e: '🧂', t: '少鹽少加工',         s: '湯少喝、醬料另外放。鹽吃多會囤水，把真正的進步蓋住' },
+  { id: 'lift',    e: '🏋️', t: '一週 2 次肌力訓練',  s: '每次 15 分鐘就好，肌肉多一點，代謝就高一點', move: true }
+];
+const BREAK_DAYS = 14;
+let breakPick = [];
+const breakNow = () => S.profile.breakout || null;
+const breakDay = b => Math.round((toDate(today()) - toDate(b.start)) / 864e5) + 1;
+function maOn(date) {   // 那天（或之前最近一天）的 7 日平均
+  const list = sortedW().filter(w => !w.demo), avg = ma7(list);
+  let i = -1; list.forEach((w, k) => { if (w.date <= date) i = k; });
+  return i < 0 ? null : avg[i];
+}
+// 先確認是不是真的卡住：腰圍、生理期
+function plateauChecks() {
+  const out = [], ws = [...S.waist].filter(x => !x.demo).sort((a, b) => a.date.localeCompare(b.date));
+  const w0 = ws.filter(x => x.date <= addDays(today(), -14)).at(-1), w1 = ws.at(-1);
+  if (w0 && w1 && w1.date > w0.date && w0.cm - w1.cm >= 1) out.push(['ok', `📏 腰圍這兩週少了 ${fmt(w0.cm - w1.cm)} cm！<b>脂肪其實在掉</b>，只是被水分蓋住了，這不算真的卡住。`]);
+  else if (!w1 || w1.date < addDays(today(), -10)) out.push(['q', '📏 最近沒量腰圍：先量一次，常常體重不動、腰已經先瘦了。']);
+  if (periodRecent()) out.push(['ok', '🩸 你最近有標生理期：這段時間水腫 1～2 kg 很正常，<b>生理期結束一週後再看</b>。']);
+  const ib = [...S.inbody].sort((a, b) => a.date.localeCompare(b.date)), i1 = ib.at(-1), i0 = ib.filter(x => x.date <= addDays(today(), -14)).at(-1);
+  if (i0 && i1 && i1.date > i0.date && i0.fat > 0 && i1.fat > 0 && i0.fat - i1.fat >= 0.5) out.push(['ok', `📋 InBody 的體脂肪少了 ${fmt(i0.fat - i1.fat)} kg，<b>你有在進步</b>。`]);
+  return out;
+}
+function breakStart() {
+  const ch = plateauChecks(), levers = BREAK_LEVERS.filter(l => !(l.move && S.profile.eatFirst));
+  breakPick = ['track', 'liquid'];
+  modal(`<div class="brk"><div style="font-size:44px;text-align:center">🧗</div>
+    <h2 style="text-align:center">14 天瓶頸突破計畫</h2>
+    <p style="margin-top:6px">瓶頸期很正常，<b>不是你不夠努力</b>：身體變輕了，消耗也跟著變少，原本的吃法就剛好打平了。</p>
+    ${ch.length ? `<p style="margin-top:10px"><b>① 先確認是不是真的卡住</b></p><ul>${ch.map(([, t]) => `<li>${t}</li>`).join('')}</ul>` : ''}
+    <p style="margin-top:10px"><b>${ch.length ? '②' : '①'} 挑 2 個方法，接下來 14 天每天打勾</b>（麻糬先幫你選了最有效的兩個）</p>
+    <div class="levers">${levers.map(l => `<button class="lever ${breakPick.includes(l.id) ? 'on' : ''}" data-act="breakPick" data-id="${l.id}" aria-pressed="${breakPick.includes(l.id)}"><span class="e">${l.e}</span><span><b>${l.t}</b><small>${l.s}</small></span></button>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin-top:10px">❌ 不要做的事：再把熱量砍更低（低於 1,200）、不吃晚餐、斷食好幾天。這樣只會掉肌肉、讓下次更難瘦，也更容易爆吃。</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-act="close">再想想</button><button class="btn pink" data-act="breakGo">開始 14 天挑戰</button></div></div>`);
+}
+function breakCard() {
+  const b = breakNow(); if (!b) return '';
+  const n = breakDay(b), t = today(), done = b.done?.[t] || [];
+  const lv = b.levers.map(id => BREAK_LEVERS.find(l => l.id === id)).filter(Boolean);
+  if (n > BREAK_DAYS) {
+    const a0 = maOn(b.start), a1 = maOn(t), d = a0 !== null && a1 !== null ? a1 - a0 : null;
+    const days = Object.keys(b.done || {}).length, ok = d !== null && d <= -PLATEAU_KG;
+    return `<div class="card brkc mt">
+      <h2>${ok ? '🎉 突破了！' : '🧗 14 天挑戰結束'}</h2>
+      <p style="margin-top:6px">${d === null ? '這段時間體重紀錄比較少，麻糬沒辦法判斷。' : ok ? `趨勢線往下了${hid() ? '' : ` <b>${fmt(-d)} kg</b>`}！你挑的「${lv.map(l => l.t).join('」「')}」有效，<b>把它們留下來變成習慣</b>就好。` : `趨勢線${hid() ? '還沒什麼動' : `只動了 ${fmt(Math.abs(d))} kg`}。你有 ${days} 天有打勾，這已經很不容易了。`}</p>
+      ${!ok ? `<p style="margin-top:8px"><b>下一步，選一個：</b></p>
+        <ul class="nextul">
+          <li>🔄 <b>換兩個新方法</b>再挑戰 14 天</li>
+          <li>🛌 <b>休息週</b>：接下來 7 天吃到「不減也不胖」的量（比平常多約 300～400 大卡，多的部分吃蛋白質和好澱粉），再回來繼續。身體和心情都會鬆一口氣，很多人休息完反而又開始掉。</li>
+          <li>🩺 如果<b>月經很不規律、很容易累、怕冷</b>，可以去看新陳代謝科或婦產科，檢查甲狀腺和多囊性卵巢。這些都會讓瘦身變慢，而且可以治療。</li>
+        </ul>` : ''}
+      <div class="row" style="margin-top:10px">${!ok ? '<button class="btn pink sm" data-act="breakAgain">換方法再挑戰</button><button class="btn sm" data-act="breakRest">開始休息週</button>' : ''}<button class="btn ghost sm" data-act="breakEnd">${ok ? '好，結束挑戰' : '先不用'}</button></div>
+    </div>`;
+  }
+  return `<div class="card brkc mt">
+    <div class="hrow"><h2>🧗 突破計畫 第 ${n} / ${BREAK_DAYS} 天</h2><button class="linkbtn" data-act="breakQuit">不做了</button></div>
+    <div class="bdots">${Array.from({ length: BREAK_DAYS }, (_, i) => { const d = addDays(b.start, i); return `<i class="${(b.done?.[d] || []).length >= b.levers.length ? 'f' : (b.done?.[d] || []).length ? 'h' : ''} ${d === t ? 'now' : ''}"></i>`; }).join('')}</div>
+    <div class="levers" style="margin-top:8px">${lv.map(l => { const on = done.includes(l.id); return `<button class="lever ${on ? 'on' : ''}" data-act="breakTick" data-id="${l.id}" aria-pressed="${on}"><span class="e">${on ? '✅' : l.e}</span><span><b>${l.t}</b><small>${l.s}</small></span></button>`; }).join('')}</div>
+    <p class="muted" style="font-size:13px;margin-top:8px">${n < 7 ? '前幾天體重可能還不會動，身體需要時間，照做就好。' : '繼續照常量體重，第 14 天麻糬會幫你看結果。'}</p>
+  </div>`;
+}
 function plateauCard() {
   const pi = plateauInfo();
+  if (breakNow()) return breakCard();
+  if (S.profile.restUntil && S.profile.restUntil >= today()) return `<div class="card brkc mt"><h2>🛌 休息週中（到 ${pdate(S.profile.restUntil)}）</h2><p style="margin-top:6px">這幾天吃到「不減也不胖」的量，多的部分吃蛋白質和地瓜、糙米這類好澱粉。體重小小上升是水分，<b>不是胖回來</b>。休息完再繼續，麻糬等你 💗</p></div>`;
   if (!pi || (S.plateauHide && S.plateauHide >= today())) return '';
   const start = new Date().getDate() % PLATEAU_TIPS.length;
   const tips = [0, 1, 2].map(k => PLATEAU_TIPS[(start + k) % PLATEAU_TIPS.length]);
@@ -1582,7 +1665,7 @@ function plateauCard() {
     ${periodRecent() ? '<p style="margin-top:8px">🩸 你最近有標生理期，這段時間的水腫會蓋住真正的進步，<b>等生理期結束一週後再看</b>，常常就會突然掉下來。</p>' : ''}
     <p style="margin-top:8px">這兩週只要挑一個小調整試試：</p>
     <div class="tips">${tips.map(t => `<div>✨ ${t}</div>`).join('')}</div>
-    <div class="row"><a class="btn sm" href="#weight">📏 去看腰圍</a><button class="btn sm ghost" data-act="plateauOk">知道了，7 天後再提醒</button></div>
+    <div class="row"><button class="btn sm pink" data-act="breakOpen">🧗 開始 14 天突破計畫</button><a class="btn sm" href="#weight">📏 去看腰圍</a><button class="btn sm ghost" data-act="plateauOk">7 天後再提醒</button></div>
   </div>`;
 }
 function proteinCard(compact) {
@@ -2711,7 +2794,7 @@ function starPop(n, before) {
   el.textContent = `獲得 ⭐ ×${n}` + (got.length ? `　解鎖 ${got.map(s => s.e).join('')}` : '');
   document.body.appendChild(el); setTimeout(() => el.remove(), 1500);
 }
-function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); window.lucide && lucide.createIcons(); }
+function modal(html) { $('#modalBox').innerHTML = html; $('#modalBox').scrollTop = 0; $('#modal').classList.add('on'); window.lucide && lucide.createIcons(); }
 function closeModal() { $('#modal').classList.remove('on'); clearInterval(floorT); }
 function ask(text, okAct) {
   modal(`<h2 style="margin-bottom:10px">確定嗎？</h2><p>${text}</p>
@@ -3240,6 +3323,33 @@ const ACT = {
   },
   ibDel(b) { pendingDel = { inbody: b.dataset.id }; ask('要刪掉這筆 InBody 紀錄嗎？', 'doIbDel'); },
   doIbDel() { closeModal(); S.inbody = S.inbody.filter(x => x.id !== pendingDel?.inbody); pendingDel = null; save(); renderAll(); },
+  breakOpen() { breakStart(); },
+  breakPick(b) {
+    const id = b.dataset.id;
+    breakPick = breakPick.includes(id) ? breakPick.filter(x => x !== id) : [...breakPick, id];
+    if (breakPick.length > 3) { breakPick = breakPick.slice(-3); toast('一次最多 3 個，少一點比較做得到 💗'); }
+    document.querySelectorAll('[data-act=breakPick]').forEach(c => { const on = breakPick.includes(c.dataset.id); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+  },
+  breakGo() {
+    if (!breakPick.length) { toast('至少挑 1 個方法喔'); return; }
+    S.profile.breakout = { start: today(), levers: [...breakPick], done: {} };
+    save(); closeModal(); renderAll(); toast('挑戰開始！14 天後一起看結果 🧗');
+  },
+  breakTick(b) {
+    const br = breakNow(); if (!br) return;
+    const t = today(), d = br.done[t] || [], id = b.dataset.id;
+    br.done[t] = d.includes(id) ? d.filter(x => x !== id) : [...d, id];
+    if (!br.done[t].length) delete br.done[t];
+    save(); renderAll();
+    if (!d.includes(id)) { burst(b, '✨', 6); if ((br.done[t] || []).length === br.levers.length) toast('今天的突破任務全部完成 🎉'); }
+  },
+  breakQuit() { ask('要停止這次的突破計畫嗎？之後隨時可以再開始。', 'breakEnd'); },
+  breakEnd() { closeModal(); delete S.profile.breakout; S.plateauHide = addDays(today(), 7); save(); renderAll(); },
+  breakAgain() { delete S.profile.breakout; save(); renderAll(); breakStart(); },
+  breakRest() {
+    delete S.profile.breakout; S.profile.restUntil = addDays(today(), 6); S.plateauHide = addDays(today(), 14);
+    save(); renderAll(); toast('休息週開始，好好吃、好好睡 🛌');
+  },
   menuShuffle() { menuShift++; renderAll(); },
   menuEat(b) {
     const t = today();
@@ -3848,7 +3958,7 @@ go();
 startSync();
 // 📈 每 7 天自動跳一次「這週的變化」（開始記錄滿 6 天後）
 { const js = journeyStart(), real = lastActive();
-  if (!needSetup() && real && js && js <= addDays(today(), -6) && (!S.recapLast || S.recapLast <= addDays(today(), -7))) setTimeout(() => { if (!$('#modal.open, #modal[open]')) recapModal(); }, 1500); }
+  if (!needSetup() && real && js && js <= addDays(today(), -6) && (!S.recapLast || S.recapLast <= addDays(today(), -7))) setTimeout(() => { if (!$('#modal.on')) recapModal(); }, 1500); }
 // 📴 沒網路也能打開（只有獨立版；Claude 裡不需要）
 if (!IS_ARTIFACT && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
