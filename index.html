@@ -565,6 +565,11 @@ section.view.on{display:block;animation:pop .35s ease}
 .wnew{position:absolute;top:-6px;right:-4px;background:#FF6F91;color:#fff;font:700 10px Fredoka,sans-serif;font-style:normal;border-radius:8px;padding:1px 5px}
 .wbar{display:block;width:80%;height:5px;border-radius:3px;background:#F1E2D8;margin-top:3px;overflow:hidden}.wbar i{display:block;height:100%;background:#FFB3C7}
 .mrow2{display:flex;gap:10px;align-items:center}.mmochi{flex:none;width:74px}
+.afit{position:relative;aspect-ratio:3/4;overflow:hidden;background:#F3ECE6}
+.cmp .afit img,.bcard .afit img{position:absolute;max-width:none;width:var(--w);height:auto;aspect-ratio:auto;left:var(--l);top:var(--t);object-fit:fill;background:none}
+.fitb{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:14px;cursor:pointer}.fitb.bad{background:#FFE08A}
+.fitbox{position:relative;margin-top:10px}.fitbox img{width:100%;display:block;border-radius:12px;cursor:crosshair}
+.fdot{display:none;position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#FF6F91;border:3px solid #fff;box-shadow:0 0 0 2px #FF6F91;pointer-events:none}
 </style>
 </head>
 <body>
@@ -3137,6 +3142,7 @@ function rDiary() {
   const week = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
   $('#v-diary').innerHTML = `
     ${photoTip()}
+    <button class="btn sm ghost" data-act="weekCollage" style="margin-bottom:10px">🖼️ 做這週三餐整合圖</button>
     <div class="daynav">
       <button data-act="dday" data-n="-1" aria-label="前一天">‹</button>
       <b>${d === t ? '今天・' : ''}${dt.getMonth() + 1} 月 ${dt.getDate()} 日 週${WEEK[dt.getDay()]}</b>
@@ -3217,7 +3223,7 @@ function rBody() {
   let first = pick(cmpA) || pool[0], last = pick(cmpB) || pool.at(-1);
   if (first === last && pool.length > 1) last = first === pool.at(-1) ? pool.at(-2) : pool.at(-1);
   const opt = sel => pool.map(x => `<option value="${esc(x.id)}" ${x === sel ? 'selected' : ''}>${dayN(x)}・${pdate(x.date)} ${esc(x.angle || '')}${x.kg && !hid() ? `・${fmt(x.kg)}kg` : ''}</option>`).join('');
-  const fig = x => `<figure><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
+  const fig = x => `<figure>${bodyImg(x, md(x.date) + ' 體態照')}
     <figcaption><b>${dayN(x)}</b><span class="muted">${pdate(x.date)} ${esc(x.angle || '')}</span><span class="num">${x.kg ? K(x.kg) + ' kg' : ''}</span></figcaption></figure>`;
   $('#v-body').innerHTML = `
     <div class="grid g2">
@@ -3234,7 +3240,10 @@ function rBody() {
       </div>
       <div class="card">
         <div class="hrow"><h2>前後對比</h2><span class="muted">${pool.length > 1 ? `${hid() || !first.kg || !last.kg ? '' : `相差 ${fmt(Math.abs(first.kg - last.kg))} kg・`}隔 ${Math.abs(Math.round((toDate(last.date) - toDate(first.date)) / 864e5))} 天` : ''}</span></div>
-        <div class="qs" style="margin-bottom:10px">${['all', ...BODY_ANGLES].map(a => `<button class="chip ${a === cmpAngle ? 'on' : ''}" data-act="cangle" data-v="${a}">${a === 'all' ? '全部' : a}</button>`).join('')}</div>
+        <div class="qs" style="margin-bottom:10px">${['all', ...BODY_ANGLES].map(a => `<button class="chip ${a === cmpAngle ? 'on' : ''}" data-act="cangle" data-v="${a}">${a === 'all' ? '全部' : a}</button>`).join('')}
+          <button class="chip ${alignOn() ? 'on' : ''}" data-act="alignToggle" aria-pressed="${alignOn()}">📐 自動對齊${alignOn() ? '' : '：關'}</button></div>
+        ${pool.length > 1 ? '<button class="btn sm ghost" data-act="bodyCollage" style="margin-bottom:10px">🖼️ 做一張全部照片對比圖</button>' : ''}
+        ${alignOn() && S.body.some(x => !x.fit && !x.demo) ? `<p class="soft" style="margin-bottom:10px;font-size:13px">有 ${S.body.filter(x => !x.fit && !x.demo).length} 張照片還沒對齊 <button class="linkbtn" data-act="alignAll">一鍵對齊 →</button></p>` : ''}
         ${pool.length > 1 ? `<div class="cmp">${fig(first)}${fig(last)}</div>
           <div class="cmpsel">
             <label>左邊<select data-cmp="a" aria-label="左邊要比較的照片">${opt(first)}</select></label>
@@ -3251,8 +3260,9 @@ function rBody() {
     </div>
     <div class="card mt">
       <div class="hrow"><h2>體態時間軸</h2><span class="muted">${all.length} 張</span></div>
-      ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard"><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
+      ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard">${bodyImg(x, md(x.date) + ' 體態照')}
         <button class="x" data-act="askDelBody" data-id="${esc(x.id)}" aria-label="刪除這張體態照"><i data-lucide="x"></i></button>
+        <button class="fitb ${x.fit?.fail ? 'bad' : ''}" data-act="fitManual" data-id="${esc(x.id)}" aria-label="手動對齊" title="${x.fit?.fail ? '找不到人，點我手動對齊' : '調整對齊'}">📐</button>
         <div class="cap2"><b>${dayN(x)}</b> <button class="dedit" data-act="bodyDate" data-id="${esc(x.id)}" aria-label="修改拍攝日期">${pdate(x.date)} ✏️</button> ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}
           <span class="toab"><button data-act="cmpSet" data-side="a" data-id="${esc(x.id)}">放左邊</button><button data-act="cmpSet" data-side="b" data-id="${esc(x.id)}">放右邊</button></span></div></div>`).join('')}</div>`
         : '<p class="muted">拍的照片會依日期排在這裡。</p>'}
@@ -3263,7 +3273,7 @@ function rBody() {
 
 let cmpA = '', cmpB = '';   // 前後對比：左邊、右邊選的體態照 id
 let reviewPick = '';
-let lookCat = 'c', lookTry = null;
+let lookCat = 'c', lookTry = null, fitPts = [], fitFor = null;
 function wardrobeCard() {
   const st = lookStats(), look = { ...myLook(), ...(lookTry || {}) }, seen = S.profile.lookSeen || [];
   const got = LOOKS.filter(x => lookOK(x, st));
@@ -4038,6 +4048,30 @@ const ACT = {
     if (L[x.k] === id) delete L[x.k]; else L[x.k] = id;
     save(); renderAll(); if (L[x.k]) { burst($('.wprev') || document.body, x.e, 8); toast(`${x.e} 麻糬換上${x.n}了！`); }
   },
+  alignToggle() { S.profile.bodyAlign = !alignOn(); save(); renderAll(); toast(alignOn() ? '📐 照片會自動對齊，人一樣大' : '顯示原本的照片'); },
+  alignAll() { alignAll(); },
+  weekCollage() { weekCollage(diaryDay || today()).catch(() => toast('整合圖做不出來，再試一次看看')); },
+  bodyCollage() { bodyCollage().catch(() => toast('對比圖做不出來，再試一次看看')); },
+  collageSave() { if (collageFile) shareOrDownload([collageFile]); },
+  fitManual(b) {
+    const x = S.body.find(y => y.id === b.dataset.id); if (!x) return;
+    fitPts = []; fitFor = x;
+    modal(`<div class="gmod"><h2>📐 對齊這張照片</h2>
+      <p class="muted" id="fitStep">① 點<b>兩邊肩膀的正中間</b>（脖子下面）</p>
+      <div class="fitbox"><img id="fitImg" alt="要對齊的照片"><i id="fitDot1" class="fdot"></i><i id="fitDot2" class="fdot"></i></div>
+      <div class="row" style="gap:6px;margin-top:10px"><button class="btn sm ghost" data-act="fitAuto">🤖 自動再試一次</button><button class="btn sm ghost" data-act="fitOff">這張不要對齊</button><button class="btn sm ghost" data-act="close">取消</button></div></div>`);
+    photoURL(x.photo).then(u => { const im = $('#fitImg'); if (im && u) im.src = u; });
+    $('#fitImg').onclick = e => {
+      const r = e.target.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      fitPts.push([px, py]); const d = $('#fitDot' + fitPts.length); if (d) { d.style.left = px * 100 + '%'; d.style.top = py * 100 + '%'; d.style.display = 'block'; }
+      if (fitPts.length === 1) { $('#fitStep').innerHTML = '② 再點<b>骨盆正中間</b>（大約肚臍下面、兩邊髖骨中間）'; return; }
+      const f = fitFrom(fitPts[0][0], fitPts[0][1], fitPts[1][0], fitPts[1][1], r.width / r.height);
+      if (!f) { fitPts = []; document.querySelectorAll('.fdot').forEach(z => z.style.display = 'none'); $('#fitStep').innerHTML = '兩個點太近了，再試一次：① 點肩膀正中間'; return; }
+      fitFor.fit = f; save(); closeModal(); renderAll(); toast('📐 對齊好了！');
+    };
+  },
+  async fitAuto() { const x = fitFor; closeModal(); toast('📐 對齊中…'); const ok = await autoFitBody(x); renderAll(); toast(ok ? '📐 對齊好了！' : '還是找不到人，試試手動點兩下'); },
+  fitOff() { fitFor.fit = { off: 1 }; save(); closeModal(); renderAll(); toast('這張會顯示原本的樣子'); },
   dashMode(b) { S.profile.fullDash = b.dataset.v === 'full'; save(); renderAll(); window.scrollTo({ top: 0 }); toast(S.profile.fullDash ? '換回完整首頁了' : '首頁變簡單了 ✨'); },
   pcal() { pcalMonth = today().slice(0, 7); pcalSel = null; pcalDelAsk = false; modal(pcalHtml()); },
   pcalNav(b) { pcalMonth = b.dataset.v; pcalSel = null; pcalDelAsk = false; pcalShow(); },
@@ -4448,6 +4482,151 @@ function sweatCard() {
       : '<p class="soft" style="margin-top:10px">還沒有照片。下次運動完，記得來這裡留下發光的自己 ✨</p>'}
   </div>`;
 }
+// 🖼️ 整合圖：一週三餐、全部體態照，畫成一張圖可以存起來或分享
+const CV_FONT = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+async function cvImg(id) {
+  try { const bl = await photoBlob(id) || await (await fetch(await photoURL(id))).blob(); return await createImageBitmap(bl); } catch (e) { return null; }
+}
+function cvRound(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function cvCover(g, im, x, y, w, h) {
+  const s2 = Math.max(w / im.width, h / im.height), dw = im.width * s2, dh = im.height * s2;
+  g.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function cvWrap(g, text, x, y, w, lh, max) {
+  let line = '', n = 0;
+  for (const ch of text) {
+    if (g.measureText(line + ch).width > w) { if (++n >= max) { g.fillText(line.slice(0, -1) + '…', x, y); return; } g.fillText(line, x, y); y += lh; line = ch; }
+    else line += ch;
+  }
+  if (line) g.fillText(line, x, y);
+}
+async function previewCollage(cv, name, tip) {
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9)), url = URL.createObjectURL(blob);
+  collageFile = new File([blob], name, { type: 'image/jpeg' });
+  modal(`<div class="gmod"><h2>🖼️ 整合圖做好了</h2><p class="muted" style="font-size:13px">${tip}　手機也可以<b>長按圖片</b>直接存。</p>
+    <img src="${url}" alt="整合圖" style="width:100%;border-radius:12px;margin-top:8px">
+    <div class="row" style="gap:6px;margin-top:10px">${IS_ARTIFACT ? '' : '<button class="btn pink" data-act="collageSave">📥 存到手機／分享</button>'}<button class="btn ghost" data-act="close">關閉</button></div></div>`);
+}
+let collageFile = null;
+async function weekCollage(anyDay) {
+  toast('🖼️ 整合圖製作中…');
+  const ws = weekStart(anyDay), days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)), slots = MEAL_SLOTS;
+  const W = 1080, head = 150, rowH = 230, left = 150, gap = 10, cw = (W - left - 20 - gap * (slots.length - 1)) / slots.length;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = head + rowH * 7 + 70;
+  const g = cv.getContext('2d'), F = CV_FONT();
+  g.fillStyle = '#FFF8F1'; g.fillRect(0, 0, W, cv.height);
+  g.fillStyle = '#4B3A33'; g.font = `700 46px ${F}`; g.fillText(`🍱 ${md(days[0])}～${md(days[6])} 我吃了什麼`, 40, 70);
+  g.font = `500 26px ${F}`; g.fillStyle = '#8A7F78';
+  slots.forEach((m, i) => g.fillText(`${m.e} ${m.t}`, left + i * (cw + gap) + 8, 128));
+  const menuSlot = { mb: 'b', m1: 'l', m2: 'd' };
+  for (let r = 0; r < 7; r++) {
+    const d = days[r], y = head + r * rowH, e = S.diary[d] || {};
+    g.fillStyle = d === today() ? '#FF6F91' : '#4B3A33'; g.font = `700 34px ${F}`; g.fillText(md(d), 28, y + 70);
+    g.font = `500 26px ${F}`; g.fillStyle = '#8A7F78'; g.fillText(`（${WEEK[toDate(d).getDay()]}）`, 24, y + 108);
+    const ate = onDay(S.meals, d);
+    for (let i = 0; i < slots.length; i++) {
+      const m = slots[i], x = left + i * (cw + gap), h = rowH - 14, slot = e[m.id] || {};
+      g.save(); cvRound(g, x, y, cw, h, 18); g.clip();
+      const im = slot.photos?.length ? await cvImg(slot.photos[0]) : null;
+      if (im) { cvCover(g, im, x, y, cw, h); im.close?.(); }
+      else {
+        g.fillStyle = '#FFFFFF'; g.fillRect(x, y, cw, h);
+        const txt = (slot.text || '').trim() || ate.filter(a => menuSlot[a.rid] === m.id || (m.id === 's' && /^d\d$/.test(a.rid || ''))).map(a => a.name).join('、');
+        g.fillStyle = txt ? '#4B3A33' : '#D8CCC4'; g.font = `500 24px ${F}`;
+        cvWrap(g, txt || '—', x + 14, y + 42, cw - 28, 32, 6);
+      }
+      g.restore();
+      if (im && slot.text?.trim()) { g.fillStyle = 'rgba(0,0,0,.45)'; g.save(); cvRound(g, x, y + h - 44, cw, 44, 0); g.clip(); g.fillRect(x, y + h - 44, cw, 44); g.fillStyle = '#fff'; g.font = `500 22px ${F}`; cvWrap(g, slot.text.trim(), x + 10, y + h - 14, cw - 20, 24, 1); g.restore(); }
+    }
+  }
+  g.fillStyle = '#B8A9A0'; g.font = `500 24px ${F}`; g.fillText('🍡 麻糬減脂小日記', 40, cv.height - 26);
+  previewCollage(cv, `三餐整合_${days[0]}.jpg`, '沒拍照的那餐會放你寫的文字。');
+}
+async function bodyCollage() {
+  let list = [...S.body].filter(x => !x.demo && (cmpAngle === 'all' || x.angle === cmpAngle)).sort((a, b) => a.date.localeCompare(b.date));
+  if (list.length < 2) { toast('至少要 2 張照片才能做對比圖'); return; }
+  toast('🖼️ 對比圖製作中…');
+  if (list.length > 9) { const n = list.length; list = Array.from({ length: 9 }, (_, i) => list[Math.round(i * (n - 1) / 8)]); }
+  const cols = list.length <= 4 ? list.length : 3, rows = Math.ceil(list.length / cols);
+  const W = 1080, pad = 24, cw = (W - pad * (cols + 1)) / cols, ch = cw * 4 / 3, capH = 86, head = 130;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = head + rows * (ch + capH + pad) + 50;
+  const g = cv.getContext('2d'), F = CV_FONT(), day1 = journeyStart() || list[0].date;
+  g.fillStyle = '#FFF8F1'; g.fillRect(0, 0, W, cv.height);
+  g.fillStyle = '#4B3A33'; g.font = `700 46px ${F}`; g.fillText('✨ 我的體態變化', pad + 8, 66);
+  g.font = `500 26px ${F}`; g.fillStyle = '#8A7F78';
+  g.fillText(`${pdate(list[0].date)} → ${pdate(list.at(-1).date)}・${list.length} 張${cmpAngle !== 'all' ? '・' + cmpAngle : ''}`, pad + 8, 106);
+  for (let i = 0; i < list.length; i++) {
+    const x0 = list[i], c = i % cols, r = Math.floor(i / cols), x = pad + c * (cw + pad), y = head + r * (ch + capH + pad);
+    g.save(); cvRound(g, x, y, cw, ch, 22); g.clip(); g.fillStyle = '#F3ECE6'; g.fillRect(x, y, cw, ch);
+    const im = await cvImg(x0.photo), f = x0.fit;
+    if (im) {
+      if (f && f.t && alignOn()) { const Wf = f.a * 0.2933 / f.t, dw = Wf * cw, dh = dw / f.a; g.drawImage(im, x + cw * (0.5 - f.cx * Wf), y + ch * (0.42 - 0.22 * f.cy / f.t), dw, dh); }
+      else cvCover(g, im, x, y, cw, ch);
+      im.close?.();
+    }
+    g.restore();
+    const lab = x0.date < day1 ? '開始前' : `第 ${Math.round((toDate(x0.date) - toDate(day1)) / 864e5) + 1} 天`;
+    g.fillStyle = '#4B3A33'; g.font = `700 30px ${F}`; g.fillText(lab, x + 6, y + ch + 38);
+    g.fillStyle = '#8A7F78'; g.font = `500 24px ${F}`; g.fillText(`${pdate(x0.date)}${x0.kg && !hid() ? `・${fmt(x0.kg)} kg` : ''}`, x + 6, y + ch + 72);
+  }
+  g.fillStyle = '#B8A9A0'; g.font = `500 24px ${F}`; g.fillText('🍡 麻糬減脂小日記', pad + 8, cv.height - 20);
+  previewCollage(cv, `體態對比_${list.at(-1).date}.jpg`, alignOn() ? '照片已經自動對齊成一樣大小。' : '目前是原本的照片（自動對齊關著）。');
+}
+
+// 📐 體態照自動對齊：找到肩膀和骨盆，讓每張照片裡的人一樣大、站在同一個位置（原圖不會被改）
+const MP_VER = '0.10.21';
+let poseP = null;
+function poseLoad() {
+  if (poseP) return poseP;
+  poseP = (async () => {
+    const base = IS_ARTIFACT ? `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}` : new URL('lib/mp', location.href).href;
+    const mod = await import(base + '/vision_bundle.mjs');
+    const files = await mod.FilesetResolver.forVisionTasks(base + '/wasm');
+    return mod.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: IS_ARTIFACT ? 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task' : base + '/pose_lite.task', delegate: 'CPU' }, runningMode: 'IMAGE', numPoses: 1 });
+  })();
+  poseP.catch(() => { poseP = null; });
+  return poseP;
+}
+// 肩膀中點、骨盆中點 → 對齊參數（座標用 0～1；t＝軀幹長度，以照片高度為單位）
+function fitFrom(sx, sy, hx, hy, a) {
+  const t = Math.hypot((hx - sx) * a, hy - sy);
+  return t > 0.04 && t < 0.9 ? { cx: +((sx + hx) / 2).toFixed(4), cy: +((sy + hy) / 2).toFixed(4), t: +t.toFixed(4), a: +a.toFixed(4) } : null;
+}
+async function poseFit(blob) {
+  const lm = await poseLoad(), bmp = await createImageBitmap(blob);
+  const k = lm.detect(bmp).landmarks?.[0]; const a = bmp.width / bmp.height; bmp.close?.();
+  if (!k) return null;
+  const P = i => k[i], vis = i => (k[i].visibility ?? 1);
+  if (vis(11) < .3 && vis(12) < .3) return null;
+  const f = fitFrom((P(11).x + P(12).x) / 2, (P(11).y + P(12).y) / 2, (P(23).x + P(24).x) / 2, (P(23).y + P(24).y) / 2, a);
+  return f && { ...f, auto: 1 };
+}
+async function autoFitBody(x, quiet) {
+  try {
+    const blob = await photoBlob(x.photo) || await (await fetch(await photoURL(x.photo))).blob();
+    const f = await withTimeout(poseFit(blob), 60000);
+    x.fit = f || { fail: 1 };
+  } catch (e) { if (!quiet) toast('自動對齊沒辦法用，可以按照片上的 📐 手動對齊'); return false; }
+  save(); return !x.fit.fail;
+}
+const alignOn = () => S.profile.bodyAlign !== false;
+// 對齊後的照片：軀幹佔框高 22%、軀幹中心放在 (50%, 42%)
+function fitStyle(f) {
+  if (!f || !f.t || !alignOn()) return '';
+  const W = f.a * 0.2933 / f.t * 100;
+  return `--w:${W.toFixed(2)}%;--l:${(50 - f.cx * W).toFixed(2)}%;--t:${((0.42 - 0.22 * f.cy / f.t) * 100).toFixed(2)}%`;
+}
+const bodyImg = (x, alt) => { const st = fitStyle(x.fit); const img = `<img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${alt}">`;
+  return st ? `<div class="afit" style="${st}">${img}</div>` : img; };
+async function alignAll() {
+  const todo = S.body.filter(x => !x.fit && !x.demo);
+  if (!todo.length) { toast('所有照片都對齊過了 ✓'); return; }
+  toast(`📐 正在對齊 ${todo.length} 張照片…第一次要下載人體辨識，約 20 秒`);
+  let ok = 0, fail = 0;
+  for (const x of todo) { (await autoFitBody(x, true)) ? ok++ : fail++; }
+  renderAll();
+  toast(fail ? `對齊好 ${ok} 張；${fail} 張找不到人，可以點照片上的 📐 手動對齊` : `📐 ${ok} 張都對齊好了！`);
+}
 async function addBodyPhoto(file) {
   if (!isImg(file)) { photoFail('type'); return; }
   toast('照片處理中…');
@@ -4458,6 +4637,7 @@ async function addBodyPhoto(file) {
     const x = { id: uid(), date, photo, kg: kgOn(date), angle: bodyAngle, note: ($('#bNote')?.value || '').trim() };
     S.body.push(x);
     save(); renderAll();
+    if (alignOn()) autoFitBody(x, true).then(() => view === 'body' && renderAll());
     if (!taken) toast('📸 存好了！沒讀到拍攝日期，先記成今天，點照片下的日期可以改');
     else if (taken !== today()) toast(`📸 存好了！照片是 ${pdate(taken)} 拍的，已記在那天`);
     else toast('📸 體態照存好了，你正在改變 💖');
@@ -4516,7 +4696,7 @@ function dayBodies() {
     if (e.cheat?.v) x.cheat = { v: e.cheat.v, text: e.cheat.text || '' };
     if (Object.keys(x).length) g(d).diary = x;
   }
-  for (const x of S.body) if (!x.demo) (g(x.date).body ??= []).push({ id: x.id, photo: x.photo, kg: x.kg, angle: x.angle || '', note: x.note || '' });
+  for (const x of S.body) if (!x.demo) (g(x.date).body ??= []).push({ id: x.id, photo: x.photo, kg: x.kg, angle: x.angle || '', note: x.note || '', ...(x.fit ? { fit: x.fit } : {}) });
   for (const x of S.sweat) (g(x.date).sweat ??= []).push({ id: x.id, photo: x.photo, tag: x.tag || '', note: x.note || '' });
   for (const x of S.inbody) { const { date, ...r } = x; (g(date).inbody ??= []).push(r); }
   for (const x of S.sleep) { const { date, ...r } = x; g(date).sleep = r; }

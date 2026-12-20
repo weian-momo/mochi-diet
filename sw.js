@@ -1,6 +1,6 @@
 // 📴 麻糬減脂小日記：讓 App 沒網路也能打開
 // 頁面本身：先拿最新版（4 秒拿不到就用存著的）；圖表、圖示程式庫、字型：用存著的
-const CACHE = 'mochi-v1';
+const CACHE = 'mochi-v2';
 const CORE = ['./', './index.html', './icon.png', './lib/chart.umd.min.js', './lib/lucide.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match('./index.html')));
     return;
   }
-  if (/fonts\.(googleapis|gstatic)\.com/.test(url.host) || (same && /\/(lib\/.*\.js|icon\.png)$/.test(url.pathname))) {
+  if (/fonts\.(googleapis|gstatic)\.com/.test(url.host) || (same && /\/(lib\/.*\.(js|mjs|wasm|task)|icon\.png)$/.test(url.pathname))) {
     // 程式庫和字型：有存就直接用，沒有就抓一次存起來
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
