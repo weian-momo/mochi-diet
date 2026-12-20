@@ -420,6 +420,13 @@ section.view.on{display:block;animation:pop .35s ease}
 .setup{max-width:460px;margin:10px auto}
 .sform{display:grid;gap:10px}
 .sform label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.cmpsel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-top:10px}
+.cmpsel label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.cmpsel select{min-height:44px;width:100%;border:0;border-radius:12px;padding:0 8px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.cmpsel .swap{width:44px;height:44px;border-radius:50%;background:var(--butter);font-size:18px;font-weight:800}
+@media(max-width:440px){.cmpsel{grid-template-columns:minmax(0,1fr)}.cmpsel .swap{justify-self:center;transform:rotate(90deg)}}
+.toab{display:flex;gap:6px;margin-top:6px}
+.toab button{flex:1;min-height:32px;border-radius:99px;background:var(--bg);font-size:12px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}
 </style>
 </head>
 <body>
@@ -1983,9 +1990,16 @@ function rBody() {
   }
   const all = [...S.body].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const pool = cmpAngle === 'all' ? all : all.filter(x => x.angle === cmpAngle);
-  const first = pool[0], last = pool.at(-1);
+  // 📅 第幾天：從第一張體態照那天算第 1 天
+  const day1 = all[0]?.date;
+  const dayN = x => Math.round((toDate(x.date) - toDate(day1)) / 864e5) + 1;
+  // 要比較的兩張：自己選的；沒選或不在這個角度裡 → 第一張 vs 最新
+  const pick = id => pool.find(x => x.id === id);
+  let first = pick(cmpA) || pool[0], last = pick(cmpB) || pool.at(-1);
+  if (first === last && pool.length > 1) last = first === pool.at(-1) ? pool.at(-2) : pool.at(-1);
+  const opt = sel => pool.map(x => `<option value="${esc(x.id)}" ${x === sel ? 'selected' : ''}>第 ${dayN(x)} 天・${md(x.date)} ${esc(x.angle || '')}${x.kg && !hid() ? `・${fmt(x.kg)}kg` : ''}</option>`).join('');
   const fig = x => `<figure><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
-    <figcaption><b>${md(x.date)}</b><span class="num">${x.kg ? K(x.kg) + ' kg' : ''}</span><span class="muted">${esc(x.angle || '')}</span></figcaption></figure>`;
+    <figcaption><b>第 ${dayN(x)} 天</b><span class="muted">${md(x.date)} ${esc(x.angle || '')}</span><span class="num">${x.kg ? K(x.kg) + ' kg' : ''}</span></figcaption></figure>`;
   $('#v-body').innerHTML = `
     <div class="grid g2">
       <div class="card">
@@ -1999,9 +2013,19 @@ function rBody() {
         <p class="muted" style="margin-top:8px">會自動帶入當天最新體重${hid() ? '（藏數字模式中，不會顯示）' : ` ${fmt(currentKg())} kg`}。</p>
       </div>
       <div class="card">
-        <div class="hrow"><h2>前後對比</h2><span class="muted">${pool.length > 1 ? `${hid() ? '' : `相差 ${fmt(Math.abs((first.kg || 0) - (last.kg || 0)))} kg・`}${Math.round((toDate(last.date) - toDate(first.date)) / 864e5)} 天` : ''}</span></div>
+        <div class="hrow"><h2>前後對比</h2><span class="muted">${pool.length > 1 ? `${hid() || !first.kg || !last.kg ? '' : `相差 ${fmt(Math.abs(first.kg - last.kg))} kg・`}隔 ${Math.abs(Math.round((toDate(last.date) - toDate(first.date)) / 864e5))} 天` : ''}</span></div>
         <div class="qs" style="margin-bottom:10px">${['all', ...BODY_ANGLES].map(a => `<button class="chip ${a === cmpAngle ? 'on' : ''}" data-act="cangle" data-v="${a}">${a === 'all' ? '全部' : a}</button>`).join('')}</div>
-        ${pool.length > 1 ? `<div class="cmp">${fig(first)}${fig(last)}</div>`
+        ${pool.length > 1 ? `<div class="cmp">${fig(first)}${fig(last)}</div>
+          <div class="cmpsel">
+            <label>左邊<select data-cmp="a" aria-label="左邊要比較的照片">${opt(first)}</select></label>
+            <button class="swap" data-act="cmpSwap" aria-label="左右交換">⇄</button>
+            <label>右邊<select data-cmp="b" aria-label="右邊要比較的照片">${opt(last)}</select></label>
+          </div>
+          <div class="qs" style="margin-top:8px">
+            <button class="chip" data-act="cmpQuick" data-v="firstlast">第一張 vs 最新</button>
+            <button class="chip" data-act="cmpQuick" data-v="last2">最近兩張</button>
+            <button class="chip" data-act="cmpQuick" data-v="month">約一個月前 vs 最新</button>
+          </div>`
           : `<p class="soft">${pool.length ? '再拍一張，就能看到前後對比 ✨' : '還沒有照片。拍下第一張當作「起點」，之後會很感動的 🌱'}</p>`}
       </div>
     </div>
@@ -2009,13 +2033,15 @@ function rBody() {
       <div class="hrow"><h2>體態時間軸</h2><span class="muted">${all.length} 張</span></div>
       ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard"><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
         <button class="x" data-act="askDelBody" data-id="${esc(x.id)}" aria-label="刪除這張體態照"><i data-lucide="x"></i></button>
-        <div class="cap2"><b>${md(x.date)}</b> ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}</div></div>`).join('')}</div>`
+        <div class="cap2"><b>第 ${dayN(x)} 天</b> ${md(x.date)} ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}
+          <span class="toab"><button data-act="cmpSet" data-side="a" data-id="${esc(x.id)}">放左邊</button><button data-act="cmpSet" data-side="b" data-id="${esc(x.id)}">放右邊</button></span></div></div>`).join('')}</div>`
         : '<p class="muted">拍的照片會依日期排在這裡。</p>'}
     </div>
-    <p class="muted mt">🔒 ${Sync.ready ? '體態照存在你 Claude 帳號的檔案空間，手機電腦都看得到。注意：如果之後把這個頁面分享給「編輯者」，對方能看到上傳的檔案。' : '目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步。'}</p>`;
+    <p class="muted mt">🔒 ${!IS_ARTIFACT ? '體態照只存在這支手機裡，不會上傳到任何地方。備份文字不包含照片，重要的照片請另外存到相簿。' : Sync.ready ? '體態照存在你 Claude 帳號的檔案空間，手機電腦都看得到。注意：如果之後把這個頁面分享給「編輯者」，對方能看到上傳的檔案。' : '目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步。'}</p>`;
   fillPhotos();
 }
 
+let cmpA = '', cmpB = '';   // 前後對比：左邊、右邊選的體態照 id
 let reviewPick = '';
 function rKeep() {
   const t = today(), p = S.profile;
@@ -2654,6 +2680,23 @@ const ACT = {
     S.weights.push({ date: today(), kg: Math.round(st * 10) / 10, note: '' });
     applyLevels(); save(); location.hash = 'learn'; learnTab = 'howto'; go(); toast('冒險開始！先看看每天怎麼用 🌱');
   },
+  cmpSwap() { const a = $('[data-cmp=a]')?.value, b = $('[data-cmp=b]')?.value; cmpA = b; cmpB = a; renderAll(); },
+  cmpSet(b) {
+    const x = S.body.find(y => y.id === b.dataset.id); if (!x) return;
+    if (cmpAngle !== 'all' && x.angle !== cmpAngle) cmpAngle = 'all';   // 換到「全部」才看得到這張
+    if (b.dataset.side === 'a') cmpA = x.id; else cmpB = x.id;
+    renderAll(); $('.cmp')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); toast(`放到${b.dataset.side === 'a' ? '左' : '右'}邊了 📸`);
+  },
+  cmpQuick(b) {
+    const all = [...S.body].sort((a, c) => a.date.localeCompare(c.date) || a.id.localeCompare(c.id));
+    const pool = cmpAngle === 'all' ? all : all.filter(x => x.angle === cmpAngle);
+    if (pool.length < 2) return;
+    const last = pool.at(-1);
+    let first = pool[0];
+    if (b.dataset.v === 'last2') first = pool.at(-2);
+    if (b.dataset.v === 'month') { const cut = addDays(last.date, -30); first = [...pool].reverse().find(x => x.date <= cut) || pool[0]; }
+    cmpA = first.id; cmpB = last.id; renderAll();
+  },
   photoHelp() {
     modal(`<h2 style="margin-bottom:8px">📷 照片放不上去的話</h2>
       <p style="text-align:left">先把頁面關掉重新打開再試一次。還是不行，就改用 Safari 打開（這不是你的問題）：</p>
@@ -2697,6 +2740,10 @@ function onFilePicked(e) {
   if (el.dataset.photo) addPhotos(el.dataset.photo, files).finally(flushRender);
   else if (el.dataset.bodyphoto) addBodyPhoto(files[0]).finally(flushRender);
 }
+document.addEventListener('change', e => {
+  const sel = e.target.closest?.('select[data-cmp]');
+  if (sel) { if (sel.dataset.cmp === 'a') cmpA = sel.value; else cmpB = sel.value; renderAll(); }
+});
 function bindFileInputs() {
   document.querySelectorAll('input[type=file]').forEach(el => {
     if (el._bound) return;
