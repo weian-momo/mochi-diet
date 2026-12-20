@@ -997,6 +997,8 @@ const today = () => ymd(new Date());
 const uid = () => Math.random().toString(36).slice(2, 9);
 const fmt = n => (Math.round(n * 10) / 10).toFixed(1);
 const md = k => { const d = toDate(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+// 照片日期：不是今年就加上年份，例如 2023/8/1
+const pdate = k => k.slice(0, 4) === today().slice(0, 4) ? md(k) : `${+k.slice(0, 4)}/${md(k)}`;
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const weekStart = k => { const d = toDate(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); }; // 週一
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1991,16 +1993,16 @@ function rBody() {
   }
   const all = [...S.body].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const pool = cmpAngle === 'all' ? all : all.filter(x => x.angle === cmpAngle);
-  // 📅 第幾天：從第一張體態照那天算第 1 天
-  const day1 = all[0]?.date;
-  const dayN = x => Math.round((toDate(x.date) - toDate(day1)) / 864e5) + 1;
+  // 📅 第幾天：從開始用 App 記錄那天算第 1 天；更早的舊照片標「開始前」
+  const day1 = journeyStart() || all[0]?.date;
+  const dayN = x => x.date < day1 ? '開始前' : `第 ${Math.round((toDate(x.date) - toDate(day1)) / 864e5) + 1} 天`;
   // 要比較的兩張：自己選的；沒選或不在這個角度裡 → 第一張 vs 最新
   const pick = id => pool.find(x => x.id === id);
   let first = pick(cmpA) || pool[0], last = pick(cmpB) || pool.at(-1);
   if (first === last && pool.length > 1) last = first === pool.at(-1) ? pool.at(-2) : pool.at(-1);
-  const opt = sel => pool.map(x => `<option value="${esc(x.id)}" ${x === sel ? 'selected' : ''}>第 ${dayN(x)} 天・${md(x.date)} ${esc(x.angle || '')}${x.kg && !hid() ? `・${fmt(x.kg)}kg` : ''}</option>`).join('');
+  const opt = sel => pool.map(x => `<option value="${esc(x.id)}" ${x === sel ? 'selected' : ''}>${dayN(x)}・${pdate(x.date)} ${esc(x.angle || '')}${x.kg && !hid() ? `・${fmt(x.kg)}kg` : ''}</option>`).join('');
   const fig = x => `<figure><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
-    <figcaption><b>第 ${dayN(x)} 天</b><span class="muted">${md(x.date)} ${esc(x.angle || '')}</span><span class="num">${x.kg ? K(x.kg) + ' kg' : ''}</span></figcaption></figure>`;
+    <figcaption><b>${dayN(x)}</b><span class="muted">${pdate(x.date)} ${esc(x.angle || '')}</span><span class="num">${x.kg ? K(x.kg) + ' kg' : ''}</span></figcaption></figure>`;
   $('#v-body').innerHTML = `
     <div class="grid g2">
       <div class="card">
@@ -2034,7 +2036,7 @@ function rBody() {
       <div class="hrow"><h2>體態時間軸</h2><span class="muted">${all.length} 張</span></div>
       ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard"><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
         <button class="x" data-act="askDelBody" data-id="${esc(x.id)}" aria-label="刪除這張體態照"><i data-lucide="x"></i></button>
-        <div class="cap2"><b>第 ${dayN(x)} 天</b> <button class="dedit" data-act="bodyDate" data-id="${esc(x.id)}" aria-label="修改拍攝日期">${md(x.date)} ✏️</button> ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}
+        <div class="cap2"><b>${dayN(x)}</b> <button class="dedit" data-act="bodyDate" data-id="${esc(x.id)}" aria-label="修改拍攝日期">${pdate(x.date)} ✏️</button> ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}
           <span class="toab"><button data-act="cmpSet" data-side="a" data-id="${esc(x.id)}">放左邊</button><button data-act="cmpSet" data-side="b" data-id="${esc(x.id)}">放右邊</button></span></div></div>`).join('')}</div>`
         : '<p class="muted">拍的照片會依日期排在這裡。</p>'}
     </div>
@@ -2583,14 +2585,20 @@ const ACT = {
     modal(`<h2 style="margin-bottom:8px">📅 修改拍攝日期</h2>
       <p class="muted">「第幾天」和體重會跟著這個日期重新算。</p>
       <input type="date" id="bdDate" class="txt" value="${x.date}" max="${today()}" style="margin-top:12px;font-size:16px">
+      ${hid() ? '' : `<span class="lbl" style="display:block;margin-top:12px">那天的體重（記得才填，可留空）</span>
+      <input type="number" id="bdKg" class="txt" inputmode="decimal" step="0.1" min="30" max="250" value="${x.kg ? fmt(x.kg) : ''}" placeholder="例如 88.5" style="margin-top:6px;font-size:16px">`}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="bodyDateSave" data-id="${esc(x.id)}">儲存</button></div>`);
   },
   bodyDateSave(b) {
     const x = S.body.find(y => y.id === b.dataset.id), v = $('#bdDate')?.value;
     if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(v || '')) { toast('請選一個日期 📅'); return; }
     if (v > today()) { toast('不能選未來的日期喔'); return; }
-    x.date = v; x.kg = kgOn(v);
-    save(); closeModal(); renderAll(); toast(`改好了，記在 ${md(v)} 📅`);
+    const kEl = $('#bdKg'), kv = kEl?.value.trim(), kn = parseFloat(kv);
+    if (kv && !(kn >= 30 && kn <= 250)) { toast('體重怪怪的，再檢查一下 🙏'); return; }
+    // 藏數字模式沒有體重欄：日期改了就自動重算
+    x.kg = kEl ? (kv ? Math.round(kn * 10) / 10 : null) : v !== x.date ? kgOn(v) : x.kg;
+    x.date = v;
+    save(); closeModal(); renderAll(); toast(`改好了，記在 ${pdate(v)} 📅`);
   },
   askDelBody(b) { pendingDel = { body: b.dataset.id }; ask('要刪掉這張體態照嗎？刪了就找不回來囉。', 'doDelBody'); },
   doDelBody() {
@@ -2756,6 +2764,8 @@ function onFilePicked(e) {
   else if (el.dataset.bodyphoto) addBodyPhoto(files[0]).finally(flushRender);
 }
 document.addEventListener('change', e => {
+  // 改了拍攝日期 → 體重欄跟著換成那天的紀錄（沒有就留空）
+  if (e.target.id === 'bdDate' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { const k = kgOn(e.target.value), el = $('#bdKg'); if (el) el.value = k ? fmt(k) : ''; }
   const sel = e.target.closest?.('select[data-cmp]');
   if (sel) { if (sel.dataset.cmp === 'a') cmpA = sel.value; else cmpB = sel.value; renderAll(); }
 });
@@ -2808,10 +2818,18 @@ function exifDate(v, t) {
   return d && d >= '2000-01-01' && d <= today() ? d : null;
 }
 // 那天的體重：當天有記就用；沒有就用那天之前最近的一筆；再沒有就用之後最近的一筆
+// 那天的體重：當天或之前最近一筆；開始記錄之前的舊照片只接受 14 天內的紀錄，太久以前就留空（不亂猜）
 function kgOn(date) {
-  const w = sortedW();
+  const w = sortedW(), near = (a, b) => Math.abs(toDate(a) - toDate(b)) / 864e5 <= 14;
+  if (!w.length) return near(date, today()) ? currentKg() : null;
   const before = w.filter(x => x.date <= date).at(-1), after = w.find(x => x.date > date);
-  return (before || after)?.kg ?? currentKg();
+  if (before) return before.kg;
+  return after && near(after.date, date) ? after.kg : null;
+}
+// 旅程第 1 天：最早的一筆紀錄（體重、餐點、日記…），不算體態照
+function journeyStart() {
+  const ds = [...S.weights, ...S.meals, ...S.lazy, ...S.moves, ...S.waist].map(x => x.date).concat(Object.keys(S.diary));
+  return ds.length ? ds.reduce((a, b) => a < b ? a : b) : null;
 }
 async function addBodyPhoto(file) {
   if (!isImg(file)) { photoFail('type'); return; }
@@ -2824,7 +2842,7 @@ async function addBodyPhoto(file) {
     S.body.push(x);
     save(); renderAll();
     if (!taken) toast('📸 存好了！沒讀到拍攝日期，先記成今天，點照片下的日期可以改');
-    else if (taken !== today()) toast(`📸 存好了！照片是 ${md(taken)} 拍的，已記在那天`);
+    else if (taken !== today()) toast(`📸 存好了！照片是 ${pdate(taken)} 拍的，已記在那天`);
     else toast('📸 體態照存好了，你正在改變 💖');
   } catch (e) { photoFail(e.why || 'decode'); }
 }
