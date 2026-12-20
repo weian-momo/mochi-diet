@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="麻糬日記">
+<meta name="theme-color" content="#FFD9C7">
+<title>麻糬減脂小日記</title>
+<meta name="claude:search" content="一個可愛的懶人減肥闖關 App：五個關卡把總目標拆成小段，記錄每日體重並看 7 日平均趨勢圖（可藏起數字、停滯期提醒）、腰圍與非體重勝利、每日蛋白質計數、護膝運動分級、一鍵勾選懶人好習慣、挑選超商／便當店／電鍋的減脂食譜和手搖飲減糖小抄、在每日日記寫下三餐、食物照片、有沒有偷吃、運動紀錄和心得，拍體態照做前後對比（手機電腦同步）、做 3～15 分鐘的低門檻運動換星星解鎖貼紙。奶油馬卡龍配色、圓角卡片，有一隻會從想睡覺到歡呼的麻糬夥伴，還有請假券、打卡月曆與每週一句覆盤。類似習慣追蹤器、體重日記、遊戲化減重打卡本。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   🎨 配色：想換顏色只要改這裡（奶油白＋馬卡龍色系）
+   ===================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#FFF8EE;      /* 奶油白底 */
+  --card:#FFFFFF;
+  --ink:#4B3A33;     /* 可可色文字 */
+  --soft:#8A7266;    /* 次要文字 */
+  --line:#F1E3D4;
+  --peach:#FFD8C8;   /* 主色：蜜桃 */
+  --peach2:#FFB8A0;
+  --pink:#F0587E;    /* 強調：草莓 */
+  --mint:#CDEEDF;    /* 輔色：薄荷 */
+  --mintd:#2F7F63;
+  --butter:#FFEBAE;
+  --lilac:#E4DBFA;
+  --sky:#DCEBFF;
+  --gray:#EEE6DF;    /* 沒打卡的日子：溫柔灰 */
+  --r:22px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+h2{font-size:20px;font-weight:900}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input{font:inherit;font-size:16px;color:var(--ink)}
+.num{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:600}
+.muted{color:var(--soft);font-size:14px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.mt{margin-top:16px}
+
+/* ---------- 頂部蜜桃色帶 + 分頁 ---------- */
+.top{background:var(--peach);padding:14px 0 0}
+.brand{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.brand h1{font-size:22px;font-weight:900}
+.brand .date{font-size:14px;opacity:.75}
+.sync{font-size:13px;font-weight:700;background:rgba(255,255,255,.6);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.sync.ok{background:var(--mint)}.sync.warn{background:var(--butter)}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--peach);border-bottom:2px solid var(--peach2)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.45);transition:transform .15s}
+nav.tabs a[aria-current=page]{background:var(--ink);color:#fff}
+nav.tabs a:active{transform:scale(.94)}
+nav.tabs svg{width:18px;height:18px}
+
+main{padding:20px 0 60px}
+section.view{display:none}
+section.view.on{display:block;animation:pop .35s ease}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 2px 0 var(--line),0 8px 24px rgba(160,110,80,.07)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+
+/* ---------- 按鈕 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;background:var(--ink);color:#fff;transition:transform .12s}
+.btn:active{transform:scale(.93)}
+.btn.pink{background:var(--pink)}
+.btn.ghost{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn svg{width:18px;height:18px}
+.chip{min-height:42px;padding:0 14px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-size:14px;font-weight:500}
+.chip.on{background:var(--butter);box-shadow:inset 0 0 0 2px #EBC75F;font-weight:700}
+
+/* ---------- 首頁：雙進度條 ---------- */
+.prog{display:grid;gap:18px}
+.plabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bar{position:relative;height:18px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.bar .fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--peach2),var(--pink));transition:width .9s cubic-bezier(.3,1.4,.5,1)}
+.bar.lvbar{height:30px}
+.bar.lvbar .fill{background:linear-gradient(90deg,#9FDCC3,#5BBF98)}
+.bar.total{margin:30px 6px 8px}
+.cap{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.cap b{font:600 12px Fredoka,sans-serif;background:#fff;border-radius:99px;padding:1px 7px;box-shadow:0 0 0 2px var(--line);white-space:nowrap}
+.cap.done b{background:var(--mint);box-shadow:0 0 0 2px #8FD1B5}
+.cap .ic{font-size:17px;line-height:1;margin-top:-38px;margin-bottom:6px}
+.cap.lock .ic{filter:grayscale(1);opacity:.4}
+.lvhead{display:flex;gap:12px;align-items:center}
+.lvhead .em{font-size:34px;width:58px;height:58px;border-radius:18px;background:var(--mint);display:grid;place-items:center;flex:none}
+.lvhead h2{font-size:24px}
+.focus{background:var(--bg);border-radius:14px;padding:10px 14px;font-size:14px}
+
+/* 夥伴卡 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:stretch}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pal{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:440px){.pal{grid-template-columns:minmax(0,1fr);text-align:center}.hearts{justify-content:center}}
+.pal svg{width:100%;max-width:200px;margin:0 auto;display:block;overflow:visible}
+.mochi.bounce{animation:bounce .7s cubic-bezier(.3,1.6,.5,1)}
+.pal .lv{font-size:13px;font-weight:700;color:var(--pink)}
+.pal h2{font-size:24px;margin:4px 0 6px}
+.hearts{display:flex;gap:4px;margin-top:10px;font-size:22px}
+.hearts span.off{filter:grayscale(1);opacity:.25}
+
+/* 今日懶人三選一 */
+.lazy{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.lz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;padding:14px 16px;border-radius:20px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);min-height:72px;transition:transform .15s,background .2s}
+.lz:active{transform:scale(.95)}
+.lz .box{grid-row:span 2;width:42px;height:42px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-size:22px}
+.lz b{font-size:17px}
+.lz small{color:var(--soft);font-size:13px}
+.lz.on{background:var(--mint);box-shadow:inset 0 0 0 2px #8FD1B5}
+.lz.on .box{background:var(--mintd);color:#fff;box-shadow:none;font-weight:900}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:18px;padding:12px;text-align:center;color:inherit;text-decoration:none}
+.stat .num{font-size:26px;display:block;line-height:1.15}
+.stat small{font-size:13px;color:var(--soft)}
+.stats .stat{background:var(--card);box-shadow:0 2px 0 var(--line)}
+
+.demo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--lilac);border-radius:16px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.bd{text-align:center;padding:12px 6px;border-radius:18px;background:var(--bg);font-size:13px}
+.bd .e{font-size:34px;display:block}
+.bd.lock .e{filter:grayscale(1);opacity:.35}
+.bd.lock{color:var(--soft)}
+
+/* 體重 */
+.wbox{display:flex;align-items:center;gap:8px}
+.wbox input{width:130px;text-align:center;font:600 32px Fredoka,sans-serif;border:0;border-radius:16px;background:var(--bg);padding:8px;box-shadow:inset 0 0 0 2px var(--line)}
+.step{width:44px;height:44px;border-radius:50%;background:var(--butter);font:700 18px Fredoka,sans-serif}
+.diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.up{color:#C2593F}.down{color:var(--mintd)}
+.tip{background:var(--mint);border-radius:18px;padding:14px 16px;font-weight:500}
+.tip.water{background:var(--sky)}
+.chartbox{position:relative;height:280px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.hist li .num{width:60px}
+.hist li .n{flex:1;color:var(--soft);font-size:14px}
+.x{width:38px;height:38px;border-radius:50%;color:var(--soft);display:grid;place-items:center}
+.x:hover{background:var(--bg)}
+.x svg{width:18px;height:18px}
+
+/* 食譜 */
+.seg{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line);overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1 0 auto;min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;white-space:nowrap}
+.seg button.on{background:var(--peach)}
+.recipes{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.rc{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 0 var(--line)}
+.rc .hd{display:flex;gap:10px;align-items:center}
+.rc .em{font-size:30px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--butter);flex:none}
+.rc .tag{font-size:12px;color:var(--soft)}
+.rc p{font-size:14px}
+.rc p b{color:var(--pink)}
+.rc .btn{margin-top:auto;align-self:flex-start}
+.meals{display:flex;flex-wrap:wrap;gap:8px}
+.meal{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px}
+/* 手搖飲小抄 */
+.drink{background:var(--sky)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.ladder div{border-radius:14px;padding:10px 6px;text-align:center;font-weight:700;font-size:14px}
+.ladder div small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.swaps{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.swap{background:#fff;border-radius:14px;padding:10px 12px;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.swap s{color:var(--soft)}
+
+/* 運動 */
+.mgroup{margin-top:22px}
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ghead .e{font-size:28px}
+.rec{font-size:12px;font-weight:700;background:var(--pink);color:#fff;border-radius:99px;padding:3px 10px}
+.moves{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.mv{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 var(--line)}
+.mv .t{display:flex;align-items:center;gap:8px}
+.mv .e{font-size:28px}
+.mv .min{margin-left:auto;font:600 13px Fredoka,sans-serif;background:var(--lilac);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.mv.done{background:var(--mint)}
+.mv.floor{background:var(--butter)}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.sk{text-align:center;border-radius:18px;padding:10px 4px;background:var(--bg);font-size:12px;color:var(--soft)}
+.sk .e{font-size:38px;display:block}
+.sk.on{background:var(--lilac);color:var(--ink)}
+.sk.on .e{animation:wig 2.5s ease-in-out infinite}
+.sk:not(.on) .e{filter:grayscale(1) brightness(1.2);opacity:.35}
+
+/* 堅持：月曆、請假券 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal .wd{font-size:12px;color:var(--soft);font-weight:700}
+.dot{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:600 13px Fredoka,sans-serif;background:var(--gray);color:var(--soft);max-width:48px;margin:0 auto;width:100%}
+.dot.ok{background:var(--pink);color:#fff}
+.dot.pass{background:var(--lilac);color:var(--ink)}
+.dot.future{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:#CDBFB4}
+.dot.today{outline:3px dashed var(--pink);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.tickets{display:flex;gap:10px;flex-wrap:wrap}
+.tk{width:74px;height:46px;border-radius:10px;background:var(--lilac);display:grid;place-items:center;font-size:22px;
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.tk.used{background:var(--line);filter:grayscale(1);opacity:.6}
+.review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.review{grid-template-columns:minmax(0,1fr)}}
+.review .chip{min-height:56px;font-size:15px;border-radius:18px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.txt{width:100%;min-height:44px;border:0;border-radius:14px;background:var(--bg);padding:0 14px;box-shadow:inset 0 0 0 2px var(--line)}
+
+/* 三餐日記 */
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:999px;padding:6px;box-shadow:0 2px 0 var(--line)}
+.daynav button{width:44px;height:44px;border-radius:50%;background:var(--bg);font-size:18px;font-weight:700}
+.daynav button:disabled{opacity:.3;cursor:default}
+.daynav b{font-size:17px;text-align:center}
+.slots{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:16px}
+.slot{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;gap:10px}
+.slot.filled{box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--mint)}
+.slot .sh{display:flex;align-items:center;gap:10px}
+.slot .sh .e{font-size:26px;width:46px;height:46px;border-radius:14px;background:var(--butter);display:grid;place-items:center;flex:none}
+.slot .sh .ok{margin-left:auto;font-size:13px;font-weight:700;color:var(--mintd)}
+.slot textarea{width:100%;min-height:64px;resize:vertical;border:0;border-radius:14px;background:var(--bg);padding:10px 14px;font:inherit;font-size:16px;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.slot textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.qs{display:flex;gap:6px;flex-wrap:wrap}
+.qs .chip{min-height:36px;font-size:13px;padding:0 10px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pic{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--bg)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.pic .x{position:absolute;top:4px;right:4px;width:30px;height:30px;background:rgba(75,58,51,.65);color:#fff}
+.upl{position:relative;aspect-ratio:1;border-radius:14px;border:2px dashed var(--peach2);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--soft);cursor:pointer;background:#FFFBF6}
+.upl span{font-size:24px;display:block}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.upl:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd7{border-radius:16px;background:var(--card);padding:8px 4px;text-align:center;box-shadow:0 2px 0 var(--line);font-size:12px;color:var(--soft)}
+.wd7.on{box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--pink);color:var(--ink);font-weight:700}
+.wd7 .ds{display:flex;justify-content:center;gap:3px;margin-top:6px}
+.wd7 .ds i{width:7px;height:7px;border-radius:50%;background:var(--gray)}
+.wd7 .ds i.f{background:var(--pink)}
+.bigpic{max-width:100%;max-height:70vh;border-radius:16px;display:block;margin:0 auto 12px}
+
+/* 日記：偷吃／運動／心得 */
+.extra{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:16px}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.yn button{min-height:58px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:15px}
+.yn button.on.no{background:var(--mint);box-shadow:inset 0 0 0 2px #8FD1B5}
+.yn button.on.yes{background:var(--butter);box-shadow:inset 0 0 0 2px #EBC75F}
+.soft{background:var(--lilac);border-radius:14px;padding:10px 12px;font-size:14px}
+.exlist{list-style:none;margin:0;padding:0}
+.exlist li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.exlist li span{flex:1}
+.lbl{font-size:13px;color:var(--soft);font-weight:700}
+/* 體態 */
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cmp figure{margin:0;background:var(--bg);border-radius:18px;overflow:hidden}
+.cmp figure img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;cursor:zoom-in;background:var(--gray)}
+.cmp figcaption{padding:8px 10px;font-size:13px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.bgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.bcard{position:relative;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.bcard img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;cursor:zoom-in;background:var(--gray)}
+.bcard .cap2{padding:6px 8px;font-size:12px}
+.bcard .x{position:absolute;top:6px;right:6px;width:30px;height:30px;background:rgba(75,58,51,.65);color:#fff}
+.bigupl{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:18px;border:2px dashed var(--peach2);background:#FFFBF6;font-weight:700;cursor:pointer}
+.bigupl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.bigupl:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+
+/* 停滯期、腰圍、非體重勝利、蛋白質、護膝 */
+.plateau{background:var(--sky)}
+.plateau .tips{display:grid;gap:6px;margin:10px 0}
+.plateau .tips div{background:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
+.nsv{display:flex;flex-wrap:wrap;gap:8px}
+.nsv .chip.on{background:var(--mint);box-shadow:inset 0 0 0 2px #8FD1B5}
+.wrows{display:grid;gap:6px;margin-top:10px}
+.wrow{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px}
+.wrow .tr{height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.wrow .tr i{display:block;height:100%;background:linear-gradient(90deg,#B9A6F2,#8E7AE6);border-radius:99px}
+.pbar{height:16px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden;margin:8px 0}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC98A,#F59E42);border-radius:99px;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.kn{font-size:12px;font-weight:700;background:var(--mint);color:var(--mintd);border-radius:99px;padding:2px 8px;align-self:flex-start}
+.knee{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-radius:18px;padding:12px 16px;background:var(--card);box-shadow:0 2px 0 var(--line);margin-top:16px}
+.knee.on{background:var(--mint)}
+.eye{min-height:36px;padding:0 12px;border-radius:99px;background:var(--bg);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}
+.toggles{display:grid;gap:10px;margin:12px 0}
+.toggles > div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:14px;padding:10px 12px}
+
+/* 對話框 / 提示 / 星星特效 */
+.modal{position:fixed;inset:0;background:rgba(75,58,51,.35);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.modal .card{max-width:420px;width:100%;text-align:center;animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
+.timer{font:700 64px Fredoka,sans-serif;line-height:1;margin:10px 0}
+.steps{list-style:none;padding:0;margin:10px 0 16px;display:grid;gap:6px;text-align:left}
+.steps li{padding:8px 12px;border-radius:12px;background:var(--bg)}
+.steps li.now{background:var(--butter);font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);opacity:0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:60;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.fx{position:fixed;pointer-events:none;z-index:70;font-size:24px;animation:fly 1s ease-out forwards}
+.starpop{position:fixed;left:50%;top:40%;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font:700 28px Fredoka,"Noto Sans TC",sans-serif;background:var(--butter);color:var(--ink);padding:14px 26px;border-radius:999px;box-shadow:0 10px 30px rgba(160,110,80,.25);animation:starpop 1.4s cubic-bezier(.3,1.5,.5,1) forwards;white-space:nowrap}
+
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bounce{0%{transform:scale(1)}30%{transform:scale(1.12,.9)}55%{transform:scale(.94,1.08)}100%{transform:scale(1)}}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+@keyframes zz{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes wig{0%,100%{transform:rotate(0)}10%{transform:rotate(-10deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+@keyframes starpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1);opacity:1}70%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+.zz{animation:zz 2.4s ease-in-out infinite}
+.arm{transform-box:fill-box;animation:wave .8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 📚 學堂 ---------- */
+.ltabs .chip{flex:1 1 auto}
+.learnmini{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.learnmini a{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--bg);text-decoration:none;color:inherit;min-width:0}
+.learnmini a span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.learnmini .e{font-size:26px;flex:none}
+@media(max-width:440px){.learnmini{grid-template-columns:1fr}}
+.why textarea{width:100%;min-height:72px;margin-top:8px;resize:vertical;border:0;border-radius:14px;background:var(--bg);padding:10px 14px;font:inherit;font-size:16px;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.corebar{display:flex;justify-content:space-between;font-weight:700}
+.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--bg)}
+.plan li.ok{background:var(--mint)}
+.plan li.ok .pn{opacity:.75}
+.pchk{width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:800;font-size:18px;color:#3A9C77}
+.plan li.ok .pchk{box-shadow:inset 0 0 0 2px #8FD1B5}
+.pt{font-size:12px;font-weight:700;color:var(--pink);min-width:30px}
+.pn{font-size:15px}
+.core{font-size:11px;background:var(--butter);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.lgo{font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;background:none;white-space:nowrap}
+@media(max-width:440px){.plan li{grid-template-columns:auto minmax(0,1fr)}.pt{display:none}.lgo{grid-column:2;justify-self:start}}
+.soft{background:var(--bg)}
+.lessons{display:grid;gap:8px}
+.lesson{border-radius:16px;background:var(--bg);padding:4px 14px}
+.lesson[open]{padding-bottom:14px}
+.lesson summary{display:flex;gap:10px;align-items:center;min-height:50px;cursor:pointer;list-style:none}
+.lesson summary::-webkit-details-marker{display:none}
+.lesson summary b{flex:1 1 auto;min-width:0}
+.lesson summary::after{content:'＋';font-weight:700;opacity:.5}
+.lesson[open] summary::after{content:'－'}
+.lesson summary .e{font-size:24px}
+.lesson .rd{font-size:12px;background:var(--mint);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.lesson .rd.strength{background:var(--butter)}
+.lesson ul,.lesson ol,.tips,.gplan ol{margin:6px 0;padding-left:22px;display:grid;gap:6px;line-height:1.6}
+.lesson h4{margin:12px 0 2px;font-size:15px}
+.lesson .bad li::marker{content:'✕  ';color:#D9798B}
+.lesson .one{background:#fff;border-radius:12px;padding:8px 12px;font-weight:700;margin:10px 0 6px}
+.lesson .act{margin-bottom:10px}
+.gplan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.gplan>div{background:var(--bg);border-radius:16px;padding:12px}
+.gplan>div.cur{background:#fff;box-shadow:inset 0 0 0 2px var(--pink)}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.vid{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:var(--bg);color:inherit;text-decoration:none}
+.vid .vt{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.vid .rd{font-size:12px;background:var(--mint);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.vid .vw{font-weight:700;font-size:14px}
+.vid .vgo{margin-top:auto;padding-top:6px;font-size:13px;font-weight:700;color:var(--pink)}
+.curlv{box-shadow:0 0 0 3px var(--pink),0 8px 24px rgba(160,110,80,.07)}
+.plate-wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}
+@media(max-width:560px){.plate-wrap{grid-template-columns:minmax(0,1fr)}}
+.plate{position:relative;width:190px;height:190px;margin:0 auto;border-radius:50%;background:conic-gradient(#A8DDB5 0 50%,#F7B7A3 50% 75%,#FFE29A 75% 100%);box-shadow:0 0 0 10px #fff,0 0 0 12px var(--line);font-size:13px;font-weight:700;text-align:center;line-height:1.3}
+.plate span{position:absolute}
+.plate .pv{right:16px;top:50%;transform:translateY(-50%)}
+.plate .pp{left:22px;bottom:34px}
+.plate .pc{left:24px;top:36px}
+.lblwrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:620px){.lblwrap{grid-template-columns:minmax(0,1fr)}}
+.nlabel{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--ink);font-size:14px}
+.nlabel caption{font-weight:800;font-size:17px;padding:6px;background:var(--ink);color:#fff;caption-side:top}
+.nlabel td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.nlabel td:last-child{text-align:right;white-space:nowrap}
+.nlabel tr.thick td{border-bottom:4px solid var(--ink)}
+.lnum{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font:700 12px Fredoka,sans-serif;vertical-align:middle;flex:none}
+.lsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.lsteps li{display:flex;gap:10px;align-items:flex-start}
+.lsteps p{font-size:14px;margin-top:2px}
+.namechips{gap:6px;margin-top:6px}
+.namechips span{background:var(--bg);border-radius:99px;padding:4px 10px;font-size:13px;box-shadow:inset 0 0 0 2px var(--line)}
+.claims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-top:8px}
+.claims div{display:flex;flex-direction:column;gap:2px;background:var(--bg);border-radius:14px;padding:10px 12px}
+.lbcalc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.lbcalc label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.lbcalc input{min-height:44px;border:0;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);width:100%}
+.lbres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.lbres div{background:#fff;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column}
+.lbres .num{font-size:22px}
+.lbres small{font-size:12px}
+@media(max-width:440px){.lbres{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.quiz{display:grid;gap:14px;margin-top:8px}
+.qz .row{margin-top:8px}
+.chip.right{background:var(--mint);box-shadow:inset 0 0 0 2px #8FD1B5;font-weight:700}
+.chip.wrong{background:#FFE3EA;box-shadow:inset 0 0 0 2px #F2A7B6}
+.qwhy{margin-top:8px;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.plan.hl li,.plan.hl li:is(*){grid-template-columns:auto minmax(0,1fr) auto}
+.plan.hl .lgo{grid-column:auto;justify-self:end}
+.plan.hl .pchk{display:grid;place-items:center}
+.help{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.6);text-decoration:none;font-size:16px}
+.howbar{display:block;margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--butter);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #EBC75F}
+.claims .lgo{align-self:flex-start;margin-top:4px;padding:0}
+.phtip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--butter);box-shadow:inset 0 0 0 2px #EBC75F}
+.phtip b{flex:1 1 100%}
+.phtip span{flex:1 1 200px;font-size:14px}
+.phmini{display:block;margin:0 0 10px auto;font-size:13px}
+.urlbox{margin-top:10px;padding:10px;border-radius:12px;background:var(--bg);font:13px/1.4 monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
+.pic.loading,.bcard.loading,figure.loading{background:linear-gradient(90deg,var(--bg),#fff,var(--bg));background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.pic.broken,.bcard.broken,figure.broken{animation:none;background:#FFE3EA}
+.pic.broken img,.bcard.broken img,figure.broken img{cursor:pointer;min-height:90px;font-size:12px;padding:8px;color:var(--ink);text-align:center}
+@media(prefers-reduced-motion:reduce){.pic.loading,.bcard.loading,figure.loading{animation:none}}
+.bk{width:100%;min-height:140px;margin-top:8px;border:0;border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font:12px/1.4 monospace;box-shadow:inset 0 0 0 2px var(--line)}
+.setup{max-width:460px;margin:10px auto}
+.sform{display:grid;gap:10px}
+.sform label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap brand">
+    <h1>麻糬減脂小日記</h1>
+    <span class="row" style="gap:8px"><span class="sync" id="syncChip" role="status">📱 存在這台</span><span class="date" id="todayLabel"></span><a class="help" href="#learn" data-act="ltab" data-v="howto" aria-label="怎麼用">❓</a></span>
+  </div>
+</header>
+<nav class="tabs" aria-label="分頁">
+  <div class="wrap">
+    <a href="#dash"><i data-lucide="house"></i>闖關首頁</a>
+    <a href="#weight"><i data-lucide="scale"></i>體重</a>
+    <a href="#food"><i data-lucide="utensils"></i>懶人食譜</a>
+    <a href="#diary"><i data-lucide="notebook-pen"></i>每日日記</a>
+    <a href="#body"><i data-lucide="camera"></i>體態</a>
+    <a href="#move"><i data-lucide="footprints"></i>微運動</a>
+    <a href="#keep"><i data-lucide="sparkles"></i>堅持</a>
+    <a href="#learn"><i data-lucide="graduation-cap"></i>學堂</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 每個分頁的內容由下方 JS 的 render 函式產生 -->
+  <section class="view" id="v-dash"></section>
+  <section class="view" id="v-weight"></section>
+  <section class="view" id="v-food"></section>
+  <section class="view" id="v-diary"></section>
+  <section class="view" id="v-body"></section>
+  <section class="view" id="v-move"></section>
+  <section class="view" id="v-keep"></section>
+  <section class="view" id="v-learn"></section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+/* =====================================================================
+   ⚙️ 1. 基本設定（想改目標、關卡、習慣、食譜、運動，改這區就好）
+   ===================================================================== */
+const STORE_KEY = 'mochi-diet.v1';   // localStorage 的鑰匙（沿用舊版，之前的紀錄會自動升級）
+const DATA_VERSION = 2;
+const WITH_DEMO = false;      // 第一次打開放 10 天假資料（獨立版是 false）
+const IS_ARTIFACT = !!window.claude;   // 是不是在 Claude 裡打開（有雲端同步、照片雲端）
+
+const DEFAULT_PROFILE = {
+  height: null,      // 身高 cm（第一次打開時填）
+  start: null,       // 起始體重 kg（第一次打開時填）
+  passPerMonth: 4,   // 每月請假券張數
+  protein: 80,       // 每日蛋白質目標 g（請跟營養師確認，常見抓法：目標體重 × 1.2～1.5）
+  hideNum: false,    // 🙈 不想看數字模式：藏起實際公斤數
+  weighFreq: 'daily',// 量體重頻率：'daily' 每天 / 'weekly' 每週一次
+  hideBody: false    // 體態照分頁預設收起
+};
+
+// 📏 腰圍參考線（台灣女性 ≥ 80 cm 屬腹部肥胖；這是長期參考，不是現在的目標）
+const WAIST_REF = 80;
+// 🌟 非體重勝利：體重不動的時候，這些才是真正的進步
+const NSV_LIST = [
+  { id: 'stairs', e: '🪜', t: '爬樓梯不太喘' },  { id: 'pants', e: '👖', t: '褲子變鬆了' },
+  { id: 'knee',   e: '🦵', t: '膝蓋比較不痛' },  { id: 'sleep', e: '😴', t: '睡得比較好' },
+  { id: 'energy', e: '⚡', t: '精神變好' },      { id: 'oldcl', e: '👗', t: '穿回以前的衣服' },
+  { id: 'walk',   e: '🚶', t: '走路可以走更久' },{ id: 'belt',  e: '🎗️', t: '皮帶往內扣一格' },
+  { id: 'face',   e: '🙂', t: '臉變小了' },      { id: 'said',  e: '💬', t: '有人說我瘦了' },
+  { id: 'crave',  e: '🧋', t: '沒那麼想喝甜的' },{ id: 'size',  e: '🛍️', t: '衣服小一個尺寸' }
+];
+// 📉 停滯期：7 日平均線 14 天內下降少於這個數字，就跳出提醒
+const PLATEAU_KG = 0.3;
+const PLATEAU_TIPS = [
+  '晚餐的飯再少 1/4 碗（或換成地瓜）',
+  '每天多 5 分鐘飯後散步',
+  '看看腰圍：常常體重不動、腰已經先瘦了',
+  '這週早點睡，睡不好食慾會變大',
+  '檢查飲料：是不是不知不覺從微糖變回半糖',
+  '每餐多一份蛋白質（蛋、豆腐、雞胸）'
+];
+
+// 🎮 5 大闖關里程碑：to = 這一關的終點體重；最後一關的 to 就是最終理想體重
+// moveGroup = 這一關推薦的運動類別（lazy 完全不想動 / mid 有點精神 / up 想升級一下）
+const LEVELS = [
+  { name: '暖身期', to: 94, e: '🌱', focus: '只改 1 個習慣：減糖或換澱粉，零運動也算過關', moveGroup: 'lazy' },
+  { name: '順手期', to: 86, e: '🌸', focus: '每餐先吃菜和肉、最後吃飯，偶爾飯後動 5 分鐘', moveGroup: 'mid' },
+  { name: '突破期', to: 77, e: '🔥', focus: '加入 15 分鐘居家微運動', moveGroup: 'up' },
+  { name: '雕刻期', to: 68, e: '💪', focus: '加入簡單肌力，防止停滯期', moveGroup: 'up' },
+  { name: '畢業期', to: 60, e: '👑', focus: '養成不復胖的日常節奏', moveGroup: 'up' }
+];
+const LEVEL_REF_START = 100;   // 預設關卡是從這個體重開始切的
+const DEFAULT_LEVEL_TO = LEVELS.map(l => l.to);   // 預設的 5 關終點（設定裡改目標體重時，照這個比例重新分配）
+let FINAL_GOAL = LEVELS[LEVELS.length - 1].to;
+// 從起始體重到目標體重，照預設比例切成 5 關（四捨五入到整數公斤）
+function splitLevels(start, goal) {
+  const d0 = DEFAULT_LEVEL_TO, s0 = LEVEL_REF_START, span0 = s0 - d0.at(-1);
+  const out = d0.map(t => Math.round(start - (s0 - t) / span0 * (start - goal)));
+  out[out.length - 1] = Math.round(goal * 10) / 10;
+  for (let i = 1; i < out.length; i++) if (out[i] >= out[i - 1]) out[i] = out[i - 1] - 0.5;   // 保證一關比一關輕
+  return out;
+}
+// 🔧 除錯用：在瀏覽器主控台打 mochiDebug() 可以看目前資料
+function mochiDebug() { return { S, levels: LEVELS.map(l => l.to), goal: FINAL_GOAL }; }
+// 把設定裡的關卡終點套用到 LEVELS
+function applyLevels() {
+  const t = S?.profile?.levelTo;
+  const use = Array.isArray(t) && t.length === LEVELS.length ? t : DEFAULT_LEVEL_TO;
+  LEVELS.forEach((l, i) => l.to = use[i]);
+  FINAL_GOAL = LEVELS.at(-1).to;
+}
+
+// 嚴格排除的食材：任何食譜文字含這些字就不會出現
+const BANNED = ['牡蠣', '蚵', '生蠔', '芋頭', '芋泥', '芋圓'];
+
+// ☑ 今日懶人三選一：做到任一項，麻糬就加愛心
+const LAZY_RULES = [
+  { id: 'water',   e: '💧', t: '喝水有達標',     s: '大水壺裝滿喝完就算' },
+  { id: 'nosugar', e: '🧋', t: '沒喝全糖飲料',   s: '微糖、無糖都算贏' },
+  { id: 'carb',    e: '🍚', t: '晚餐澱粉有減量', s: '飯減半或換地瓜' }
+];
+
+// 情境 & 口味
+const SCENES = [
+  { id: 'cvs',   t: '🏪 超商／i珍食晚鳥' },
+  { id: 'bento', t: '🍱 便當店替換' },
+  { id: 'cook',  t: '🍲 電鍋／壓力鍋 10 分鐘' }
+];
+const FLAVORS = [
+  { id: 'all', t: '全部' }, { id: 'curry', t: '🍛 咖哩' }, { id: 'pot', t: '🍲 火鍋' },
+  { id: 'thai', t: '🌶️ 打拋／椒麻' }, { id: 'light', t: '🥗 清爽' }
+];
+
+// 🍱 食譜：每道只有 3 行重點 → how（一句話做法/點法）、pro（蛋白質亮點）、加入按鈕
+// 想新增食譜：照格式加一行，s 填情境 id、f 填口味 id、id 不要重複
+const RECIPES = [
+  // --- 超商 / i珍食晚鳥 ---
+  { id:'c1', s:'cvs', f:'curry', e:'🍛', n:'咖哩雞胸半飯組', how:'微波咖哩飯只吃一半飯，加一包即食雞胸，配無糖茶。', pro:'雞胸 ≈ 25g 蛋白質' },
+  { id:'c2', s:'cvs', f:'pot',   e:'🍢', n:'關東煮小火鍋盒', how:'挑白蘿蔔、高麗菜捲、玉米、豆腐、雞蛋、雞肉串，湯喝兩口就好。', pro:'蛋＋豆腐＋雞肉 ≈ 22g' },
+  { id:'c3', s:'cvs', f:'thai',  e:'🥗', n:'打拋雞胸沙拉', how:'生菜沙拉＋即食雞胸，打拋或椒麻醬只倒一半。', pro:'雞胸 ≈ 25g 蛋白質' },
+  { id:'c4', s:'cvs', f:'light', e:'🌙', n:'晚鳥撿便宜蛋白質', how:'晚上找 i珍食折扣：茶葉蛋 ×2＋無糖豆漿＋烤地瓜一條。', pro:'蛋＋豆漿 ≈ 21g' },
+  { id:'c5', s:'cvs', f:'light', e:'🥛', n:'優格早餐三件套', how:'無糖優格＋香蕉半根＋一顆溏心蛋，站著也能吃完。', pro:'優格＋蛋 ≈ 15g' },
+  { id:'c6', s:'cvs', f:'pot',   e:'🍜', n:'泡菜豆腐冬粉碗', how:'嫩豆腐＋泡菜＋冬粉小包，熱水一沖就是小鍋。', pro:'豆腐 ≈ 12g，加顆蛋更好' },
+
+  // --- 便當店替換 ---
+  { id:'b1', s:'bento', f:'curry', e:'🍛', n:'半飯半菜咖哩雞', how:'跟老闆說「飯一半、多一份青菜」，咖哩醬淋一半。', pro:'雞腿塊 ≈ 25g 蛋白質' },
+  { id:'b2', s:'bento', f:'light', e:'🍠', n:'半飯半地瓜滷雞腿', how:'飯只吃半碗、補一條地瓜，雞腿去皮再吃。', pro:'雞腿 ≈ 28g 蛋白質' },
+  { id:'b3', s:'bento', f:'thai',  e:'🌶️', n:'打拋雞＋荷包蛋', how:'打拋豬換打拋雞，加點荷包蛋，飯半碗、多點燙青菜。', pro:'雞絞肉＋蛋 ≈ 30g' },
+  { id:'b4', s:'bento', f:'thai',  e:'🍗', n:'椒麻雞減脂點法', how:'雞皮剝掉、醬汁另外裝沾一半，飯換半碗配高麗菜絲。', pro:'雞腿排 ≈ 28g' },
+  { id:'b5', s:'bento', f:'light', e:'🤲', n:'自助餐手掌法則', how:'一掌心肉＋兩拳頭青菜＋半拳頭飯，先吃菜肉再吃飯。', pro:'掌心大的肉 ≈ 20g' },
+  { id:'b6', s:'bento', f:'pot',   e:'🍲', n:'小火鍋店清湯版', how:'選清湯鍋，肉盤換雞肉或蝦蛤蜊，餃類丸類換豆腐，沾醬只用醬油蒜蔥。', pro:'雞肉盤＋豆腐 ≈ 30g' },
+
+  // --- 電鍋 / 壓力鍋 10 分鐘自煮 ---
+  { id:'k1', s:'cook', f:'curry', e:'🍛', n:'電鍋一鍋咖哩雞', how:'雞腿塊＋洋蔥紅蘿蔔花椰菜，咖哩塊只放一半，外鍋 1 杯水按下去。', pro:'一份雞腿 ≈ 25g' },
+  { id:'k2', s:'cook', f:'pot',   e:'🍅', n:'番茄豆腐雞肉鍋', how:'番茄＋板豆腐＋雞胸片＋菇類，電鍋外鍋 1 杯，起鍋撒蔥。', pro:'雞胸＋豆腐 ≈ 32g' },
+  { id:'k3', s:'cook', f:'pot',   e:'🥢', n:'減糖壽喜燒風雞肉鍋', how:'醬油＋少許味醂＋水，放洋蔥金針菇豆腐雞腿片，最後打顆蛋。', pro:'雞腿＋蛋＋豆腐 ≈ 35g' },
+  { id:'k4', s:'cook', f:'thai',  e:'🌿', n:'5 分鐘打拋雞丁', how:'炒蒜辣椒雞絞肉，魚露醬油調味，關火拌九層塔，配花椰菜米。', pro:'雞絞肉 150g ≈ 30g' },
+  { id:'k5', s:'cook', f:'thai',  e:'🍋', n:'壓力鍋椒麻手撕雞', how:'雞胸壓 10 分鐘撕開，淋檸檬魚露蒜辣椒醬，鋪在高麗菜絲上。', pro:'雞胸 200g ≈ 45g（可分兩餐）', p:23 },
+  { id:'k6', s:'cook', f:'light', e:'🥚', n:'電鍋備餐三寶', how:'一次蒸地瓜＋6 顆蛋＋一盒鯛魚片，冰起來每天拿。', pro:'蛋 2 顆＋魚片 ≈ 30g' }
+].filter(r => !BANNED.some(w => (r.n + r.how + r.pro).includes(w)))   // 🚫 安全網：再過濾一次排除食材
+ .map(r => ({ ...r, p: r.p ?? +(r.pro.match(/≈\s*(\d+)\s*g/)?.[1] || 0) })); // p = 一份的蛋白質克數（從 pro 文字自動抓）
+
+// 💪 蛋白質快速按鈕（數字是約略值）：不是照食譜吃的時候，點這些就能算
+const PROTEIN_QUICK = [
+  { id:'q-egg',  e:'🥚', n:'雞蛋 1 顆',       p:7 },
+  { id:'q-soy',  e:'🫘', n:'無糖豆漿 1 杯',   p:8 },
+  { id:'q-milk', e:'🥛', n:'鮮奶 1 杯',       p:8 },
+  { id:'q-yog',  e:'🥣', n:'無糖優格 1 杯',   p:8 },
+  { id:'q-tofu', e:'⬜', n:'板豆腐半盒',      p:12 },
+  { id:'q-chk',  e:'🍗', n:'即食雞胸 1 包',   p:22 },
+  { id:'q-meat', e:'🐟', n:'魚或肉 1 掌心',   p:20 }
+];
+
+// 🧋 手搖飲減糖小抄
+const SUGAR_LADDER = [
+  { t: '全糖', s: '先別點', c: '#FFD0C2' },
+  { t: '半糖', s: '第 1 週', c: '#FFE2C2' },
+  { t: '微糖', s: '第 2～3 週', c: '#FFF0C2' },
+  { t: '無糖茶', s: '畢業！', c: '#CDEEDF' }
+];
+const DRINK_SWAPS = [
+  ['珍珠／椰果', '無糖仙草、愛玉、寒天'],
+  ['奶茶', '鮮奶茶（微糖）或無糖拿鐵'],
+  ['大杯', '中杯，喝完就好不用硬撐'],
+  ['水果茶、多多', '無糖青茶、烏龍、綠茶']
+];
+
+// 🏃 運動：分 3 類，關卡會自動推薦其中一類
+const MOVE_GROUPS = [
+  { id: 'lazy', e: '🛋️', t: '完全不想動', sub: '3 分鐘保底，躺著也行' },
+  { id: 'mid',  e: '🚶', t: '有點精神',   sub: '10 分鐘左右，不流大汗' },
+  { id: 'up',   e: '💪', t: '想升級一下', sub: '15 分鐘居家，含簡單肌力' }
+];
+// star = 完成可得星星數；timer:true 會打開 3 分鐘計時器
+const MOVES = [
+  { id:'floor',   g:'lazy', e:'⏱️', n:'3 分鐘保底',   m:3,  d:'踏步、轉肩、微蹲，各 1 分鐘，有計時器帶你做（護膝模式會改成坐著做）。', star:2, timer:true, knee:1 },
+  { id:'bed',     g:'lazy', e:'🛏️', n:'床上伸展',     m:3,  d:'躺著抱膝、左右倒膝、雙手往上伸懶腰。', star:1, knee:1 },
+  { id:'seatleg', g:'lazy', e:'🪑', n:'坐姿抬腿',     m:3,  d:'坐在椅子上，左右腳輪流伸直抬起停 3 秒，各 10 下。', star:1, knee:1 },
+  { id:'tiptoe',  g:'lazy', e:'🦶', n:'刷牙踮腳',     m:2,  d:'刷牙時扶著洗手台踮腳尖上下 20 下。', star:1, knee:2 },
+  { id:'after5',  g:'mid',  e:'🍽️', n:'飯後動 5 分鐘', m:5,  d:'收碗、洗碗、在家慢慢走，飯後血糖比較穩。', star:1, knee:1 },
+  { id:'walk',    g:'mid',  e:'🚶', n:'飯後散步',     m:10, d:'吃完 30 分鐘內出門晃一圈，平路慢走，可以邊聽 Podcast。', star:2, knee:1 },
+  { id:'chairex', g:'mid',  e:'💺', n:'椅子操',       m:10, d:'坐著原地踏步、手臂畫圈、左右扭轉上身，跟著音樂做。', star:2, knee:1 },
+  { id:'aqua',    g:'mid',  e:'🌊', n:'水中走路',     m:20, d:'泳池淺水區慢慢走，浮力幫膝蓋卸重，不會游泳也可以。', star:2, knee:1 },
+  { id:'slowjog', g:'mid',  e:'🐢', n:'超慢跑',       m:10, d:'原地小碎步、前腳掌輕輕落地；膝蓋痠就改成快走。', star:2, knee:2 },
+  { id:'home15',  g:'up',   e:'🏠', n:'15 分鐘居家微運動', m:15, d:'踏步抬膝 → 扶椅微蹲 → 原地踏步，3 輪循環，不用跳。', star:3, knee:2 },
+  { id:'squat',   g:'up',   e:'🪑', n:'肌力：坐站＋推牆', m:10, d:'從椅子坐下再站起 10 下、推牆伏地挺身 10 下，做 3 組。', star:3, knee:2 },
+  { id:'seatstr', g:'up',   e:'🥤', n:'肌力：坐姿划船＋推舉', m:10, d:'雙手各拿一瓶水，坐著往後划 12 下、往上推 12 下，做 3 組。', star:3, knee:1 },
+  { id:'glute',   g:'up',   e:'🍑', n:'肌力：臀橋＋抬腿', m:10, d:'躺著抬屁股 15 下、側躺抬腿每邊 12 下，做 3 組。', star:3, knee:1 }
+];
+// 「3 分鐘保底」計時器的 3 段（各 60 秒）；護膝模式用第二組
+const FLOOR_STEPS = ['原地踏步，手跟著擺', '肩膀往後轉、脖子慢慢繞', '扶椅微蹲 10 下＋深呼吸'];
+const FLOOR_STEPS_KNEE = ['坐著，手臂往前往上伸展', '肩膀往後轉、脖子慢慢繞', '坐著左右腳輪流抬腿 10 下'];
+
+// 🎀 星星貼紙：累積到 at 顆星就解鎖
+const STICKERS = [
+  { at: 3,   e: '🐰', n: '兔兔' },   { at: 8,   e: '🍓', n: '草莓' },
+  { at: 15,  e: '🐻', n: '熊熊' },   { at: 25,  e: '🌈', n: '彩虹' },
+  { at: 40,  e: '🐱', n: '貓咪' },   { at: 60,  e: '🦄', n: '獨角獸' },
+  { at: 85,  e: '🎀', n: '蝴蝶結' }, { at: 120, e: '👑', n: '皇冠' }
+];
+
+// 📷 三餐日記的欄位（想加「宵夜」就多加一行）
+const MEAL_SLOTS = [
+  { id: 'b', e: '🌅', t: '早餐' },
+  { id: 'l', e: '☀️', t: '午餐' },
+  { id: 'd', e: '🌙', t: '晚餐' },
+  { id: 's', e: '🍪', t: '點心／飲料' }
+];
+// 一鍵小標籤：不想打字就點這些（會加進文字裡）
+const MEAL_QUICK = ['先菜肉後飯 ✓', '飯減半', '外食', '自煮', '超商', '吃太飽了'];
+
+// =====================================================================
+// 📚 學堂內容（想加課程、器械、每日安排，照格式加一筆就好）
+// =====================================================================
+
+// 🗓️ 每日安排：lv = 從第幾關（0 起算）開始出現；core = 這關的「核心」，做到核心就很好
+const DAILY_PLAN = [
+  { id:'wake',    t:'起床', e:'💧', n:'先喝一大杯水（約 300ml）', lv:0, core:true },
+  { id:'weigh',   t:'起床', e:'⚖️', n:'上完廁所量體重（每週模式就一週量一次）', lv:0, go:'weight' },
+  { id:'bfast',   t:'早餐', e:'🥚', n:'早餐有蛋白質：蛋、無糖豆漿、優格挑一個', lv:0, go:'food' },
+  { id:'lunch',   t:'午餐', e:'🍱', n:'飯減半，或換成地瓜', lv:0, core:true, go:'food' },
+  { id:'order',   t:'每餐', e:'🥬', n:'先吃菜和肉，最後才吃飯', lv:1, core:true },
+  { id:'drink',   t:'下午', e:'🧋', n:'想喝飲料就選無糖或微糖', lv:0, core:true },
+  { id:'dinner',  t:'晚餐', e:'🌙', n:'晚上 8 點前吃完晚餐', lv:0 },
+  { id:'after',   t:'飯後', e:'🚶', n:'飯後動 5～10 分鐘', lv:1, go:'move' },
+  { id:'home',    t:'晚上', e:'🏠', n:'15 分鐘居家微運動（一週 3 次就好）', lv:2, core:true, go:'home' },
+  { id:'gym',     t:'晚上', e:'🏋️', n:'肌力訓練：居家或健身房新手菜單（一週 2～3 次）', lv:3, core:true, go:'gym' },
+  { id:'protein', t:'全天', e:'💪', n:'蛋白質吃到目標', lv:2, go:'food' },
+  { id:'keep',    t:'每週', e:'📏', n:'量腰圍、看趨勢線，體重維持在 ±2 kg 內', lv:4, core:true, go:'weight' },
+  { id:'stretch', t:'睡前', e:'🧘', n:'3 分鐘伸展，寫一句日記', lv:0, go:'diary' },
+  { id:'sleep',   t:'睡前', e:'😴', n:'23:30 前上床，睡滿 7 小時', lv:0 }
+];
+
+// 📖 觀念小課：每課 3～5 個重點＋一句話記住＋今天的小行動
+const LESSONS = [
+  { id:'why', e:'💭', t:'為什麼以前會放棄？', pts:[
+      '大部分人不是不夠努力，而是一開始就太用力：吃太少、每天狂運動，撐不過一個月。',
+      '「全有全無」最傷：一餐沒做好就覺得全毀了，乾脆整個放棄。',
+      '靠意志力撐的事都會累，靠習慣做的事才會留下來。',
+      '這次的做法：一次只改一個小習慣、允許失誤（請假券）、看趨勢不看單日。'],
+    one:'不是要完美，是要「不放棄」。', act:'寫下你上次放棄的原因，然後原諒那時候的自己。' },
+  { id:'deficit', e:'⚖️', t:'減重的核心：吃得比用掉的少一點', pts:[
+      '身體每天會用掉一些熱量，吃得比用掉的「少一點」，就會慢慢用到脂肪。',
+      '不用算卡路里：份量減一點、飲料換無糖、多吃菜和蛋白質，就自然少了。',
+      '每天少吃約 300～500 大卡，大約一週可以掉 0.3～0.5 kg；剛開始基數大會掉比較快，前幾週也有不少是水分。',
+      '慢慢掉的，才是真的脂肪，也比較不會回來。'],
+    one:'少一點點，持續很久，比少很多撐三天有用。', act:'今天選一餐把飯減半。' },
+  { id:'toolow', e:'🚫', t:'不要吃太少', pts:[
+      '吃太少會讓身體掉肌肉，代謝跟著變慢，之後更容易停滯。',
+      '餓過頭最容易暴食，暴食後的罪惡感又讓人想放棄。',
+      '一般女生不建議自己長期吃到很低（例如每天低於約 1200 大卡），想做得更積極請找醫師或營養師。',
+      '三餐都要吃，只是換個吃法。'],
+    one:'你要的是「瘦下來」，不是「餓下來」。', act:'今天三餐都吃，而且每餐都有蛋白質。' },
+  { id:'water', e:'💧', t:'體重為什麼每天跳來跳去？', pts:[
+      '一天差 0.5～1.5 kg 很正常：鹽吃多、澱粉吃多、生理期、睡不好、還沒排便都會影響。',
+      '這些多半是水分，不是脂肪；脂肪不會一天長 1 公斤。',
+      '所以要看「7 日平均線」，它往下就是在進步。',
+      '生理期前後常常水腫，那一週體重上升不要理它。'],
+    one:'單日體重是天氣，平均線才是氣候。', act:'打開體重頁，只看粉色虛線。' },
+  { id:'protein', e:'💪', t:'蛋白質是減重的好朋友', pts:[
+      '蛋白質比較耐餓，吃了不容易一下就想找零食。',
+      '減重時吃夠蛋白質，掉的比較會是脂肪，不是肌肉。',
+      '簡單算：每餐一個「掌心」大小的肉、魚、蛋或豆腐。',
+      '方便的來源：茶葉蛋、無糖豆漿、即食雞胸、無糖優格、豆腐。'],
+    one:'每一餐，先找蛋白質。', act:'今天每餐都放一個掌心的蛋白質，到「懶人食譜」點按鈕記下來。' },
+  { id:'carb', e:'🍠', t:'澱粉不是敵人', pts:[
+      '完全不吃澱粉很難撐久，撐不住時反而吃更多。',
+      '重點是「份量」和「種類」：飯減半、換成地瓜、糙米、燕麥這類比較耐餓的。',
+      '麵包、蛋糕、餅乾這類精緻澱粉容易一吃就停不下來，偶爾吃就好。',
+      '吃的順序也有幫助：先菜、再肉、最後飯。'],
+    one:'不用戒，換一換、減一減就好。', act:'晚餐把白飯換成地瓜或少半碗。' },
+  { id:'drinks', e:'🧋', t:'飲料是看不見的熱量', pts:[
+      '一杯全糖珍奶常常超過 500 大卡，可能比一個便當還多。',
+      '喝的熱量不太會讓人飽，所以很容易多吃。',
+      '一次降一格：全糖 → 半糖 → 微糖 → 無糖，舌頭 2～3 週就會習慣。',
+      '加料改成無糖仙草、愛玉；奶茶改鮮奶茶。'],
+    one:'把飲料換掉，是最不痛苦的減重。', act:'今天的飲料降一個甜度。' },
+  { id:'move', e:'🚶', t:'運動在減重裡扮演什麼角色？', pts:[
+      '減重主要靠吃，運動是「幫手」：保住肌肉、穩定血糖、改善心情、防止復胖。',
+      '日常活動很重要：多走路、站起來動一動，加起來比一次運動還多。',
+      '一開始不用累，5～10 分鐘、不流大汗也算數，重點是「每天有動」。',
+      '基數大時先選對膝蓋友善的：走路、臥式腳踏車、水中走路。'],
+    one:'不用練到死，只要不要不動。', act:'今天飯後散步 10 分鐘。' },
+  { id:'muscle', e:'🏋️', t:'女生練肌力不會變金剛', pts:[
+      '女生肌肉長得很慢，練肌力只會讓線條更緊實、更好看。',
+      '肌肉多一點，同樣體重看起來會比較瘦，也比較不容易停滯和復胖。',
+      '從器械開始最安全：有椅背、有軌道，不容易受傷。',
+      '一週 2～3 次、每次 30～45 分鐘就很夠。'],
+    one:'想要好看的身形，肌力是關鍵。', act:'看看「器械教學」，挑一台下次去試。' },
+  { id:'plateau', e:'📉', t:'停滯期是正常的', pts:[
+      '減了一段時間，身體會適應新的體重，體重停住 2～4 週很常見。',
+      '這時候腰圍、衣服常常還在變，脂肪可能還在掉。',
+      '小調整就好：飯再少一點、多走 5 分鐘、睡飽一點。',
+      '最重要的是不要在這時候放棄，大部分人都是卡在這裡。'],
+    one:'停住不是失敗，是身體在換檔。', act:'量一次腰圍，記到體重頁。' },
+  { id:'sleep', e:'😴', t:'睡眠和壓力也會讓人變胖', pts:[
+      '睡不夠會讓人比較餓、比較想吃甜的和油的。',
+      '壓力大時，身體會想用食物安慰自己。',
+      '每晚盡量睡滿 7 小時，比多做一次運動還有用。',
+      '睡前少滑手機，可以早一點睡著。'],
+    one:'睡飽，是最輕鬆的減重方法。', act:'今晚提早 30 分鐘上床。' },
+  { id:'emo', e:'🫂', t:'分辨「肚子餓」還是「心裡餓」', pts:[
+      '肚子餓是慢慢來的，吃什麼都可以；心裡餓是突然來的，特別想吃某種東西。',
+      '心裡餓的時候先等 10 分鐘：喝杯水、走一走、寫下現在的心情。',
+      '等完還想吃就吃一點，慢慢吃，不用自責。',
+      '如果常常吃到停不下來、吃完很難過，這不是意志力的問題，可以找醫師或心理師聊聊。'],
+    one:'先照顧心情，再決定要不要吃。', act:'下次想吃零食時，先在日記寫一句心情。' },
+  { id:'slip', e:'🍰', t:'偷吃了之後怎麼辦？', pts:[
+      '一餐吃多不會毀掉一切，就像一餐吃少不會瘦下來一樣。',
+      '下一餐回到平常就好，不要用挨餓或狂運動來「補償」。',
+      '誠實記下來，看看是在什麼情況下容易偷吃。',
+      '用請假券，把它變成「計畫內」。'],
+    one:'跌倒了，下一步站起來就好。', act:'在日記的「有沒有偷吃」誠實點一下。' },
+  { id:'social', e:'🍲', t:'外食和聚餐的小技巧', pts:[
+      '先吃菜和肉，飯和麵最後吃，通常就吃不完了。',
+      '火鍋選清湯，沾醬用醬油、蒜、蔥，少加工丸餃。',
+      '聚餐前一餐正常吃，不要餓著去，不然會吃更多。',
+      '真的想吃就好好享受，隔天回到日常。'],
+    one:'聚餐是生活的一部分，不是減肥的敵人。', act:'下次聚餐前，先想好你要先吃哪道菜。' },
+  { id:'rebound', e:'🔁', t:'怎麼樣才不會復胖？', pts:[
+      '減得越快、方法越極端，越容易復胖。',
+      '這次用的方法，要是你「一輩子做得到」的。',
+      '到目標後不要馬上停：給自己一段維持期，習慣照舊。',
+      '設一個警戒線（例如目標 +2 kg），超過就回到第 2 關的做法。'],
+    one:'能維持的方法，才是對的方法。', act:'想一想：現在做的事，哪一件可以一直做下去？' },
+  { id:'worth', e:'💗', t:'你的價值，不等於體重計上的數字', pts:[
+      '不管現在幾公斤，你都值得被好好對待，也包括被你自己好好對待。',
+      '對自己說話，試著像對好朋友那樣：溫柔一點、有耐心一點。',
+      '變漂亮不是從瘦下來那天才開始：好好吃、好好睡、穿讓自己舒服的衣服，現在就可以開始。',
+      '如果你以前減重成功過，就代表你做得到。這次我們用更溫柔的方式，走更久一點。'],
+    one:'我是在照顧自己，不是在懲罰自己。', act:'在「我的理由」寫下你想變好的原因。' }
+];
+
+// 🏋️ 器械教學：cat = cardio 有氧 / strength 肌力；knee 1 = 護膝友善
+const MACHINES = [
+  { id:'tread', e:'🚶‍♀️', n:'跑步機（坡度快走）', cat:'cardio', knee:1, area:'心肺、腿、臀',
+    setup:['先把紅色的「緊急停止夾」夾在衣服上，跌倒時機器會自己停', '速度從 3～4 km/h 開始', '坡度（Incline）調到 3～8'],
+    steps:['兩手扶著扶手站上去，等皮帶動了再開始走', '慢慢加速到「有點喘但還能講話」', '手自然擺，不要一直抓扶手', '結束前先把坡度、速度調低，慢走 2 分鐘再下來'],
+    bad:['整段都抓著扶手（會變輕鬆、也容易駝背）', '坡度太高，身體往後仰', '一上去就用跑的'],
+    start:'15～25 分鐘，速度 4～5、坡度 5 左右', tip:'坡度快走比跑步對膝蓋友善很多，消耗也不少。穿有支撐的運動鞋。' },
+  { id:'recumbent', e:'🚲', n:'臥式腳踏車（有靠背）', cat:'cardio', knee:1, area:'心肺、大腿',
+    setup:['調整座椅前後：腳踩到最遠時，膝蓋還有一點點彎', '阻力從 3～6 開始'],
+    steps:['背靠好椅背，手握旁邊的把手', '穩穩地踩，大約每分鐘 60～80 圈', '有點喘、但可以講話就是對的強度'],
+    bad:['座椅太近，膝蓋彎太多會痛', '阻力太重，踩得很吃力'],
+    start:'15～30 分鐘', tip:'有靠背、不壓膝蓋，是大基數和膝蓋不舒服時最推薦的有氧器材。' },
+  { id:'bike', e:'🚴‍♀️', n:'直立腳踏車', cat:'cardio', knee:1, area:'心肺、大腿',
+    setup:['站在車旁，座墊調到跟髖骨差不多高', '坐上去踩到最低點時，膝蓋微彎'],
+    steps:['上身微微前傾，手輕握把手', '用穩定的節奏踩，不用快'],
+    bad:['座墊太低，膝蓋很容易痛', '一直站起來踩（新手先坐著就好）'],
+    start:'15～20 分鐘，阻力中低', tip:'座墊硬的話可以穿有墊的運動褲，或改用臥式腳踏車。' },
+  { id:'elliptical', e:'🌀', n:'橢圓機（滑步機）', cat:'cardio', knee:1, area:'全身、心肺',
+    setup:['先站穩踏板再開始，阻力從低的開始'],
+    steps:['整個腳掌踩在踏板上', '手推拉把手，身體站直', '先往前踩，熟了再試往後踩'],
+    bad:['腳跟離開踏板', '整個人靠在把手上'],
+    start:'15～20 分鐘，阻力中低', tip:'腳不會離開踏板，沒有落地衝擊，比跑步溫和。' },
+  { id:'legpress', e:'🦵', n:'腿推機（Leg Press）', cat:'strength', knee:2, area:'大腿前後、臀部',
+    setup:['調整椅背角度，坐好讓背和屁股都貼緊', '腳放在踏板中間，和肩膀同寬、腳尖微微朝外', '推起踏板後，打開兩側的安全桿'],
+    steps:['吸氣，慢慢彎膝讓踏板下來，到膝蓋大約 90 度', '吐氣，用腳跟把踏板推回去', '推到快直但膝蓋不要鎖死', '做完把安全桿扣回去再離開'],
+    bad:['膝蓋往內夾', '推到底把膝蓋鎖直', '下太深，屁股離開椅墊'],
+    start:'3 組 × 12 下，重量從最輕開始', tip:'有椅背支撐，比徒手深蹲更適合剛開始的大基數女生。膝蓋痛就減少下去的深度。' },
+  { id:'legcurl', e:'🦿', n:'坐姿腿彎舉', cat:'strength', knee:1, area:'大腿後側',
+    setup:['膝蓋對齊機器旁邊的轉軸', '小腿的墊子放在腳踝上方', '大腿上方的墊子壓緊'],
+    steps:['吐氣，把腳往下、往後勾', '停 1 秒', '吸氣，慢慢放回來'],
+    bad:['用甩的', '放回來太快，讓重量撞在一起'],
+    start:'3 組 × 12 下', tip:'大腿後側有力，走路和上樓梯比較輕鬆。' },
+  { id:'abduct', e:'🍑', n:'髖外展機（夾腿機往外）', cat:'strength', knee:1, area:'臀部側邊',
+    setup:['調整起始寬度到舒服的位置', '墊子放在膝蓋外側'],
+    steps:['坐好、背貼椅背', '吐氣，把腿往外推開', '停 1 秒，再慢慢收回'],
+    bad:['收回太快，讓重量撞擊', '身體前後晃'],
+    start:'3 組 × 15 下', tip:'練到臀部側邊，走路比較穩，臀型也會比較好看。' },
+  { id:'pulldown', e:'🔽', n:'滑輪下拉（Lat Pulldown）', cat:'strength', knee:1, area:'背部、手臂',
+    setup:['調整大腿壓墊，坐下時剛好壓住大腿', '雙手握桿，比肩膀寬一點'],
+    steps:['挺胸，身體微微往後傾', '吐氣，把桿子拉到鎖骨前', '手肘往下、往後，感覺背在出力', '吸氣，慢慢讓桿子回去'],
+    bad:['拉到脖子後面（傷肩膀）', '靠身體往後甩', '聳肩'],
+    start:'3 組 × 12 下', tip:'背練起來，姿勢會比較挺，看起來更有精神。' },
+  { id:'row', e:'🚣‍♀️', n:'坐姿划船機', cat:'strength', knee:1, area:'背部、手臂',
+    setup:['調整胸墊和座椅，讓手伸直時剛好握到把手'],
+    steps:['胸口貼著胸墊', '吐氣，把把手往後拉，兩邊肩胛骨往中間夾', '吸氣，慢慢放回'],
+    bad:['聳肩', '身體往後倒'],
+    start:'3 組 × 12 下', tip:'改善駝背、圓肩，坐辦公室或常滑手機的人很需要。' },
+  { id:'chest', e:'🫸', n:'坐姿胸推機', cat:'strength', knee:1, area:'胸部、手臂後側',
+    setup:['調整椅子高度，讓把手在胸口中間的高度'],
+    steps:['背貼椅背', '吐氣，把把手往前推出去，手肘不要鎖死', '吸氣，慢慢回到胸前'],
+    bad:['聳肩', '手肘抬得太高', '回來太快'],
+    start:'3 組 × 12 下', tip:'練手臂後側和胸部，讓上半身線條更緊實。' },
+  { id:'shoulder', e:'🙆‍♀️', n:'坐姿肩推機', cat:'strength', knee:1, area:'肩膀、手臂',
+    setup:['調整座椅，讓把手在肩膀的高度'],
+    steps:['背貼椅背', '吐氣，往上推，手肘留一點彎度', '吸氣，慢慢放回到耳朵高度'],
+    bad:['腰往前拱', '推太重，聳肩'],
+    start:'2～3 組 × 12 下', tip:'肩膀有舊傷或推起來會痛，先跳過這台。' }
+];
+
+// 🏠 居家動作教學：lv = 建議從第幾關（0 起算）開始；knee 1 = 護膝友善；格式跟器械一樣
+const HOME_MOVES = [
+  { id:'march', e:'🚶‍♀️', n:'原地踏步抬膝', lv:0, knee:1, area:'心肺、大腿',
+    setup:['旁邊放一張椅子，需要時可以扶'],
+    steps:['站直，肚子微微收緊', '左右腳輪流抬起，抬到舒服的高度就好', '手跟著前後擺', '想加強就抬高一點、擺手大一點'],
+    bad:['用跳的（膝蓋會痛）', '駝背低頭'],
+    start:'1 分鐘 × 3 次，中間休息 30 秒', tip:'最簡單的有氧，邊看劇也能做。' },
+  { id:'sitstand', e:'🪑', n:'椅子坐下站起', lv:0, knee:2, area:'大腿、臀部',
+    setup:['找一張穩、不會滑的椅子，靠牆放'],
+    steps:['站在椅子前，腳和肩膀同寬', '屁股往後坐，像要坐下去一樣，慢慢坐到椅子上', '身體微微往前傾，腳跟踩地站起來', '站起時吐氣'],
+    bad:['膝蓋往內夾', '「碰」一聲跌坐下去', '用手撐大腿站起來（需要也可以，慢慢減少）'],
+    start:'2 組 × 8～10 下', tip:'這就是深蹲的新手版，比徒手深蹲安全很多。膝蓋痛就換高一點的椅子。' },
+  { id:'wallpush', e:'🧱', n:'靠牆伏地挺身', lv:0, knee:1, area:'胸部、手臂',
+    setup:['面對牆站，離牆大約一個手臂遠'],
+    steps:['雙手放在牆上，和肩膀同高、比肩膀寬一點', '身體保持一直線，彎手肘讓胸口靠近牆', '吐氣，推回來'],
+    bad:['屁股往後翹', '腰往前塌'],
+    start:'2 組 × 10 下', tip:'變簡單了，就改成撐在桌子或沙發扶手上，身體越斜越難。' },
+  { id:'bridge', e:'🌉', n:'臀橋', lv:0, knee:1, area:'臀部、大腿後側',
+    setup:['躺在瑜伽墊或床上，膝蓋彎起來，腳踩地'],
+    steps:['手放在身體兩側', '吐氣，用腳跟出力，把屁股抬起來', '抬到肩膀、屁股、膝蓋差不多一直線，夾緊臀部停 2 秒', '吸氣，慢慢放下'],
+    bad:['腰拱太高（應該是臀部在出力，不是腰）', '腳離屁股太遠或太近'],
+    start:'2 組 × 12 下', tip:'躺著做、不壓膝蓋，練臀部最推薦的動作。' },
+  { id:'sideleg', e:'🦩', n:'側躺抬腿', lv:0, knee:1, area:'臀部側邊、大腿外側',
+    setup:['側躺，下面那隻手當枕頭'],
+    steps:['下面的腳微彎，上面的腳伸直', '吐氣，把上面的腳往上抬，腳尖朝前', '慢慢放下，不要碰到下面的腳'],
+    bad:['身體往後倒', '腳尖朝上（會變成練大腿前側）'],
+    start:'每邊 12 下 × 2 組', tip:'動作小、不用快，臀部側邊有痠就對了。' },
+  { id:'calf', e:'🦶', n:'扶椅提踵（踮腳）', lv:0, knee:1, area:'小腿',
+    setup:['扶著椅背或洗手台'],
+    steps:['腳和骨盆同寬', '慢慢踮起腳尖，停 1 秒', '慢慢放下'],
+    bad:['太快，用彈的'],
+    start:'2 組 × 15 下', tip:'小腿有力，走路比較不累；刷牙的時候就能做。' },
+  { id:'birddog', e:'🐕', n:'鳥狗式', lv:1, knee:2, area:'核心、背部、臀部',
+    setup:['跪在瑜伽墊上，膝蓋下可以墊毛巾', '手在肩膀正下方，膝蓋在屁股正下方'],
+    steps:['肚子微收，背保持平', '右手往前伸、左腳往後伸，停 2 秒', '收回來，換左手右腳'],
+    bad:['腰往下塌', '腳抬太高，身體歪掉'],
+    start:'每邊 8 下 × 2 組', tip:'跪著膝蓋會痛，可以改成只伸腳，或跳過這個動作。' },
+  { id:'deadbug', e:'🪲', n:'死蟲式（簡易版）', lv:1, knee:1, area:'核心、肚子',
+    setup:['躺著，膝蓋彎起來，腳抬起，小腿和地板平行'],
+    steps:['手往天花板伸直', '腰貼地板不要離開', '一隻腳慢慢往下點地，再收回', '換另一隻腳'],
+    bad:['腰離開地板（就是動作太大，縮小一點）', '憋氣'],
+    start:'每邊 8 下 × 2 組', tip:'比仰臥起坐安全，不會拉到脖子。' },
+  { id:'slowjog', e:'🐢', n:'超慢跑', lv:1, knee:2, area:'心肺、全身',
+    setup:['穿有緩衝的運動鞋，或墊上瑜伽墊'],
+    steps:['用前腳掌輕輕落地，步伐很小', '速度慢到可以邊跑邊講話、甚至微笑', '手輕輕擺，肩膀放鬆'],
+    bad:['腳跟先落地「碰碰碰」', '速度太快，喘到不能講話'],
+    start:'每次 5 分鐘，慢慢加到 15～20 分鐘', tip:'膝蓋痠就改成快走或原地踏步。' },
+  { id:'squat', e:'🍑', n:'徒手深蹲（半蹲）', lv:2, knee:2, area:'大腿、臀部',
+    setup:['腳比肩膀寬一點，腳尖微微朝外', '前面可以放椅子，怕跌倒就扶著'],
+    steps:['手往前伸，保持平衡', '屁股往後坐，像要坐椅子', '蹲到舒服的深度就好，不用很低', '用腳跟出力站起來，吐氣'],
+    bad:['膝蓋往內夾', '腳跟離地', '彎腰駝背'],
+    start:'2～3 組 × 10 下', tip:'椅子坐下站起做得很穩了，再來練這個。' },
+  { id:'lunge', e:'🦵', n:'扶椅後跨步', lv:3, knee:2, area:'大腿、臀部',
+    setup:['旁邊放椅子扶著'],
+    steps:['站直，一隻腳往後跨一大步', '兩邊膝蓋都慢慢彎下去，蹲到舒服的深度', '前腳腳跟出力，收回站好', '換腳'],
+    bad:['前腳膝蓋往內倒', '蹲太低，膝蓋痛'],
+    start:'每邊 8 下 × 2 組', tip:'往後跨比往前跨對膝蓋溫和。膝蓋不舒服就跳過。' },
+  { id:'plank', e:'🧘‍♀️', n:'跪姿平板支撐', lv:3, knee:2, area:'核心、肩膀',
+    setup:['趴在瑜伽墊上，手肘撐在肩膀正下方'],
+    steps:['膝蓋著地，肚子收緊', '肩膀、屁股、膝蓋成一直線', '正常呼吸，撐住'],
+    bad:['屁股翹太高或腰往下掉', '憋氣'],
+    start:'20 秒 × 3 次', tip:'可以撐 45 秒了，就試試看膝蓋離地。' }
+];
+// 🏠 每關的居家菜單（一週 3 次就很好）
+const HOME_PLAN = [
+  { n:'第 1 關：10 分鐘', items:['原地踏步 1 分鐘', '椅子坐下站起 × 8', '靠牆伏地挺身 × 10', '臀橋 × 12', '再做一輪，最後伸展 2 分鐘'] },
+  { n:'第 2 關：15 分鐘', items:['原地踏步 2 分鐘', '椅子坐下站起 × 10', '靠牆伏地挺身 × 12', '臀橋 × 12', '側躺抬腿每邊 × 12', '鳥狗式每邊 × 8', '做 2 輪＋伸展'] },
+  { n:'第 3 關：20 分鐘', items:['超慢跑 5 分鐘', '徒手半蹲 × 10', '桌子斜撐伏地挺身 × 10', '臀橋 × 15', '死蟲式每邊 × 8', '扶椅提踵 × 15', '做 2～3 輪＋伸展'] },
+  { n:'第 4、5 關：25～30 分鐘', items:['超慢跑 10 分鐘', '深蹲 × 12', '扶椅後跨步每邊 × 8', '斜撐伏地挺身 × 12', '跪姿平板 30 秒', '臀橋 × 15', '做 3 輪＋伸展；也可以換成跟影片做'] }
+];
+
+// 🎬 影片推薦：lv = 第幾關（0 起算）；q = YouTube 搜尋關鍵字（影片常常更新，用搜尋比較不會失效）
+const VIDEO_LEVELS = [
+  { lv:0, t:'Lv1 暖身期：先讓身體動起來', note:'挑「低衝擊、不跳躍、初學者」的，覺得累就暫停，跟不上很正常。', list:[
+    { who:'Leslie Sansone', what:'Walk at Home 室內走路', why:'只是在客廳跟著走路，節奏溫和，很多大基數的人從這裡開始。', q:'Leslie Sansone walk at home beginner', lang:'英文' },
+    { who:'Grow with Jo', what:'初學者室內走路', why:'像在客廳跳舞一樣開心，有分初學、中級；先挑 15 分鐘的。', q:'Grow with Jo beginner walking workout 15 minutes', lang:'英文' },
+    { who:'Fitness Blender', what:'低衝擊初學者有氧', why:'畫面樸素、講解清楚，有很多「沒有跳躍」的初學課。', q:'Fitness Blender low impact cardio beginners', lang:'英文' } ] },
+  { lv:1, t:'Lv2 順手期：一週 3 次、每次 15 分鐘', note:'走路影片做得輕鬆了，就加一點點肌力。', list:[
+    { who:'Joanna Soh', what:'初學者低衝擊、30 分鐘徒手', why:'有健身教練和營養師背景，節奏慢、休息多，對新手很友善。', q:'Joanna Soh beginner low impact workout', lang:'英文' },
+    { who:'Team Body Project', what:'低衝擊全身運動', why:'每個動作都會示範簡單版，可以選自己做得到的。', q:'Team Body Project low impact beginner', lang:'英文' },
+    { who:'超慢跑', what:'在家超慢跑跟練', why:'不用出門，邊看劇邊跑；搜尋時挑有教姿勢的影片。', q:'超慢跑 教學 新手 在家', lang:'中文' } ] },
+  { lv:2, t:'Lv3 突破期：加入肌力，線條開始出來', note:'這時候身體已經比較輕了，可以試中文、站著做的肌力訓練。', list:[
+    { who:'周六野 Zoey', what:'全程站立、無跳躍、膝蓋友好', why:'中文講解，很多影片標明「站立」「無跳躍」，初學者也跟得上。', q:'周六野 站立 無跳躍 膝蓋友好', lang:'中文' },
+    { who:'Joanna Soh', what:'徒手肌力（初學者）', why:'學會深蹲、臀橋這些基本動作的正確姿勢。', q:'Joanna Soh beginner full body strength no equipment', lang:'英文' } ] },
+  { lv:3, t:'Lv4 雕刻期：強度可以往上加一點', note:'可以挑 20～30 分鐘、強度中等的；還是先選「沒有跳躍」的版本。', list:[
+    { who:'Pamela Reif', what:'無跳躍版的全身運動', why:'節奏快、音樂好聽，很有動力；強度比較高，做一半也很棒。', q:'Pamela Reif no jumping full body', lang:'英文' },
+    { who:'周六野 Zoey', what:'20～30 分鐘燃脂（無跳躍）', why:'中文帶練，時間長一點，練完很有成就感。', q:'周六野 30分鐘 燃脂 無跳躍', lang:'中文' },
+    { who:'Fitness Blender', what:'初中級肌力（有啞鈴也可以）', why:'可以開始加一點重量，讓線條更緊實。', q:'Fitness Blender strength training beginners dumbbell', lang:'英文' } ] },
+  { lv:4, t:'Lv5 畢業期：把運動變成生活的一部分', note:'不用再越練越累，找一兩個你真的喜歡的，一直做下去。', list:[
+    { who:'Yoga With Adriene', what:'瑜伽、伸展', why:'溫柔、不比較，很適合當作照顧自己的時間。', q:'Yoga With Adriene beginners', lang:'英文' },
+    { who:'混著做', what:'喜歡的走路、肌力、瑜伽輪流', why:'一週 3～4 次，維持比衝刺更重要。', q:'low impact full body workout 30 minutes', lang:'英文' } ] }
+];
+// 💗 想放棄時看的：別人的減重紀錄（看心態和堅持，飲食方法不要照抄，每個人的身體不一樣）
+const VIDEO_MOTIVATION = [
+  { who:'Kelly（TheKellyYang）', why:'循序漸進的瘦身方式，不走極端。', q:'TheKellyYang 減肥' },
+  { who:'古娃娃 WawaKu', why:'有找營養師諮詢，紀錄很真實。', q:'古娃娃 WawaKu 減肥' },
+  { who:'陪沈團 沈', why:'從 86 公斤慢慢減到 52 公斤的過程。', q:'陪沈團 沈 減肥' }
+];
+
+// 🧾 健身房新手菜單（一週 2～3 次，A、B 輪流）
+const GYM_PLAN = [
+  { n:'A 日', items:['熱身：臥式腳踏車 8 分鐘', '腿推機 3 × 12', '坐姿划船機 3 × 12', '坐姿胸推機 3 × 12', '髖外展機 2 × 15', '跑步機坡度快走 15 分鐘'] },
+  { n:'B 日', items:['熱身：橢圓機 8 分鐘', '滑輪下拉 3 × 12', '坐姿腿彎舉 3 × 12', '坐姿肩推機 2 × 12', '髖外展機 2 × 15', '臥式腳踏車 15 分鐘'] }
+];
+const GYM_RULES = [
+  '重量怎麼選：可以做完 12 下，最後 2～3 下有點吃力，但姿勢不會跑掉。',
+  '什麼時候加重：連續兩次都能輕鬆做完 15 下，就加一格。',
+  '呼吸：用力的時候吐氣，放回來的時候吸氣，不要憋氣。',
+  '組間休息 60～90 秒，喝口水。',
+  '有高血壓、心臟問題、膝蓋或腰受過傷，先問過醫師。'
+];
+const GYM_FIRST = [
+  '先用「機器」，不用自由重量：有軌道、有椅背，比較安全。',
+  '每台機器旁邊通常有圖示，看不懂就問現場教練，問問題很正常。',
+  '如果在意別人的眼光，可以挑人少的時段去（平日白天、下午）。其實大家都在專心練自己的。',
+  '穿舒服、會流汗的衣服和有支撐的運動鞋，帶水和毛巾，用完器材擦一擦。',
+  '第一次去只要把菜單做一半就好，目標是「想再去第二次」。'
+];
+
+// 🏃 日記裡的「運動紀錄」：點種類＋分鐘就記好（每筆 +1⭐）
+const EX_KINDS = ['🚶 走路', '🐢 超慢跑', '🧘 伸展', '💪 肌力', '🪑 椅子操', '🌊 水中走路', '🚲 騎車', '🏊 游泳', '💃 跳舞', '✨ 其他'];
+const EX_MINS = [5, 10, 15, 20, 30, 45, 60];
+// 今日心情
+const MOODS = ['😊 不錯', '😌 平靜', '😐 普通', '😩 好累', '😤 煩躁'];
+// 📸 體態照角度
+const BODY_ANGLES = ['正面', '側面', '背面'];
+const PHOTO_MAX = 900;       // 照片壓縮後最長邊（像素），越小越省空間
+const PHOTOS_PER_MEAL = 4;   // 每餐最多幾張照片
+
+// 請假券快速理由
+const PASS_REASONS = ['🍲 聚餐', '🥩 壽喜燒', '🍰 甜點日', '🎂 生日', '😮‍💨 想耍廢'];
+
+// 體重狀態標籤（選填 1 個）
+const WEIGHT_TAGS = ['😊 正常', '💧 水腫', '🍲 聚餐後', '🩸 生理期'];
+
+// 體重頁圖表下方的溫柔提醒
+const TIPS = [
+  '單日變重通常是水分，看趨勢線就好！',
+  '早上起床、上完廁所、吃東西前量，最準也最不嚇人。',
+  '一週掉 0.5～1 kg 剛剛好，慢慢掉才不會回來。',
+  '今天有記錄就是贏，數字只是參考資料。'
+];
+const WATER_TIP = '💧 單日變重通常是水分！鹽、生理期、睡不好、聚餐都會讓體重暫時 +0.5～1.5 kg，2～3 天就會退，看粉色趨勢線就好。';
+
+/* =====================================================================
+   🧰 2. 小工具
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;   // 本地日期
+const toDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = toDate(k); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const uid = () => Math.random().toString(36).slice(2, 9);
+const fmt = n => (Math.round(n * 10) / 10).toFixed(1);
+const md = k => { const d = toDate(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+const weekStart = k => { const d = toDate(k); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); }; // 週一
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* =====================================================================
+   💾 3. 資料（存在 localStorage）
+   weights: [{date, kg, note, demo?}]   meals: [{id,date,rid,name,e,demo?}]
+   lazy:    [{date, rule, demo?}]        moves: [{id,date,mid,name,stars,demo?}]
+   passes:  [{id,date,reason,demo?}]     reviews: {週一日期: {pick,demo?}}
+   diary:   {日期: {b|l|d|s: {text, photos:[照片id]}, j:心得, mood, cheat:{v:'no'|'yes', text}, demo?}}
+   body:    [{id,date,photo,kg,angle,note}]  體態照
+   waist:   [{date, cm, demo?}]  腰圍          nsv: {勝利id: 達成日期}
+   learn:   {read: {課id: 讀完日期}, plan: {日期: [打勾的安排id]}, why: 我的理由}
+   meals 的 p = 蛋白質克數
+   照片 id：'a:xxx' 是雲端照片，其他是存在這台 IndexedDB 的照片
+   demo:true 的都是假資料，可一鍵清除
+   ===================================================================== */
+const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
+const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'waist'];
+let S;
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...blank(), ver: 1, ...JSON.parse(raw) }; } catch (e) {}  // 沒有 ver 的是舊版資料
+  return null;
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} schedulePush(); }
+
+// 內建假資料：過去 10 天
+function seedDemo(s) {
+  const t = today();
+  const W    = [80.0, 79.7, 80.1, 79.5, 79.3, 79.6, 79.0, 78.9, 79.3, 78.6];
+  const tags = ['😊 正常', '', '🍲 聚餐後', '', '😊 正常', '💧 水腫', '', '😊 正常', '🩸 生理期', ''];
+  const mealPlan = [['b1'], ['c4'], [], ['k2', 'c5'], ['b3'], ['c2'], ['k1'], ['b5', 'c3'], ['c6'], ['b2', 'k6']];
+  const lazyPlan = [['nosugar'], ['water', 'carb'], [], ['water'], ['nosugar', 'carb'], ['water'], ['carb'], ['water', 'nosugar'], ['nosugar'], ['water', 'carb', 'nosugar']];
+  const movePlan = [['after5'], ['walk'], [], ['floor'], ['walk', 'tiptoe'], [], ['slowjog'], ['walk'], ['bed'], ['home15']];
+  for (let i = 0; i < 10; i++) {
+    const d = addDays(t, i - 10);
+    s.weights.push({ date: d, kg: W[i], note: tags[i], demo: true });
+    mealPlan[i].forEach(rid => { const r = RECIPES.find(x => x.id === rid); if (r) s.meals.push({ id: uid(), date: d, rid, name: r.n, e: r.e, p: r.p, demo: true }); });
+    lazyPlan[i].forEach(rule => s.lazy.push({ date: d, rule, demo: true }));
+    movePlan[i].forEach(mid => { const m = MOVES.find(x => x.id === mid); s.moves.push({ id: uid(), date: d, mid, name: m.n, stars: m.star, demo: true }); });
+  }
+  s.passes.push({ id: uid(), date: addDays(t, -8), reason: '🍲 聚餐', demo: true }); // 聚餐那天用了券，鍊子沒斷
+  s.waist.push({ date: addDays(t, -10), cm: 96, demo: true }, { date: addDays(t, -3), cm: 94.5, demo: true });
+  s.reviews[weekStart(addDays(t, -7))] = { pick: '飯後散步', demo: true };
+  // 三餐日記假資料（只有文字，照片請自己拍）
+  const diaryDemo = [
+    { b: '無糖豆漿＋茶葉蛋 ×2', l: '半飯半菜咖哩雞｜先菜肉後飯 ✓', d: '番茄豆腐雞肉鍋', s: '微糖青茶' },
+    { b: '無糖優格＋香蕉半根', l: '自助餐：雞腿＋三樣青菜＋半碗飯', d: '超商打拋雞胸沙拉', s: '' },
+    { b: '地瓜＋水煮蛋', l: '打拋雞＋荷包蛋，飯減半', d: '電鍋咖哩雞（咖哩塊只放一半）', s: '無糖仙草' }
+  ];
+  diaryDemo.forEach((x, i) => {
+    const e = { demo: true };
+    MEAL_SLOTS.forEach(m => { if (x[m.id]) e[m.id] = { text: x[m.id], photos: [] }; });
+    s.diary[addDays(t, i - 3)] = e;
+  });
+}
+// 舊版（v1）資料升級：只有假資料就整個換新；有自己的紀錄就保留
+function migrate(s) {
+  if ((s.ver || 1) >= DATA_VERSION) return s;
+  const onlyDemo = LISTS.every(k => (s[k] || []).every(x => x.demo));
+  if (onlyDemo) { const n = blank(); seedDemo(n); return n; }
+  const n = { ...blank(), ...s, ver: DATA_VERSION };
+  n.profile = { ...DEFAULT_PROFILE, height: s.profile?.height ?? null, start: s.profile?.start ?? null, passPerMonth: s.profile?.passPerMonth ?? 4 };
+  for (const k in n.reviews) if (!n.reviews[k].pick) delete n.reviews[k];
+  return n;
+}
+function clearDemo() {
+  LISTS.forEach(k => S[k] = S[k].filter(x => !x.demo));
+  for (const k in S.reviews) if (S.reviews[k].demo) delete S.reviews[k];
+  for (const k in S.diary) if (S.diary[k].demo) delete S.diary[k];
+  save(); renderAll(); toast('假資料清空了，從今天開始是你的冒險 ✨');
+}
+
+/* =====================================================================
+   📊 4. 計算：關卡、移動平均、今日愛心、連續天數、星星、徽章
+   ===================================================================== */
+const sortedW = () => [...S.weights].sort((a, b) => a.date.localeCompare(b.date));
+const latestW = () => sortedW().at(-1) || null;
+const currentKg = () => latestW()?.kg ?? S.profile.start;
+// 第 i 關的起點：第 1 關是 profile.start，其他是上一關的終點
+const levelFrom = i => i === 0 ? S.profile.start : LEVELS[i - 1].to;
+// 目前在第幾關（0～4）；全部過關回傳 LEVELS.length
+function levelIndex(kg = currentKg()) {
+  const i = LEVELS.findIndex(l => kg > l.to);
+  return i === -1 ? LEVELS.length : i;
+}
+// 7 日移動平均：該日往前 7 天（含當天）內所有紀錄的平均
+function ma7(list) {
+  return list.map(w => {
+    const from = addDays(w.date, -6);
+    const win = list.filter(x => x.date >= from && x.date <= w.date);
+    return win.reduce((a, b) => a + b.kg, 0) / win.length;
+  });
+}
+const onDay = (arr, d) => arr.filter(x => x.date === d);
+// 三餐日記：某天某餐有沒有寫字或放照片
+const slotFilled = (d, id) => { const x = S.diary[d]?.[id]; return !!(x && (x.text?.trim() || x.photos?.length)); };
+const diaryHas = d => MEAL_SLOTS.some(m => slotFilled(d, m.id)) || !!(S.diary[d]?.j?.trim() || S.diary[d]?.cheat?.v);
+// 今日愛心數（0～4）：記體重 1、每個好習慣 1、記餐點或三餐日記 1、做運動 1
+function todayHearts() {
+  const d = today();
+  return Math.min(4,
+    (onDay(S.weights, d).length ? 1 : 0) + onDay(S.lazy, d).length +
+    (onDay(S.meals, d).length || diaryHas(d) ? 1 : 0) + (onDay(S.moves, d).length ? 1 : 0));
+}
+// 某天狀態：'ok' 有打卡、'pass' 用請假券、'' 沒有
+function dayState(d) {
+  if (onDay(S.weights, d).length || onDay(S.lazy, d).length || onDay(S.meals, d).length || onDay(S.moves, d).length || diaryHas(d)) return 'ok';
+  if (onDay(S.passes, d).length) return 'pass';
+  return '';
+}
+// 連續天數：請假券那天不會斷鍊；今天還沒打卡就從昨天開始算
+function streak() {
+  let d = today(), n = 0;
+  if (!dayState(d)) d = addDays(d, -1);
+  while (dayState(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+const totalStars = () => S.moves.reduce((a, b) => a + (b.stars || 0), 0);
+// 🙈 不想看數字模式：K() 把公斤數換成 •••
+const hid = () => !!S.profile.hideNum;
+const K = v => hid() ? '•••' : fmt(v);
+// 目前關卡完成百分比
+function levelPct() {
+  const li = levelIndex(); if (li >= LEVELS.length) return 100;
+  const from = levelFrom(li), to = LEVELS[li].to;
+  return clamp((from - currentKg()) / (from - to) * 100, 0, 100);
+}
+// 每週量一次模式：這週量過了嗎？（回傳下次該量的日期，或 null）
+function nextWeighDay() {
+  if (S.profile.weighFreq !== 'weekly') return null;
+  const lw = latestW(); if (!lw || lw.date === today()) return null;
+  const next = addDays(lw.date, 7);
+  return next > today() ? next : null;
+}
+// 💪 蛋白質
+const mealP = m => m.p ?? RECIPES.find(r => r.id === m.rid)?.p ?? PROTEIN_QUICK.find(q => q.id === m.rid)?.p ?? 0;
+const proteinOn = d => onDay(S.meals, d).reduce((a, m) => a + mealP(m), 0);
+// 📉 停滯期偵測：7 日平均線 14 天內幾乎沒降
+function plateauInfo() {
+  const list = sortedW(); if (list.length < 4) return null;
+  const last = list.at(-1); if (last.date < addDays(today(), -7)) return null;   // 太久沒量就不判斷
+  const avg = ma7(list), cut = addDays(last.date, -14);
+  let i = -1; list.forEach((w, k) => { if (w.date <= cut) i = k; });
+  if (i < 0) return null;
+  const diff = avg.at(-1) - avg[i];
+  return diff > -PLATEAU_KG ? { diff, days: Math.round((toDate(last.date) - toDate(list[i].date)) / 864e5) } : null;
+}
+function plateauCard() {
+  const pi = plateauInfo();
+  if (!pi || (S.plateauHide && S.plateauHide >= today())) return '';
+  const start = new Date().getDate() % PLATEAU_TIPS.length;
+  const tips = [0, 1, 2].map(k => PLATEAU_TIPS[(start + k) % PLATEAU_TIPS.length]);
+  return `<div class="card plateau mt">
+    <div class="hrow"><h2>🍡 麻糬發現：最近 ${pi.days} 天趨勢線幾乎沒動</h2></div>
+    <p>這很正常！身體在適應新的體重，大多數人 2～3 個月會遇到一次，<b>不是你做錯了</b>。繼續記錄就會過去。</p>
+    <p style="margin-top:8px">這兩週只要挑一個小調整試試：</p>
+    <div class="tips">${tips.map(t => `<div>✨ ${t}</div>`).join('')}</div>
+    <div class="row"><a class="btn sm" href="#weight">📏 去看腰圍</a><button class="btn sm ghost" data-act="plateauOk">知道了，7 天後再提醒</button></div>
+  </div>`;
+}
+function proteinCard(compact) {
+  const got = proteinOn(today()), goal = S.profile.protein || 80, pct = clamp(got / goal * 100, 0, 100);
+  return `<div class="card ${compact ? 'mt' : ''}">
+    <div class="hrow"><h2>💪 今日蛋白質</h2><span class="num" style="font-size:20px">約 ${got} <small class="muted">/ ${goal} g</small></span></div>
+    <div class="pbar" aria-label="蛋白質 ${Math.round(pct)}%"><i style="width:${pct}%"></i></div>
+    ${compact ? `<p class="muted">${got >= goal ? '今天蛋白質達標了 🎉' : `再 ${goal - got} g，大約是${goal - got > 15 ? '一份雞胸或一掌心的肉' : '一顆蛋＋一杯豆漿'}`}・<a href="#food" style="color:var(--pink)">去加</a></p>`
+      : `<div class="qs" style="margin-top:6px">${PROTEIN_QUICK.map(q => `<button class="chip" data-act="addQuick" data-id="${q.id}">${q.e} ${q.n} <b>+${q.p}</b></button>`).join('')}</div>
+         <p class="muted" style="margin-top:8px">從食譜或上面的按鈕加入才會算；數字是約略值，目標請跟營養師確認。</p>`}
+  </div>`;
+}
+const monthPasses = () => S.passes.filter(p => p.date.slice(0, 7) === today().slice(0, 7));
+const passesLeft = () => Math.max(0, S.profile.passPerMonth - monthPasses().length);
+
+// 徽章：5 個關卡 + 幾個好玩的成就（想加就 push）
+function badges() {
+  const lv = levelIndex(), st = streak();
+  return [
+    { e: '🐣', t: '第一次記錄', ok: S.weights.length > 0 },
+    ...LEVELS.map((l, i) => ({ e: l.e, t: `Lv.${i + 1} ${l.name}`, ok: S.weights.length > 0 && lv > i })),
+    { e: '🔥', t: '連續 7 天', ok: st >= 7 },
+    { e: '🌟', t: '3 個非體重勝利', ok: Object.keys(S.nsv || {}).length >= 3 },
+    { e: '🎫', t: '請假後回來', ok: S.passes.some(p => dayState(addDays(p.date, 1)) === 'ok') }
+  ];
+}
+
+/* =====================================================================
+   🍡 5. 麻糬夥伴 SVG：0 想睡覺 → 1 微笑 → 2 開心 → 3 歡呼 → 4 超級歡呼
+   ===================================================================== */
+const MOCHI = [
+  { c: '#F2E6DC', name: '想睡覺…',   line: '記一下體重，或點 1 個好習慣，就能叫醒麻糬。' },
+  { c: '#FFE4D6', name: '微笑了！',   line: '今天已經過關了，麻糬收到 1 顆愛心。' },
+  { c: '#FFD6CB', name: '好開心～',   line: '再做一件事，麻糬就要歡呼。' },
+  { c: '#FFC6CF', name: '歡呼！',     line: '你今天超可以，麻糬舉手跳舞中。' },
+  { c: '#FFB3C7', name: '滿分歡呼！', line: '四顆愛心全滿，獎勵自己好好休息。' }
+];
+function mochiSVG(lv) {
+  const c = MOCHI[lv].c, ink = '#4B3A33';
+  const eyes = [
+    `<path d="M66 104q9 6 18 0M116 104q9 6 18 0" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    `<circle cx="75" cy="102" r="6" fill="${ink}"/><circle cx="125" cy="102" r="6" fill="${ink}"/>`,
+    `<circle cx="75" cy="102" r="7" fill="${ink}"/><circle cx="125" cy="102" r="7" fill="${ink}"/><circle cx="77" cy="99" r="2.4" fill="#fff"/><circle cx="127" cy="99" r="2.4" fill="#fff"/>`,
+    `<path d="M65 106q10-12 20 0M115 106q10-12 20 0" stroke="${ink}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+    `<path d="M75 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z M125 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="${ink}"/>`
+  ][lv];
+  const mouth = [
+    `<path d="M94 124h12" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`,
+    `<path d="M92 121q8 7 16 0" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    `<path d="M89 119q11 11 22 0" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    `<path d="M88 117q12 18 24 0z" fill="${ink}"/><path d="M94 124q6 5 12 0" fill="#FF8FA8"/>`,
+    `<path d="M85 115q15 24 30 0z" fill="${ink}"/><path d="M92 125q8 7 16 0" fill="#FF8FA8"/>`
+  ][lv];
+  // 歡呼時舉起小手揮揮
+  const arms = lv >= 3
+    ? `<g class="arm" style="transform-origin:right bottom"><path d="M38 112q-20-14-16-38" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="22" cy="72" r="8" fill="${c}" stroke="${ink}" stroke-width="4"/></g>
+       <g class="arm" style="transform-origin:left bottom;animation-delay:.4s"><path d="M162 112q20-14 16-38" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="178" cy="72" r="8" fill="${c}" stroke="${ink}" stroke-width="4"/></g>`
+    : '';
+  const leaves = lv === 0 ? 1 : lv >= 3 ? 3 : 2;   // 頭上的小芽會長大、開花
+  const sprout = `<path d="M100 54v-16" stroke="#3F8F74" stroke-width="4" stroke-linecap="round"/>
+    <path d="M100 42q-16-12-22 0q12 8 22 0z" fill="#8FD1B5"/>
+    ${leaves > 1 ? '<path d="M100 40q16-14 24-2q-12 8-24 2z" fill="#8FD1B5"/>' : ''}
+    ${leaves > 2 ? '<circle cx="100" cy="30" r="7" fill="#FF8FA8"/><circle cx="100" cy="30" r="3" fill="#FFEBAE"/>' : ''}`;
+  const extra = lv === 0
+    ? `<text class="zz" x="150" y="60" font-family="Fredoka" font-weight="700" font-size="22" fill="${ink}">z</text><text class="zz" x="166" y="42" font-family="Fredoka" font-weight="700" font-size="16" fill="${ink}" style="animation-delay:.6s">z</text>`
+    : lv === 4 ? `<text x="4" y="40" font-size="20">✨</text><text x="174" y="40" font-size="18">💖</text>` : '';
+  return `<svg viewBox="0 0 200 180" class="mochi" role="img" aria-label="麻糬夥伴：${MOCHI[lv].name}">
+    <ellipse cx="100" cy="168" rx="60" ry="8" fill="#000" opacity=".06"/>
+    ${arms}${sprout}
+    <path d="M30 128C30 80 62 52 100 52s70 28 70 76c0 26-30 38-70 38S30 154 30 128z" fill="${c}" stroke="${ink}" stroke-width="4"/>
+    <ellipse cx="62" cy="120" rx="11" ry="7" fill="#FF8FA8" opacity="${lv ? .55 : .25}"/>
+    <ellipse cx="138" cy="120" rx="11" ry="7" fill="#FF8FA8" opacity="${lv ? .55 : .25}"/>
+    ${eyes}${mouth}${extra}
+  </svg>`;
+}
+
+/* =====================================================================
+   🖼️ 6. 各分頁畫面
+   ===================================================================== */
+let lastHearts = -1;
+function rDash() {
+  const hearts = todayHearts(), p = S.profile, kg = currentKg(), t = today();
+  const li = levelIndex(), done = li >= LEVELS.length;
+  const cur = Math.min(li, LEVELS.length - 1), L = LEVELS[cur], from = levelFrom(cur);
+  // 總進度 & 關卡進度（%）
+  const totalPct = clamp((p.start - kg) / (p.start - FINAL_GOAL) * 100, 0, 100);
+  const lvPct = done ? 100 : clamp((from - kg) / (from - L.to) * 100, 0, 100);
+  const posOf = m => clamp((p.start - m) / (p.start - FINAL_GOAL) * 100, 0, 100);
+  const lazyToday = onDay(S.lazy, t).map(x => x.rule);
+  const hasDemo = LISTS.some(k => S[k].some(x => x.demo));
+  const bs = badges();
+
+  $('#v-dash').innerHTML = `
+    ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
+    ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
+
+    <div class="card">
+      <div class="prog">
+        <!-- 目前關卡：大大的、看得到終點 -->
+        <div>
+          <div class="hrow">
+            <div class="lvhead"><span class="em">${done ? '🎓' : L.e}</span>
+              <div><span class="muted">${done ? '全部破關' : `目前關卡 Lv.${li + 1}`}</span><h2>${done ? '畢業啦！' : L.name}</h2></div></div>
+            <div style="text-align:right"><button class="eye" data-act="toggleHide" aria-pressed="${hid()}">${hid() ? '👀 顯示數字' : '🙈 藏起數字'}</button>
+              <div class="muted" style="margin-top:6px">${done ? '最終目標' : hid() ? '這關完成' : '這關還差'}</div>
+              <div class="num" style="font-size:30px;color:var(--mintd)">${done ? FINAL_GOAL + ' kg' : hid() ? Math.round(lvPct) + '%' : fmt(Math.max(0, kg - L.to)) + ' kg'}</div></div>
+          </div>
+          <div class="bar lvbar" aria-label="關卡進度 ${Math.round(lvPct)}%"><div class="fill" style="width:${lvPct}%"></div></div>
+          <div class="plabel" style="margin-top:6px"><span class="num">${fmt(from)} kg</span><span class="muted">現在 <b class="num" style="color:var(--ink);font-size:16px">${K(kg)}</b> kg</span><span class="num">${L.to} kg 🏁</span></div>
+          <p class="focus" style="margin-top:10px">🎯 這關只要做到：${done ? '維持現在的節奏，偶爾用請假券也沒關係' : L.focus}</p>
+        </div>
+        <!-- 總進度：小小的、放在下面 -->
+        <div>
+          <div class="plabel"><b>總進度 ${p.start} → ${FINAL_GOAL} kg</b><span class="muted">${hid() ? '' : `已減 ${fmt(Math.max(0, p.start - kg))} kg・`}${Math.round(totalPct)}%</span></div>
+          <div class="bar total" aria-label="總進度 ${Math.round(totalPct)}%">
+            <div class="fill" style="width:${totalPct}%"></div>
+            <div class="cap done" style="left:0"><span class="ic">🚩</span><b>${p.start}</b></div>
+            ${LEVELS.map((l, i) => `<div class="cap ${li > i ? 'done' : 'lock'}" style="left:${posOf(l.to)}%"><span class="ic">${l.e}</span><b>${l.to}</b></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero mt">
+      <div class="card pal">
+        <div id="mochiBox">${mochiSVG(hearts)}</div>
+        <div>
+          <span class="lv">今日麻糬</span>
+          <h2>${MOCHI[hearts].name}</h2>
+          <p>${MOCHI[hearts].line}</p>
+          <div class="hearts" aria-label="今日愛心 ${hearts} 顆">${[0, 1, 2, 3].map(i => `<span class="${i < hearts ? '' : 'off'}">❤️</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hrow"><h2>今日懶人三選一</h2><span class="muted">點 1 個就算過關</span></div>
+        <div class="lazy">
+          ${LAZY_RULES.map(r => { const on = lazyToday.includes(r.id);
+            return `<button class="lz ${on ? 'on' : ''}" data-act="lazy" data-id="${r.id}" aria-pressed="${on}">
+              <span class="box">${on ? '✓' : r.e}</span><b>${r.t}</b><small>${r.s}</small></button>`; }).join('')}
+        </div>
+        ${nextWeighDay() ? `<p class="soft mt">⚖️ 這週量過了，下次 ${md(nextWeighDay())} 再量就好～</p>` : `<div class="row mt">
+          <input id="dW" class="txt" style="flex:1 1 110px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重">
+          <button class="btn pink" data-act="saveW" data-src="d">⚖️ 記${S.profile.weighFreq === 'weekly' ? '本週' : '今天'}體重</button>
+        </div>`}
+      </div>
+    </div>
+
+    ${plateauCard()}
+    ${learnDashCard()}
+    ${proteinCard(true)}
+
+    <div class="stats mt">
+      <a href="#keep" class="stat"><span class="num">🔥 ${streak()}</span><small>連續天數</small></a>
+      <a href="#move" class="stat"><span class="num">⭐ ${totalStars()}</span><small>星星</small></a>
+      <a href="#keep" class="stat"><span class="num">🎫 ${passesLeft()}</span><small>本月請假券</small></a>
+    </div>
+
+    <div class="card mt">
+      <div class="hrow"><h2>徽章收集冊</h2><span class="muted">${bs.filter(b => b.ok).length} / ${bs.length}</span></div>
+      <div class="badges">${bs.map(b => `<div class="bd ${b.ok ? '' : 'lock'}"><span class="e">${b.e}</span>${b.t}</div>`).join('')}</div>
+    </div>`;
+  // 愛心變多時讓麻糬彈一下
+  if (lastHearts !== -1 && hearts > lastHearts) $('#mochiBox .mochi')?.classList.add('bounce');
+  lastHearts = hearts;
+}
+
+let chart, wTag = null;
+function rWeight() {
+  const list = sortedW(), t = today(), p = S.profile;
+  const todayW = onDay(S.weights, t)[0];
+  const ref = todayW || list.at(-1);                                     // 今天的紀錄，沒有就用最新一筆
+  const prev = ref ? list.filter(w => w.date < ref.date).at(-1) : null;  // 它的前一筆
+  const dPrev = ref && prev ? ref.kg - prev.kg : null;
+  const dStart = ref ? ref.kg - p.start : null;
+  const L = LEVELS[levelIndex()];
+  const toNext = L ? Math.max(0, currentKg() - L.to) : 0;
+  const tip = dPrev !== null && dPrev > 0.2 ? WATER_TIP : TIPS[new Date().getDate() % TIPS.length];
+  const sign = v => v === null ? '—' : hid() ? (v > 0.05 ? '↑ 上升' : v < -0.05 ? '↓ 往下' : '→ 持平') : (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v));
+  if (wTag === null) wTag = todayW?.note || '';
+
+  $('#v-weight').innerHTML = `
+    <div class="grid g2">
+      <div class="card">
+        <div class="row sp"><h2>今天幾公斤？</h2><button class="eye" data-act="toggleHide" aria-pressed="${hid()}">${hid() ? '👀 顯示數字' : '🙈 藏起數字'}</button></div>
+        ${hid() ? '<p class="muted" style="margin-top:6px">藏數字模式：輸入後只會看到趨勢，不會顯示公斤數。</p>' : ''}
+        <div class="row" style="margin:12px 0 14px">
+          <div class="wbox">
+            ${hid() ? '' : '<button class="step" data-act="wstep" data-d="-0.1" aria-label="減 0.1">−</button>'}
+            <input id="wW" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(todayW?.kg ?? currentKg())}" placeholder="${hid() ? '•••' : ''}" aria-label="體重 kg">
+            ${hid() ? '' : '<button class="step" data-act="wstep" data-d="0.1" aria-label="加 0.1">＋</button>'}
+          </div>
+          <span class="muted">kg</span>
+        </div>
+        <p class="muted" style="margin-bottom:8px">狀態（選填 1 個）</p>
+        <div class="row">${WEIGHT_TAGS.map(n => `<button class="chip ${wTag === n ? 'on' : ''}" data-act="wtag" data-v="${n}" aria-pressed="${wTag === n}">${n}</button>`).join('')}</div>
+        <button class="btn pink" style="margin-top:16px;width:100%" data-act="saveW" data-src="w"><i data-lucide="check"></i>${todayW ? '更新今天的紀錄' : '一鍵儲存'}</button>
+      </div>
+      <div class="card">
+        <h2>跟過去比</h2>
+        <div class="diff" style="margin-top:12px">
+          <div class="stat"><span class="num ${dPrev > 0 ? 'up' : 'down'}">${sign(dPrev)}</span><small>今天 vs 前一次</small></div>
+          <div class="stat"><span class="num ${dStart > 0 ? 'up' : 'down'}">${sign(dStart)}</span><small>今天 vs 起點 ${p.start}</small></div>
+          <div class="stat" style="grid-column:1/-1;background:var(--mint)"><span class="num">${L ? (hid() ? Math.round(levelPct()) + '%' : fmt(toNext) + ' kg') : '🎓'}</span>
+            <small style="color:var(--ink)">${L ? (hid() ? `${L.e} ${L.name}已完成` : `距離下一關（到 ${L.to} kg，${L.e} ${L.name}過關）`) : '已經全部破關！'}</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="hrow"><h2>趨勢圖</h2><span class="muted">粉色虛線＝7 日平均</span></div>
+      <div class="chartbox"><canvas id="wChart" aria-label="體重趨勢圖"></canvas></div>
+      <div class="tip ${tip === WATER_TIP ? 'water' : ''}" style="margin-top:14px">${tip}</div>
+    </div>
+    ${plateauCard()}
+    ${waistCard()}
+    ${nsvCard()}
+    <div class="card mt">
+      <h2>紀錄</h2>
+      <ul class="hist">${list.slice().reverse().map(w => `<li><span class="muted" style="width:72px">${md(w.date)} 週${WEEK[toDate(w.date).getDay()]}</span>
+        <span class="num">${K(w.kg)}</span><span class="n">${esc(w.note)}${w.demo ? '（假資料）' : ''}</span>
+        <button class="x" data-act="delW" data-d="${w.date}" aria-label="刪除 ${md(w.date)}"><i data-lucide="x"></i></button></li>`).join('') || '<li class="muted">還沒有紀錄，上面記一筆試試 👆</li>'}</ul>
+    </div>`;
+  drawChart(list);
+}
+// 📏 腰圍卡
+function waistCard() {
+  const list = [...S.waist].sort((a, b) => a.date.localeCompare(b.date));
+  const first = list[0], last = list.at(-1);
+  const due = !last || last.date <= addDays(today(), -7);
+  const max = Math.max(...list.map(x => x.cm), WAIST_REF + 10), min = Math.min(...list.map(x => x.cm), WAIST_REF) - 5;
+  const todayW = list.find(x => x.date === today());
+  return `<div class="card mt">
+    <div class="hrow"><h2>📏 腰圍</h2><span class="muted">${due ? '⏰ 該量腰圍囉（一週一次）' : `上次 ${md(last.date)}`}</span></div>
+    <div class="row">
+      <input id="wst" class="txt" style="flex:1 1 120px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.5" inputmode="decimal" value="${todayW ? todayW.cm : ''}" placeholder="${last ? last.cm : '例如 110'}" aria-label="腰圍 cm">
+      <span class="muted">cm</span>
+      <button class="btn pink" data-act="saveWaist">記腰圍</button>
+    </div>
+    ${list.length > 1 ? `<p style="margin-top:10px">從 ${md(first.date)} 到現在：<b class="num" style="font-size:20px;color:${last.cm <= first.cm ? 'var(--mintd)' : '#C2593F'}">${last.cm <= first.cm ? '−' : '+'}${fmt(Math.abs(last.cm - first.cm))} cm</b></p>` : ''}
+    ${list.length ? `<div class="wrows">${list.slice(-6).map(x => `<div class="wrow"><span class="muted">${md(x.date)}</span><span class="tr"><i style="width:${clamp((x.cm - min) / (max - min) * 100, 4, 100)}%"></i></span><span class="num">${fmt(x.cm)}${x.demo ? '*' : ''}</span></div>`).join('')}</div>` : ''}
+    <p class="muted" style="margin-top:10px">量法：肚臍上方一點、自然吐氣後量、皮尺保持水平。台灣女性的長期參考線是 ${WAIST_REF} cm，現在只要看「有沒有往下」就好。${list.some(x => x.demo) ? '（* 是假資料）' : ''}</p>
+  </div>`;
+}
+// 🌟 非體重勝利卡
+function nsvCard() {
+  const n = S.nsv || {};
+  return `<div class="card mt">
+    <div class="hrow"><h2>🌟 非體重勝利</h2><span class="muted">已達成 ${Object.keys(n).length} / ${NSV_LIST.length}</span></div>
+    <p class="muted" style="margin-bottom:10px">體重不動的時候，看看這些。發生了就點一下，這些都是真正的進步。</p>
+    <div class="nsv">${NSV_LIST.map(x => `<button class="chip ${n[x.id] ? 'on' : ''}" data-act="nsv" data-id="${x.id}" aria-pressed="${!!n[x.id]}">${x.e} ${x.t}${n[x.id] ? ` ✓ <small>${md(n[x.id])}</small>` : ''}</button>`).join('')}</div>
+  </div>`;
+}
+function drawChart(list) {
+  const cv = $('#wChart');
+  if (!cv) return;
+  chart && chart.destroy();
+  if (!window.Chart) { cv.parentElement.innerHTML = '<p class="muted">圖表需要網路才能載入，資料仍然安全保存。</p>'; return; }
+  if (!list.length) { cv.parentElement.innerHTML = '<p class="muted">記下第一筆體重，這裡就會長出趨勢線 🌱</p>'; return; }
+  const vals = list.map(w => w.kg), avg = ma7(list);
+  chart = new Chart(cv, {
+    type: 'line',
+    data: {
+      labels: list.map(w => md(w.date)),
+      datasets: [
+        { label: '每日體重', data: vals, borderColor: '#E8A08A', pointBackgroundColor: '#fff', pointBorderColor: '#E8A08A', pointBorderWidth: 3, pointRadius: 5, tension: .35 },
+        { label: '7 日平均', data: avg, borderColor: '#F0587E', borderDash: [6, 5], borderWidth: 3, pointRadius: 0, tension: .4 }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      animation: { duration: 700, easing: 'easeOutBack' },
+      plugins: { legend: { labels: { usePointStyle: true, font: { family: 'Noto Sans TC', size: 13 } } },
+        tooltip: { callbacks: { label: c => hid() ? c.dataset.label : `${c.dataset.label}：${fmt(c.parsed.y)} kg` } } },
+      scales: { y: { min: Math.floor(Math.min(...vals) - 1.5), max: Math.ceil(Math.max(...vals) + 1), grid: { color: '#F5EADF' }, ticks: { display: !hid(), font: { family: 'Fredoka' } } },
+        x: { grid: { display: false }, ticks: { font: { family: 'Fredoka' } } } }
+    }
+  });
+}
+
+let scene = 'cvs', flavor = 'all';
+function rFood() {
+  const t = today(), meals = onDay(S.meals, t);
+  const shown = RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor));
+  $('#v-food').innerHTML = `
+    ${proteinCard(false)}
+    <div class="card mt" style="margin-bottom:16px">
+      <div class="hrow"><h2>今日餐點紀錄</h2><span class="muted">80% 靠吃，選對就贏一半</span></div>
+      <div class="meals">${meals.map(m => `<span class="meal">${m.e} ${esc(m.name)} <b class="muted">${mealP(m)}g</b><button class="x" data-act="delMeal" data-id="${m.id}" aria-label="移除 ${esc(m.name)}"><i data-lucide="x"></i></button></span>`).join('') || '<span class="muted">還沒加任何餐，下面挑一道按「一鍵加入今日紀錄」</span>'}</div>
+    </div>
+    <div class="seg" role="tablist">${SCENES.map(s => `<button class="${s.id === scene ? 'on' : ''}" data-act="scene" data-id="${s.id}" role="tab" aria-selected="${s.id === scene}">${s.t}</button>`).join('')}</div>
+    <div class="row" style="margin:14px 0">${FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
+    <div class="recipes">${shown.map(r => {
+      const added = meals.some(m => m.rid === r.id);
+      return `<article class="rc">
+        <div class="hd"><span class="em">${r.e}</span><div><h3>${r.n}</h3><span class="tag">${FLAVORS.find(f => f.id === r.f).t}</span></div></div>
+        <p>🥄 ${r.how}</p>
+        <p>💪 <b>${r.pro}</b>${r.p ? ` <span class="muted">（記 ${r.p}g）</span>` : ''}</p>
+        <button class="btn sm ${added ? 'ghost' : 'pink'}" data-act="addMeal" data-id="${r.id}">${added ? '✓ 已加入（再加一份）' : '＋ 一鍵加入今日紀錄'}</button>
+      </article>`; }).join('') || '<p class="muted">這個組合還沒有食譜，換個口味看看～</p>'}</div>
+    <p class="muted" style="margin-top:12px">🚫 已自動排除：牡蠣、芋頭。</p>
+
+    <div class="card drink mt">
+      <h2>🧋 手搖飲減糖小抄</h2>
+      <p class="muted" style="margin-top:4px">一次降一格就好，舌頭 2～3 週就會習慣。</p>
+      <div class="ladder">${SUGAR_LADDER.map((x, i) => `<div style="background:${x.c}">${x.t}${i < SUGAR_LADDER.length - 1 ? ' →' : ' 🎉'}<small>${x.s}</small></div>`).join('')}</div>
+      <div class="swaps">${DRINK_SWAPS.map(([a, b]) => `<div class="swap"><s>${a}</s> → <b>${b}</b></div>`).join('')}</div>
+    </div>`;
+}
+
+function rMove() {
+  const t = today(), done = onDay(S.moves, t), li = levelIndex();
+  const knee = S.kneeDay === t;   // 🦵 今天護膝模式
+  const cur = LEVELS[Math.min(li, LEVELS.length - 1)];
+  const recG = MOVE_GROUPS.find(g => g.id === cur.moveGroup);
+  const stars = totalStars();
+  const groups = [...MOVE_GROUPS].sort((a, b) => (b.id === recG.id) - (a.id === recG.id)); // 推薦的類別排第一
+  const next = STICKERS.find(s => s.at > stars);
+  $('#v-move').innerHTML = `
+    <div class="card" style="background:var(--butter)">
+      <div class="row sp">
+        <div><span class="muted" style="color:var(--ink)">你在 Lv.${Math.min(li + 1, LEVELS.length)} ${cur.name}，所以今天推薦</span>
+          <h2 style="margin-top:4px">${recG.e} ${recG.t}</h2></div>
+        <span class="num" style="font-size:26px">⭐ ${stars}</span>
+      </div>
+      <p style="margin-top:6px">零裝備、不流大汗也算數。做完按一下就拿星星，其他類別也都可以做。</p>
+    </div>
+    <div class="knee ${knee ? 'on' : ''}">
+      <div><b>🦵 ${knee ? '護膝模式開啟中' : '今天膝蓋不舒服？'}</b><br><span class="muted">${knee ? '只顯示不傷膝蓋的動作，明天會自動關掉。痛超過幾天請看醫師。' : '開啟後只顯示坐著、躺著、水中這類不傷膝蓋的動作。'}</span></div>
+      <button class="btn sm ${knee ? 'ghost' : ''}" data-act="knee">${knee ? '關掉護膝模式' : '開啟護膝模式'}</button>
+    </div>
+    ${groups.map(g => `
+      <div class="mgroup">
+        <div class="ghead"><span class="e">${g.e}</span><h2>${g.t}</h2><span class="muted">${g.sub}</span>${g.id === recG.id ? '<span class="rec">🎯 這關推薦</span>' : ''}</div>
+        <div class="moves">${MOVES.filter(m => m.g === g.id && (!knee || m.knee === 1)).map(m => {
+          const ok = done.some(x => x.mid === m.id);
+          return `<div class="mv ${ok ? 'done' : m.timer ? 'floor' : ''}">
+            <div class="t"><span class="e">${m.e}</span><h3>${m.n}</h3><span class="min">${m.m} 分・⭐${m.star}</span></div>
+            ${m.knee === 1 ? '<span class="kn">🦵 護膝友善</span>' : ''}
+            <p class="muted">${m.d}</p>
+            <button class="btn sm ${ok ? 'ghost' : m.timer ? 'pink' : ''}" style="align-self:flex-start;margin-top:auto" data-act="${m.timer && !ok ? 'floor' : 'move'}" data-id="${m.id}">
+              ${ok ? '✓ 做完了（點我取消）' : m.timer ? '⏱️ 開始 3 分鐘' : `做完了 ＋${m.star}⭐`}</button>
+          </div>`; }).join('')}</div>
+      </div>`).join('')}
+    <div class="card mt">
+      <div class="hrow"><h2>🎀 星星貼紙簿</h2><span class="muted">${next ? `再 ${next.at - stars} 顆解鎖 ${next.e}` : '全部收集完成！'}</span></div>
+      <div class="stickers">${STICKERS.map(s => `<div class="sk ${stars >= s.at ? 'on' : ''}"><span class="e">${s.e}</span>${stars >= s.at ? s.n : `⭐ ${s.at}`}</div>`).join('')}</div>
+    </div>`;
+}
+
+/* ---------- 📚 學堂：每日安排、觀念小課、器械教學 ---------- */
+let learnTab = 'plan';      // howto 怎麼用 / plan 今日安排 / lesson 觀念小課 / food 飲食教學 / home 居家運動 / gym 器械教學 / video 影片推薦
+let machineCat = 'all';     // 器械篩選：all / cardio / strength / knee
+function ensureLearn() {
+  if (!S.learn) S.learn = { read: {}, plan: {}, why: '' };
+  S.learn.read = S.learn.read || {}; S.learn.plan = S.learn.plan || {}; S.learn.why = S.learn.why || '';
+  return S.learn;
+}
+// 同步用：打勾紀錄只留最近 14 天，文件才不會越來越大
+function learnBody() {
+  const L = ensureLearn(), cut = addDays(today(), -14);
+  return { read: L.read, why: L.why, plan: Object.fromEntries(Object.entries(L.plan).filter(([d, a]) => d >= cut && a.length)) };
+}
+// 合併雲端和這台的學堂紀錄（第一次同步時兩邊都留）
+function mergeLearn(c, l) {
+  c = clone(c || {}); l = l || {};
+  const plan = { ...(c.plan || {}) };
+  for (const d in l.plan || {}) plan[d] = [...new Set([...(plan[d] || []), ...l.plan[d]])];
+  return { read: { ...(l.read || {}), ...(c.read || {}) }, plan, why: c.why || l.why || '' };
+}
+// 依照目前關卡，挑出今天的安排
+function planToday() { const li = Math.min(levelIndex(), LEVELS.length - 1); return DAILY_PLAN.filter(x => x.lv <= li); }
+// 今日一課：第一個還沒讀的
+const nextLesson = () => LESSONS.find(l => !ensureLearn().read[l.id]);
+function learnDashCard() {
+  const n = nextLesson(), a = ensureLearn().plan[today()] || [], pl = planToday(), core = pl.filter(x => x.core);
+  const cd = core.filter(x => a.includes(x.id)).length;
+  return `<div class="card mt learnmini">
+    <a href="#learn" data-act="ltab" data-v="plan"><span class="e">🗓️</span><span><b>今日安排</b><br><small class="muted">核心 ${cd} / ${core.length}${cd === core.length ? '・完成 💗' : ''}</small></span></a>
+    <a href="#learn" data-act="ltab" data-v="lesson"><span class="e">${n ? n.e : '🎓'}</span><span><b>${n ? '今日一課' : '小課全部讀完'}</b><br><small class="muted">${n ? n.t : '可以隨時回去複習'}</small></span></a>
+  </div>`;
+}
+
+function rLearn() {
+  const L = ensureLearn();
+  const tabs = [['howto', '❓ 怎麼用'], ['plan', '🗓️ 今日安排'], ['lesson', '📖 觀念小課'], ['food', '🥗 飲食教學'], ['home', '🏠 居家運動'], ['gym', '🏋️ 器械教學'], ['video', '🎬 影片推薦']];
+  const body = { howto: () => learnHowto(L), lesson: () => learnLessons(L), food: learnFood, home: learnHome, gym: learnGym, video: learnVideo }[learnTab]?.() ?? learnPlan(L);
+  $('#v-learn').innerHTML = `
+    <div class="card" style="background:var(--pink-soft,#FFE3EA)">
+      <h2>📚 麻糬學堂</h2>
+      <p style="margin-top:6px">不用一次學完，也不用一次做完。每天照安排打勾、讀一課，慢慢就會知道自己在做什麼、為什麼這樣做。</p>
+      <div class="row ltabs" role="tablist" style="margin-top:12px">${tabs.map(([v, t]) => `<button class="chip ${learnTab === v ? 'on' : ''}" role="tab" aria-selected="${learnTab === v}" data-act="ltab" data-v="${v}">${t}</button>`).join('')}</div>
+    </div>
+    ${body}`;
+}
+
+// 🗓️ 今日安排
+function learnPlan(L) {
+  const li = levelIndex(), cur = LEVELS[Math.min(li, LEVELS.length - 1)];
+  const items = planToday(), a = L.plan[today()] || [];
+  const core = items.filter(x => x.core), cd = core.filter(x => a.includes(x.id)).length;
+  const goLink = x => !x.go ? '' : ['home', 'gym'].includes(x.go)
+    ? `<button class="lgo" data-act="ltab" data-v="${x.go}">看教學 →</button>`
+    : `<a class="lgo" href="#${x.go}">去記錄 →</a>`;
+  const nextLv = DAILY_PLAN.filter(x => x.lv === Math.min(li, LEVELS.length - 1) + 1);
+  return `
+    <div class="card mt why">
+      <h3>💗 我的理由</h3>
+      <p class="muted">寫下你想變好的原因。累的時候、想放棄的時候，回來看看這裡。</p>
+      <textarea id="whyTxt" maxlength="300" placeholder="例如：我想穿上喜歡的洋裝去旅行；我想爬樓梯不會喘；我想好好喜歡自己。">${esc(L.why)}</textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-act="saveWhy"><i data-lucide="heart"></i>存起來</button></div>
+    </div>
+    <div class="card mt">
+      <div class="hrow"><h2>今天的安排</h2><span class="muted">Lv.${Math.min(li + 1, LEVELS.length)} ${cur.name}</span></div>
+      <div class="corebar"><span>⭐ 核心 ${cd} / ${core.length}</span><span class="muted">全部 ${items.filter(x => a.includes(x.id)).length} / ${items.length}</span></div>
+      <p class="muted" style="margin:6px 0 10px">${cd === core.length ? '核心都做到了，今天已經很好了，其他的是加分 💗' : '先做有 ⭐ 的「核心」就好，其他的有力氣再做。'}</p>
+      <ul class="plan">${items.map(x => {
+        const ok = a.includes(x.id);
+        return `<li class="${ok ? 'ok' : ''}">
+          <button class="pchk" data-act="plan" data-id="${x.id}" aria-pressed="${ok}" aria-label="${x.n}">${ok ? '✓' : ''}</button>
+          <span class="pt">${x.t}</span>
+          <span class="pn">${x.e} ${x.n}${x.core ? ' <b class="core">⭐ 核心</b>' : ''}</span>
+          ${goLink(x)}
+        </li>`; }).join('')}</ul>
+      ${nextLv.length ? `<p class="muted" style="margin-top:10px">🔓 升到下一關會多：${nextLv.map(x => x.e + ' ' + x.n).join('、')}</p>` : ''}
+    </div>
+    <div class="card mt soft">
+      <h3>🌱 為什麼這樣安排？</h3>
+      <p>每一關只多加一兩件事。一次全改很容易累，等這些變成「不用想也會做」的習慣，再往下一關加。漏掉幾項沒關係，明天再打勾就好。</p>
+    </div>`;
+}
+
+// 📖 觀念小課
+function learnLessons(L) {
+  const n = nextLesson(), cnt = LESSONS.filter(l => L.read[l.id]).length;
+  const lesson = (l, open) => {
+    const ok = !!L.read[l.id];
+    return `<details class="lesson ${ok ? 'ok' : ''}" ${open ? 'open' : ''}>
+      <summary><span class="e">${l.e}</span><b>${l.t}</b>${ok ? '<span class="rd">✓ 讀過</span>' : ''}</summary>
+      <ul>${l.pts.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="one">💡 ${l.one}</p>
+      <p class="act"><b>今天的小行動：</b>${l.act}</p>
+      <button class="btn sm ${ok ? 'ghost' : 'pink'}" data-act="lread" data-id="${l.id}">${ok ? '✓ 讀完了（點我取消）' : '讀完了 ✓'}</button>
+    </details>`;
+  };
+  return `
+    <div class="card mt">
+      <div class="hrow"><h2>${n ? '今日一課' : '🎓 全部讀完了！'}</h2><span class="muted">${cnt} / ${LESSONS.length}</span></div>
+      <div class="bar" style="margin-bottom:14px"><div class="fill" style="width:${cnt / LESSONS.length * 100}%"></div></div>
+      ${n ? lesson(n, true) : '<p>你已經把觀念都讀過一遍了。想放棄的時候，回來重讀「為什麼以前會放棄？」和「你的價值，不等於體重計上的數字」。</p>'}
+    </div>
+    <div class="card mt">
+      <h2 style="margin-bottom:10px">全部小課</h2>
+      <div class="lessons">${LESSONS.filter(l => l !== n).map(l => lesson(l, false)).join('')}</div>
+    </div>
+    <p class="muted mt" style="text-align:center;font-size:13px">這裡是一般的健康觀念，不能取代醫師或營養師。有慢性病、在吃藥、懷孕，或是常常吃到停不下來，請先找專業的人聊聊。</p>`;
+}
+
+// 一個動作／器械的教學卡（器械和居家動作共用）
+const howCard = m => `
+        <details class="lesson mach">
+          <summary><span class="e">${m.e}</span><b>${m.n}</b>${m.cat ? `<span class="rd ${m.cat}">${m.cat === 'cardio' ? '有氧' : '肌力'}</span>` : ''}${m.knee === 1 ? '<span class="rd" title="護膝友善">🦵</span>' : ''}</summary>
+          <p class="muted">練到：${m.area}</p>
+          <h4>⚙️ 先準備</h4><ul>${m.setup.map(x => `<li>${x}</li>`).join('')}</ul>
+          <h4>👣 步驟</h4><ol>${m.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+          <h4>🙅‍♀️ 常見錯誤</h4><ul class="bad">${m.bad.map(x => `<li>${x}</li>`).join('')}</ul>
+          <p class="one">🌱 新手份量：${m.start}</p>
+          <p class="act">💗 ${m.tip}</p>
+        </details>`;
+const ytLink = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+
+// 🏠 居家運動
+function learnHome() {
+  const li = Math.min(levelIndex(), LEVELS.length - 1), knee = S.kneeDay === today();
+  const pi = Math.min(li, HOME_PLAN.length - 1);
+  const now = HOME_MOVES.filter(m => m.lv <= li && (!knee || m.knee === 1)), later = HOME_MOVES.filter(m => m.lv > li);
+  return `
+    <div class="card mt" style="background:var(--butter)">
+      <div class="hrow"><h2>🏠 這關的居家菜單</h2><span class="muted" style="color:var(--ink)">一週 3 次就很好</span></div>
+      <div class="gplan">${HOME_PLAN.map((g, i) => `<div class="${i === pi ? 'cur' : ''}"><h3>${g.n}${i === pi ? '　🎯 你在這關' : ''}</h3><ol>${g.items.map(x => `<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
+      <p style="margin-top:12px">只要準備：一張穩的椅子、一面牆、一塊瑜伽墊（或床）。做完到「微運動」頁按「15 分鐘居家微運動」拿星星 ⭐</p>
+    </div>
+    <div class="card mt">
+      <h2 style="margin-bottom:4px">動作一個一個教你</h2>
+      <p class="muted" style="margin-bottom:12px">${knee ? '🦵 護膝模式開啟中：只列出不傷膝蓋的動作。' : '點開看步驟；有 🦵 的是對膝蓋友善的。'}</p>
+      <div class="lessons">${now.map(howCard).join('')}</div>
+      ${later.length ? `<h3 style="margin:16px 0 8px">🔒 之後的關卡會用到（想先看也可以）</h3><div class="lessons">${later.map(howCard).join('')}</div>` : ''}
+    </div>
+    <p class="muted mt" style="text-align:center;font-size:13px">做的時候哪裡刺痛就停下來。痠是正常的，痛不是。</p>`;
+}
+
+// 🎬 影片推薦
+function learnVideo() {
+  const li = Math.min(levelIndex(), LEVELS.length - 1);
+  const vcard = v => `<a class="vid" href="${ytLink(v.q)}" target="_blank" rel="noopener noreferrer">
+      <span class="vt"><b>${v.who}</b>${v.lang ? `<span class="rd">${v.lang}</span>` : ''}</span>
+      ${v.what ? `<span class="vw">${v.what}</span>` : ''}
+      <span class="muted">${v.why}</span>
+      <span class="vgo">▶ 到 YouTube 搜尋</span></a>`;
+  const lvCard = g => `<div class="card mt ${g.lv === li ? 'curlv' : ''}">
+      <div class="hrow"><h2>${g.t}</h2>${g.lv === li ? '<span class="rec">🎯 你在這關</span>' : ''}</div>
+      <p class="muted" style="margin-bottom:10px">${g.note}</p>
+      <div class="vids">${g.list.map(vcard).join('')}</div></div>`;
+  const cur = VIDEO_LEVELS.find(g => g.lv === li);
+  return `
+    ${lvCard(cur)}
+    <div class="card mt">
+      <h2>💗 想放棄的時候，看看別人怎麼走過來</h2>
+      <p class="muted" style="margin:4px 0 10px">看她們的心態和堅持就好。飲食方法不要照抄，每個人的身體不一樣；看完覺得更自卑，就先關掉。</p>
+      <div class="vids">${VIDEO_MOTIVATION.map(vcard).join('')}</div>
+    </div>
+    <h2 class="mt" style="margin-left:4px">其他關卡</h2>
+    ${VIDEO_LEVELS.filter(g => g !== cur).map(lvCard).join('')}
+    <p class="muted mt" style="text-align:center;font-size:13px">按下去會在 YouTube 搜尋，影片和頻道內容以 YouTube 上為準。跟影片做時，跟不上就換簡單版或暫停，不用逼自己做完。</p>`;
+}
+
+/* ---------- 🥗 學堂：飲食教學、看懂營養標示 ---------- */
+// 示範用的營養標示（虛構商品，數字是為了教學算好的）
+const DEMO_LABEL = { name:'某牌奶茶（示範）', serve:'400 毫升', n:1,
+  rows:[ ['熱量','236 大卡',1], ['蛋白質','4.8 公克',3], ['脂肪','6.4 公克'], ['　飽和脂肪','4.0 公克'], ['　反式脂肪','0 公克'],
+         ['碳水化合物','40.0 公克'], ['　糖','34.0 公克',4], ['鈉','120 毫克',5] ] };
+const LABEL_STEPS = [
+  { n:1, t:'先看「每一份量」和「本包裝含幾份」', d:'標示上的數字常常是「一份」的。一包餅乾寫 150 大卡，但如果本包裝含 4 份，整包吃完是 600 大卡。' },
+  { n:2, t:'算你實際會吃多少', d:'吃整包就乘上份數。有些包裝也會標「每 100 公克」，拿來比較兩個商品很方便。' },
+  { n:3, t:'看蛋白質：越多越耐餓', d:'簡單算法：每 100 大卡有 10 公克以上蛋白質，就是很好的選擇（像雞胸、無糖豆漿、茶葉蛋）。' },
+  { n:4, t:'看糖：除以 4 就是幾顆方糖', d:'一顆方糖大約 4 公克。示範的奶茶有 34 公克糖，大約 8 顆半方糖。' },
+  { n:5, t:'看鈉：一天建議不要超過 2400 毫克', d:'鈉多容易水腫、口渴。一份超過 600 毫克（一天的四分之一）就算偏鹹，泡麵常常一碗就超過 1500。' }
+];
+const SUGAR_NAMES = ['砂糖','蔗糖','果糖','高果糖糖漿','玉米糖漿','葡萄糖','麥芽糖','麥芽糖漿','麥芽糊精','煉乳','蜂蜜','黑糖','楓糖','濃縮果汁'];
+const WATCH_WORDS = [
+  { w:'氫化植物油、酥油、人造奶油、乳瑪琳', d:'可能含反式脂肪，就算標示 0 也要少吃。' },
+  { w:'奶精、植物性奶油', d:'不是牛奶，主要是油和糖，常出現在奶茶、三合一咖啡。' },
+  { w:'很多看不懂的添加物、排很長', d:'通常是加工比較多的食品，偶爾吃就好。' }
+];
+const CLAIMS = [
+  { w:'無糖', d:'每 100 毫升（或 100 公克）糖不超過 0.5 公克，可以放心。' },
+  { w:'低糖、微糖', d:'飲料每 100 毫升糖不超過 2.5 公克。一瓶 600 毫升最多還是可能有 15 公克糖。' },
+  { w:'無「加」糖', d:'≠ 無糖！只是沒有另外加糖，牛奶、果汁、優酪乳本身的糖還是在。' },
+  { w:'零熱量', d:'每 100 毫升（或公克）不超過 4 大卡，像無糖茶、氣泡水。' },
+  { w:'低熱量', d:'飲料每 100 毫升不超過 20 大卡；固體每 100 公克不超過 40 大卡。' },
+  { w:'反式脂肪 0 公克', d:'是「很少」不是完全沒有：每 100 公克少於 0.3 公克就能標 0。看成分表有沒有氫化油。' },
+  { w:'高纖、健康、天然', d:'不代表熱量低。全麥餅乾、燕麥棒、果乾的熱量常常不低，還是要看標示。' }
+];
+// 小測驗（虛構商品）
+const LABEL_QUIZ = [
+  { q:'一包餅乾：每一份量 30 公克，本包裝含 4 份，每份 150 大卡。整包吃完是多少？', opts:['150 大卡','300 大卡','600 大卡'], a:2,
+    why:'150 × 4 份 = 600 大卡，差不多一個便當。所以要先看「本包裝含幾份」。' },
+  { q:'想找一個耐餓的點心，哪一個比較好？', opts:['A：200 大卡，蛋白質 3 公克','B：150 大卡，蛋白質 18 公克'], a:1,
+    why:'B 每 100 大卡有 12 公克蛋白質（超過 10 就很好），熱量也比較低。' },
+  { q:'一瓶 600 毫升的飲料，標示每 100 毫升糖 8 公克。整瓶大約幾顆方糖？', opts:['2 顆','12 顆','24 顆'], a:1,
+    why:'8 × 6 = 48 公克糖，48 ÷ 4 ≈ 12 顆方糖。' },
+  { q:'「無加糖優酪乳」等於「無糖」嗎？', opts:['是，完全沒有糖','不是，牛奶本身的糖還在'], a:1,
+    why:'「無加糖」只是沒有另外加。乳製品本身有乳糖，所以標示上的糖不會是 0。' }
+];
+let quizPick = {};   // 小測驗：題號 → 選了哪個
+const lbVals = { n: '1' };   // 計算機打過的數字（重畫時保留）
+
+// 🧮 標示小計算機：輸入就即時算
+function labelCalc() {
+  ['k', 'p', 's', 'na', 'n'].forEach(id => { const el = $('#lb-' + id); if (el) lbVals[id] = el.value; });
+  const v = id => Math.max(0, parseFloat(lbVals[id]) || 0);
+  const k = v('k'), pr = v('p'), su = v('s'), na = v('na'), eat = v('n') || 1;
+  const out = $('#lbOut'); if (!out) return;
+  if (!k && !pr && !su && !na) { out.innerHTML = '<p class="muted">輸入標示上「每一份」的數字，就會幫你算。</p>'; return; }
+  const K2 = k * eat, P2 = pr * eat, S2 = su * eat, N2 = na * eat;
+  const ppk = k ? pr / k * 100 : 0;
+  const tips = [];
+  if (k) tips.push(ppk >= 10 ? '💪 蛋白質很夠，耐餓的好選擇' : ppk >= 5 ? '🙂 蛋白質普通，可以再配一顆蛋或豆漿' : '🍬 蛋白質很少，比較不耐餓，當偶爾的小點心');
+  if (S2 >= 25) tips.push('🧋 糖偏多，可以分兩次吃，或換無糖／微糖的版本');
+  else if (S2 >= 10) tips.push('🍯 有一點糖，偶爾吃沒關係');
+  if (N2 >= 1000) tips.push('🧂 很鹹，今天其他餐清淡一點、多喝水');
+  else if (N2 >= 600) tips.push('🧂 偏鹹，配多一點蔬菜');
+  out.innerHTML = `
+    <div class="lbres">
+      <div><b class="num">${Math.round(K2)}</b><small>大卡</small></div>
+      <div><b class="num">${fmt(P2)}</b><small>蛋白質 g</small></div>
+      <div><b class="num">${fmt(S2 / 4)}</b><small>顆方糖</small></div>
+      <div><b class="num">${Math.round(N2 / 2400 * 100)}%</b><small>一天的鈉</small></div>
+    </div>
+    ${tips.length ? `<ul class="tips" style="margin-top:10px">${tips.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+}
+
+function learnFood() {
+  const step = n => `<span class="lnum">${n}</span>`;
+  return `
+    <div class="card mt">
+      <h2>🍽️ 減脂餐盤：不用算熱量的吃法</h2>
+      <div class="plate-wrap">
+        <div class="plate" role="img" aria-label="餐盤：一半蔬菜、四分之一蛋白質、四分之一澱粉"><span class="pv">🥦 蔬菜<br>半盤</span><span class="pp">🍗 蛋白質<br>¼ 盤</span><span class="pc">🍚 澱粉<br>¼ 盤</span></div>
+        <ul class="tips">
+          <li><b>蔬菜半盤</b>：越多顏色越好，燙青菜、沙拉、菇類都算。</li>
+          <li><b>蛋白質一個掌心</b>：雞肉、魚、蛋、豆腐、無糖豆漿。</li>
+          <li><b>澱粉一個拳頭</b>：飯、地瓜、麵、吐司挑一種，飯大約是平常的一半。</li>
+          <li><b>水果一天 1～2 個拳頭</b>，當點心吃；果汁不算水果。</li>
+          <li><b>吃的順序</b>：菜 → 肉 → 飯，比較不容易吃過量。</li>
+        </ul>
+      </div>
+      <p class="muted" style="margin-top:8px">外食一樣用：便當飯留一半、多夾一份青菜；自助餐 3 菜 1 肉半碗飯。</p>
+    </div>
+
+    <div class="card mt">
+      <h2>🔍 30 秒看懂營養標示</h2>
+      <p class="muted" style="margin:4px 0 12px">包裝背面的「營養標示」，照號碼順序看就好（下面是示範用的虛構商品）。</p>
+      <div class="lblwrap">
+        <table class="nlabel" aria-label="營養標示示範">
+          <caption>營養標示</caption>
+          <tbody>
+            <tr><td>每一份量</td><td>${DEMO_LABEL.serve} ${step(1)}</td></tr>
+            <tr class="thick"><td>本包裝含</td><td>${DEMO_LABEL.n} 份 ${step(2)}</td></tr>
+            ${DEMO_LABEL.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]} ${r[2] && r[2] !== 1 ? step(r[2]) : ''}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <ol class="lsteps">${LABEL_STEPS.map(s => `<li>${step(s.n)}<div><b>${s.t}</b><p class="muted">${s.d}</p></div></li>`).join('')}</ol>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <h2>📜 成分表：排越前面，放得越多</h2>
+      <p style="margin:6px 0">成分是照「重量由多到少」排的。如果糖、油排在第一、第二個，代表這個東西主要就是糖和油。</p>
+      <h3 style="margin-top:12px">🍬 這些都是糖（換了名字而已）</h3>
+      <div class="row namechips">${SUGAR_NAMES.map(x => `<span>${x}</span>`).join('')}</div>
+      <p class="muted" style="margin-top:6px">成分表裡出現好幾種不同的糖，加起來可能很多。</p>
+      <h3 style="margin-top:12px">👀 看到這些字要留意</h3>
+      <ul class="tips">${WATCH_WORDS.map(x => `<li><b>${x.w}</b>：${x.d}</li>`).join('')}</ul>
+    </div>
+
+    <div class="card mt">
+      <h2>🏷️ 包裝上的字是什麼意思？</h2>
+      <div class="claims">${CLAIMS.map(c => `<div><b>${c.w}</b><span class="muted">${c.d}</span></div>`).join('')}</div>
+      <p class="muted" style="margin-top:8px;font-size:13px">以上是台灣包裝食品的規定；手搖飲店的甜度以店家標示為準。</p>
+    </div>
+
+    <div class="card mt" style="background:var(--butter)">
+      <h2>🧮 標示小計算機</h2>
+      <p style="margin:4px 0 10px">拿起手邊的包裝，把「每一份」的數字打進來。</p>
+      <div class="lbcalc">
+        <label>熱量（大卡）<input id="lb-k" class="lbin" type="number" inputmode="decimal" min="0" placeholder="236" value="${esc(lbVals.k ?? '')}"></label>
+        <label>蛋白質（g）<input id="lb-p" class="lbin" type="number" inputmode="decimal" min="0" placeholder="4.8" value="${esc(lbVals.p ?? '')}"></label>
+        <label>糖（g）<input id="lb-s" class="lbin" type="number" inputmode="decimal" min="0" placeholder="34" value="${esc(lbVals.s ?? '')}"></label>
+        <label>鈉（mg）<input id="lb-na" class="lbin" type="number" inputmode="decimal" min="0" placeholder="120" value="${esc(lbVals.na ?? '')}"></label>
+        <label>我會吃幾份<input id="lb-n" class="lbin" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(lbVals.n ?? '1')}"></label>
+      </div>
+      <div id="lbOut" class="mt" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card mt">
+      <h2>✏️ 小測驗</h2>
+      <div class="quiz">${LABEL_QUIZ.map((q, i) => {
+        const pk = quizPick[i];
+        return `<div class="qz"><p><b>Q${i + 1}.</b> ${q.q}</p>
+          <div class="row">${q.opts.map((o, j) => `<button class="chip ${pk === j ? (j === q.a ? 'right' : 'wrong') : pk !== undefined && j === q.a ? 'right' : ''}" data-act="quiz" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div>
+          ${pk !== undefined ? `<p class="qwhy">${pk === q.a ? '⭕ 答對了！' : '再看一次：'}${q.why}</p>` : ''}</div>`; }).join('')}</div>
+    </div>
+
+    <div class="card mt soft">
+      <h3>🏪 超商快速挑選口訣</h3>
+      <ul class="tips">
+        <li><b>先找蛋白質</b>：茶葉蛋、無糖豆漿、雞胸、無糖優格、豆腐。</li>
+        <li><b>再配蔬菜</b>：沙拉、關東煮的蘿蔔和高麗菜、燙青菜。</li>
+        <li><b>澱粉選一個</b>：地瓜、飯糰、御飯糰、全麥吐司挑一個就好。</li>
+        <li><b>飲料選無糖</b>：無糖茶、黑咖啡、無糖豆漿。</li>
+        <li><b>翻到背面</b>：看份數、糖、鈉三個數字。</li>
+      </ul>
+    </div>`;
+}
+
+/* ---------- ❓ 學堂：怎麼用（每天的使用方法；會自動幫你打勾） ---------- */
+function learnHowto(L) {
+  const t = today(), d = S.diary[t] || {};
+  const hasDemo = LISTS.some(k => S[k].some(x => x.demo));
+  const core = planToday().filter(x => x.core), a = L.plan[t] || [];
+  // [做到了沒, 文字, 去哪裡（分頁 或 學堂小分頁）]
+  const setup = [
+    [!hasDemo, '清空假資料，從今天開始記自己的', '#keep'],
+    [S.profile.weighFreq !== 'daily' || S.profile.hideNum || !!S.setupSeen, '看一下設定：量體重頻率、要不要隱藏數字', '#keep'],
+    [!!L.why, '寫下「我的理由」', 'L:plan'],
+    [!!L.read.why, '讀第一課「為什麼以前會放棄？」', 'L:lesson'],
+    [!!S.homeAdded, '把 App 加到手機主畫面（加好了點一下打勾）', 'homeAdded']
+  ];
+  const morning = [
+    [onDay(S.weights, t).length > 0 || (S.profile.weighFreq === 'weekly' && nextWeighDay() !== null), '量體重、記到「體重」頁（每週模式不用每天量）', '#weight'],
+    [a.length > 0, '看「今日安排」，知道今天要做什麼', 'L:plan']
+  ];
+  const meal = [
+    [MEAL_SLOTS.some(m => d[m.id]?.text || d[m.id]?.photos?.length) || onDay(S.meals, t).length > 0, '每餐拍照或打一句，記到「每日日記」', '#diary']
+  ];
+  const night = [
+    [onDay(S.lazy, t).length > 0, '首頁點今天做到的事（喝水、飲料、澱粉）', '#dash'],
+    [onDay(S.moves, t).length > 0 || onDay(S.passes, t).length > 0, '有動就到「微運動」拿星星；太累就用請假券', '#move'],
+    [!!(d.j || d.cheat), '日記寫一句心得、誠實點有沒有偷吃', '#diary'],
+    [core.length > 0 && core.every(x => a.includes(x.id)), '「今日安排」的 ⭐ 核心打勾', 'L:plan']
+  ];
+  const link = (h, txt = '去 →') => h.startsWith('L:') ? `<button class="lgo" data-act="ltab" data-v="${h.slice(2)}">${txt}</button>`
+    : h === 'homeAdded' ? `<button class="lgo" data-act="homeAdded">${S.homeAdded ? '取消' : '加好了'}</button>`
+    : `<a class="lgo" href="${h}">${txt}</a>`;
+  const list = arr => `<ul class="plan hl">${arr.map(([ok, txt, h]) => `<li class="${ok ? 'ok' : ''}"><span class="pchk" aria-hidden="true">${ok ? '✓' : ''}</span><span class="pn">${txt}</span>${link(h)}</li>`).join('')}</ul>`;
+  const cnt = arr => `${arr.filter(x => x[0]).length} / ${arr.length}`;
+  const setupDone = setup.every(x => x[0]);
+  return `
+    <div class="card mt" style="background:var(--butter)">
+      <h2>❓ 每天怎麼用？</h2>
+      <p style="margin-top:6px">不用每個分頁都打開，<b>每天 3～5 分鐘就夠了</b>。做到的事 App 會自動幫你打勾 ✓</p>
+    </div>
+    ${setupDone ? '' : `<div class="card mt"><div class="hrow"><h2>🌱 第一天：先設定一次</h2><span class="muted">${cnt(setup)}</span></div>${list(setup)}</div>`}
+    <div class="card mt"><div class="hrow"><h2>☀️ 早上 1 分鐘</h2><span class="muted">${cnt(morning)}</span></div>
+      <p class="muted" style="margin-bottom:8px">起床 → 喝一杯水 → 上完廁所量體重 → 選一個標籤（正常、水腫、生理期⋯）</p>${list(morning)}</div>
+    <div class="card mt"><div class="hrow"><h2>🍱 吃飯時 10 秒</h2><span class="muted">${cnt(meal)}</span></div>${list(meal)}
+      <p class="muted" style="margin-top:8px">吃 App 裡的食譜 → 到「懶人食譜」按一鍵加入。超商不知道怎麼挑 → 看「飲食教學」的計算機。</p></div>
+    <div class="card mt"><div class="hrow"><h2>🌙 睡前 2～3 分鐘</h2><span class="muted">${cnt(night)}</span></div>${list(night)}
+      <p class="muted" style="margin-top:8px">有空再讀一堂小課 📖</p></div>
+    <div class="card mt"><h2>📅 每週一次 5 分鐘</h2>
+      <ul class="tips">
+        <li>「體重」頁量腰圍，看粉色的 7 日平均線，不看單天的數字。 <a class="lgo" href="#weight">去 →</a></li>
+        <li>「堅持」頁做每週回顧（三選一）。 <a class="lgo" href="#keep">去 →</a></li>
+        <li>想拍就到「體態」拍一張，同角度、同光線。 <a class="lgo" href="#body">去 →</a></li>
+        <li>這週的運動：在家看居家菜單或跟影片，去健身房看器械教學。 <button class="lgo" data-act="ltab" data-v="home">去 →</button></li>
+      </ul></div>
+    <div class="card mt"><h2>💗 遇到這些狀況</h2>
+      <div class="claims">
+        <div><b>今天很累、不想做</b><span class="muted">只做「3 分鐘保底」，或用一張請假券，連續天數不會斷。</span><a class="lgo" href="#move">去微運動 →</a></div>
+        <div><b>體重好幾週不動</b><span class="muted">首頁會跳出停滯期提醒，照著做小調整。</span><button class="lgo" data-act="ltab" data-v="lesson">讀小課 →</button></div>
+        <div><b>偷吃了、很自責</b><span class="muted">讀「偷吃了之後怎麼辦？」，下一餐回到平常就好。</span><button class="lgo" data-act="ltab" data-v="lesson">讀小課 →</button></div>
+        <div><b>想放棄</b><span class="muted">回去看「我的理由」，或看看別人怎麼走過來。</span><button class="lgo" data-act="ltab" data-v="video">看影片 →</button></div>
+        <div><b>膝蓋不舒服</b><span class="muted">「微運動」頁開護膝模式。</span><a class="lgo" href="#move">去微運動 →</a></div>
+        <div><b>看到數字會焦慮</b><span class="muted">設定開「隱藏數字」，量體重改成一週一次。</span><a class="lgo" href="#keep">去設定 →</a></div>
+      </div></div>
+    <div class="card mt soft">
+      <h3>😴 真的很累的日子：最懶版</h3>
+      <p>只做兩件事：<b>首頁點今天做到的事</b>＋<b>一張照片或一句話記錄吃了什麼</b>。其他都是加分。</p>
+      <p style="margin-top:8px">以前會放棄，常常是因為想一次做到全部。這次每天做到核心就好，漏掉幾天也沒關係。要記住的是「不要停太久」，不是「每天都要完美」💗</p>
+    </div>`;
+}
+
+// 🏋️ 器械教學
+function learnGym() {
+  const cats = [['all', '全部'], ['cardio', '❤️ 有氧'], ['strength', '💪 肌力'], ['knee', '🦵 護膝友善']];
+  const list = MACHINES.filter(m => machineCat === 'all' || (machineCat === 'knee' ? m.knee === 1 : m.cat === machineCat));
+  return `
+    <div class="card mt">
+      <h2>👟 第一次去健身房</h2>
+      <ul class="tips">${GYM_FIRST.map(x => `<li>${x}</li>`).join('')}</ul>
+    </div>
+    <div class="card mt">
+      <div class="hrow"><h2>🧾 新手菜單</h2><span class="muted">一週 2～3 次，A、B 輪流</span></div>
+      <div class="gplan">${GYM_PLAN.map(g => `<div><h3>${g.n}</h3><ol>${g.items.map(x => `<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
+      <h3 style="margin-top:14px">📏 怎麼練才對</h3>
+      <ul class="tips">${GYM_RULES.map(x => `<li>${x}</li>`).join('')}</ul>
+    </div>
+    <div class="card mt">
+      <h2 style="margin-bottom:10px">器械一台一台教你</h2>
+      <div class="row" style="margin-bottom:12px">${cats.map(([v, t]) => `<button class="chip ${machineCat === v ? 'on' : ''}" data-act="mcat" data-v="${v}">${t}</button>`).join('')}</div>
+      <div class="lessons">${list.map(howCard).join('')}</div>
+    </div>
+    <p class="muted mt" style="text-align:center;font-size:13px">每台機器的調整方式會有一點不同，以機器上的說明圖為準。動作時哪裡刺痛就停下來；有高血壓、心臟問題或舊傷，先問醫師。</p>`;
+}
+
+/* ---------- 📷 三餐日記 ---------- */
+let diaryDay = null;   // 正在看哪一天（預設今天）
+function rDiary() {
+  const t = today();
+  if (!diaryDay || diaryDay > t) diaryDay = t;
+  const d = diaryDay, e = S.diary[d] || {};
+  const dt = toDate(d);
+  const fromRecipes = onDay(S.meals, d);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
+  $('#v-diary').innerHTML = `
+    ${photoTip()}
+    <div class="daynav">
+      <button data-act="dday" data-n="-1" aria-label="前一天">‹</button>
+      <b>${d === t ? '今天・' : ''}${dt.getMonth() + 1} 月 ${dt.getDate()} 日 週${WEEK[dt.getDay()]}</b>
+      <button data-act="dday" data-n="1" aria-label="後一天" ${d >= t ? 'disabled' : ''}>›</button>
+    </div>
+    <div class="week mt">${week.map(w => `<button class="wd7 ${w === d ? 'on' : ''}" data-act="dpick" data-d="${w}">
+      ${w === t ? '今天' : '週' + WEEK[toDate(w).getDay()]}<div class="ds">${MEAL_SLOTS.map(m => `<i class="${slotFilled(w, m.id) ? 'f' : ''}"></i>`).join('')}</div></button>`).join('')}</div>
+    ${fromRecipes.length ? `<p class="muted mt">從懶人食譜加入的：${fromRecipes.map(m => `${m.e} ${esc(m.name)}`).join('、')}</p>` : ''}
+    <div class="slots">${MEAL_SLOTS.map(m => {
+      const x = e[m.id] || {}, photos = x.photos || [];
+      return `<div class="slot ${slotFilled(d, m.id) ? 'filled' : ''}" id="slot-${m.id}">
+        <div class="sh"><span class="e">${m.e}</span><h2>${m.t}</h2>${slotFilled(d, m.id) ? '<span class="ok">✓ 記好了</span>' : ''}</div>
+        <textarea id="dt-${m.id}" data-slot="${m.id}" placeholder="吃了什麼？隨便寫幾個字就好" aria-label="${m.t}吃了什麼">${esc(x.text || '')}</textarea>
+        <div class="qs">${MEAL_QUICK.map(q => `<button class="chip" data-act="dquick" data-slot="${m.id}" data-v="${q}">${q}</button>`).join('')}</div>
+        <div class="pics">
+          ${photos.map(id => `<div class="pic"><img data-pid="${id}" alt="${m.t}照片" data-act="viewPhoto" data-id="${id}"><button class="x" data-act="askDelPhoto" data-slot="${m.id}" data-id="${id}" aria-label="刪除照片"><i data-lucide="x"></i></button></div>`).join('')}
+          ${photos.length < PHOTOS_PER_MEAL ? `<label class="upl"><span>📷</span>拍照／上傳<input type="file" accept="image/*" multiple data-photo="${m.id}" aria-label="上傳${m.t}照片"></label>` : ''}
+        </div>
+      </div>`; }).join('')}</div>
+    ${diaryExtras(d, e)}
+    <p class="muted mt">${Sync.ready ? '☁️ 文字和照片會同步到你的 Claude 帳號，手機和電腦打開都看得到。' : '📦 目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步到其他裝置。'}</p>`;
+  fillPhotos();
+}
+
+// 每日日記下半部：偷吃、運動紀錄、今日心得
+let exKind = EX_KINDS[0], exMin = 10;
+function diaryExtras(d, e) {
+  const ch = e.cheat || {}, moves = onDay(S.moves, d);
+  return `<div class="extra">
+    <div class="slot ${ch.v ? 'filled' : ''}">
+      <div class="sh"><span class="e">🍰</span><h2>今天有偷吃嗎？</h2></div>
+      <div class="yn">
+        <button class="no ${ch.v === 'no' ? 'on' : ''}" data-act="cheat" data-v="no" aria-pressed="${ch.v === 'no'}">😇 沒有偷吃</button>
+        <button class="yes ${ch.v === 'yes' ? 'on' : ''}" data-act="cheat" data-v="yes" aria-pressed="${ch.v === 'yes'}">😋 有偷吃一點</button>
+      </div>
+      ${ch.v === 'yes' ? `<textarea data-cheat="1" placeholder="吃了什麼？（可不填）" aria-label="偷吃了什麼">${esc(ch.text || '')}</textarea>
+        <p class="soft">誠實記下來就是勝利 💜 偷吃一次不會胖，放棄才會。${d === today() && passesLeft() && !onDay(S.passes, d).length ? `<br><button class="btn sm pink" style="margin-top:8px" data-act="pass" data-v="😋 偷吃">用一張請假券</button>` : ''}</p>` : ''}
+      ${ch.v === 'no' ? '<p class="soft" style="background:var(--mint)">太棒了！今天的你很穩 ✨</p>' : ''}
+    </div>
+
+    <div class="slot ${moves.length ? 'filled' : ''}">
+      <div class="sh"><span class="e">🏃</span><h2>運動紀錄</h2>${moves.length ? `<span class="ok">⭐ ${moves.reduce((a, m) => a + (m.stars || 0), 0)}</span>` : ''}</div>
+      <span class="lbl">做了什麼</span>
+      <div class="qs">${EX_KINDS.map(k => `<button class="chip ${k === exKind ? 'on' : ''}" data-act="exkind" data-v="${k}">${k}</button>`).join('')}</div>
+      <span class="lbl">幾分鐘</span>
+      <div class="qs">${EX_MINS.map(m => `<button class="chip ${m === exMin ? 'on' : ''}" data-act="exmin" data-v="${m}">${m}</button>`).join('')}</div>
+      <button class="btn pink sm" style="align-self:flex-start" data-act="exadd">＋ 記下：${exKind} ${exMin} 分鐘</button>
+      ${moves.length ? `<ul class="exlist">${moves.map(m => `<li><span>${esc(m.name)}${m.demo ? '（假資料）' : ''}</span><b>⭐${m.stars || 0}</b><button class="x" data-act="exdel" data-id="${esc(m.id)}" aria-label="刪除這筆運動"><i data-lucide="x"></i></button></li>`).join('')}</ul>` : '<p class="muted">「微運動」頁按完成的也會出現在這裡。</p>'}
+    </div>
+
+    <div class="slot ${e.j?.trim() || e.mood ? 'filled' : ''}" style="grid-column:1/-1">
+      <div class="sh"><span class="e">📝</span><h2>今日心得</h2></div>
+      <div class="qs">${MOODS.map(m => `<button class="chip ${e.mood === m ? 'on' : ''}" data-act="mood" data-v="${m}">${m}</button>`).join('')}</div>
+      <textarea data-j="1" style="min-height:110px" placeholder="今天過得怎樣？想到什麼寫什麼，一句也好～" aria-label="今日心得">${esc(e.j || '')}</textarea>
+    </div>
+  </div>`;
+}
+
+/* ---------- 📸 體態紀錄 ---------- */
+let bodyAngle = BODY_ANGLES[0], cmpAngle = 'all', bodyPeek = false;
+function rBody() {
+  if (S.profile.hideBody && !bodyPeek) {
+    $('#v-body').innerHTML = `<div class="card" style="text-align:center;padding:40px 18px">
+      <div style="font-size:48px">🫧</div><h2 style="margin:8px 0">體態照收起來了</h2>
+      <p class="muted" style="margin-bottom:14px">想看的時候再打開就好，不用勉強自己。</p>
+      <button class="btn pink" data-act="bodyPeek">打開看看</button></div>`;
+    return;
+  }
+  const all = [...S.body].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const pool = cmpAngle === 'all' ? all : all.filter(x => x.angle === cmpAngle);
+  const first = pool[0], last = pool.at(-1);
+  const fig = x => `<figure><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
+    <figcaption><b>${md(x.date)}</b><span class="num">${x.kg ? K(x.kg) + ' kg' : ''}</span><span class="muted">${esc(x.angle || '')}</span></figcaption></figure>`;
+  $('#v-body').innerHTML = `
+    <div class="grid g2">
+      <div class="card">
+        <h2>拍一張體態照</h2>
+        <p class="muted" style="margin:4px 0 12px">每 2～4 週拍一次就好。同一個地點、同樣光線、同一套衣服，前後比較最準。</p>
+        <span class="lbl">角度</span>
+        <div class="qs" style="margin:6px 0 12px">${BODY_ANGLES.map(a => `<button class="chip ${a === bodyAngle ? 'on' : ''}" data-act="bangle" data-v="${a}">${a}</button>`).join('')}</div>
+        <input id="bNote" class="txt" placeholder="一句備註（可不填），例如：褲子變鬆了" style="margin-bottom:10px">
+        <label class="bigupl">📷 拍照／從相簿選<input type="file" accept="image/*" data-bodyphoto="1" aria-label="上傳體態照"></label>
+        ${photoTip()}
+        <p class="muted" style="margin-top:8px">會自動帶入當天最新體重${hid() ? '（藏數字模式中，不會顯示）' : ` ${fmt(currentKg())} kg`}。</p>
+      </div>
+      <div class="card">
+        <div class="hrow"><h2>前後對比</h2><span class="muted">${pool.length > 1 ? `${hid() ? '' : `相差 ${fmt(Math.abs((first.kg || 0) - (last.kg || 0)))} kg・`}${Math.round((toDate(last.date) - toDate(first.date)) / 864e5)} 天` : ''}</span></div>
+        <div class="qs" style="margin-bottom:10px">${['all', ...BODY_ANGLES].map(a => `<button class="chip ${a === cmpAngle ? 'on' : ''}" data-act="cangle" data-v="${a}">${a === 'all' ? '全部' : a}</button>`).join('')}</div>
+        ${pool.length > 1 ? `<div class="cmp">${fig(first)}${fig(last)}</div>`
+          : `<p class="soft">${pool.length ? '再拍一張，就能看到前後對比 ✨' : '還沒有照片。拍下第一張當作「起點」，之後會很感動的 🌱'}</p>`}
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="hrow"><h2>體態時間軸</h2><span class="muted">${all.length} 張</span></div>
+      ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard"><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
+        <button class="x" data-act="askDelBody" data-id="${esc(x.id)}" aria-label="刪除這張體態照"><i data-lucide="x"></i></button>
+        <div class="cap2"><b>${md(x.date)}</b> ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}</div></div>`).join('')}</div>`
+        : '<p class="muted">拍的照片會依日期排在這裡。</p>'}
+    </div>
+    <p class="muted mt">🔒 ${Sync.ready ? '體態照存在你 Claude 帳號的檔案空間，手機電腦都看得到。注意：如果之後把這個頁面分享給「編輯者」，對方能看到上傳的檔案。' : '目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步。'}</p>`;
+  fillPhotos();
+}
+
+let reviewPick = '';
+function rKeep() {
+  const t = today(), p = S.profile;
+  const used = monthPasses();
+  const wk = weekStart(t), rv = S.reviews[wk];
+  // 每週覆盤：從本週最常做的事挑 3 個選項，不夠就用預設補
+  const count = {};
+  const inWeek = x => x.date >= wk && x.date <= t;
+  S.moves.filter(inWeek).forEach(m => count[m.name] = (count[m.name] || 0) + 1);
+  S.lazy.filter(inWeek).forEach(l => { const r = LAZY_RULES.find(x => x.id === l.rule); if (r) count[r.t] = (count[r.t] || 0) + 1; });
+  S.meals.filter(inWeek).forEach(m => count[m.name] = (count[m.name] || 0) + 0.5);
+  const picks = [...new Set([...Object.entries(count).sort((a, b) => b[1] - a[1]).map(x => x[0]), '喝水有達標', '飯後散步', '沒喝全糖飲料'])].slice(0, 3);
+  reviewPick = rv?.pick || '';
+  const past = Object.entries(S.reviews).filter(([k]) => k !== wk).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 4);
+
+  // 本月打卡月曆（週一開頭）
+  const first = t.slice(0, 8) + '01', fd = toDate(first);
+  const blanks = (fd.getDay() + 6) % 7;
+  const daysIn = new Date(fd.getFullYear(), fd.getMonth() + 1, 0).getDate();
+  const cells = Array.from({ length: daysIn }, (_, i) => {
+    const d = addDays(first, i), s = dayState(d);
+    const cls = d > t ? 'future' : s;  // 沒記的過去日子：預設溫柔灰
+    return `<div class="dot ${cls} ${d === t ? 'today' : ''}" title="${md(d)}">${s === 'pass' ? '🎫' : i + 1}</div>`;
+  });
+
+  $('#v-keep').innerHTML = `
+    <div class="grid g2">
+      <div class="card">
+        <div class="hrow"><h2>${fd.getMonth() + 1} 月打卡月曆</h2><span class="num" style="font-size:20px">🔥 連續 ${streak()} 天</span></div>
+        <div class="cal">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<span class="wd">${w}</span>`).join('')}${'<span></span>'.repeat(blanks)}${cells.join('')}</div>
+        <div class="legend"><span><i style="background:var(--pink)"></i>有打卡</span><span><i style="background:var(--lilac)"></i>請假券（不斷鍊）</span><span><i style="background:var(--gray)"></i>休息日，沒關係</span></div>
+        <p class="muted" style="margin-top:8px">${dayState(t) ? '今天打卡完成 ✓' : '今天還沒打卡，點個好習慣就能接上鍊子～'}</p>
+      </div>
+      <div class="card">
+        <div class="hrow"><h2>請假券／聚餐扣打</h2><span class="muted">本月剩 ${passesLeft()} 張</span></div>
+        <div class="tickets">${Array.from({ length: p.passPerMonth }, (_, i) => `<div class="tk ${i < used.length ? 'used' : ''}">🎫</div>`).join('')}</div>
+        <p style="margin:12px 0 8px">用券吃，不叫破戒，叫<b>計畫內</b>。點一個理由就使用扣打：</p>
+        <div class="row">${PASS_REASONS.map(r => `<button class="chip" data-act="pass" data-v="${r}">${r}</button>`).join('')}</div>
+        ${used.length ? `<ul class="hist" style="margin-top:8px">${used.slice().sort((a, b) => b.date.localeCompare(a.date)).map(u => `<li><span class="muted" style="width:60px">${md(u.date)}</span><span class="n">${esc(u.reason)}${u.demo ? '（假資料）' : ''}</span><button class="x" data-act="unpass" data-id="${u.id}" aria-label="退回這張券"><i data-lucide="undo-2"></i></button></li>`).join('')}</ul>` : ''}
+      </div>
+    </div>
+
+    <div class="card mt">
+      <div class="hrow"><h2>每週一句覆盤</h2><span class="muted">${rv ? '本週已記 ✓（可改）' : '點一下就存'}</span></div>
+      <p style="margin-bottom:12px">這週哪一招<b>最不費力</b>？</p>
+      <div class="review">${picks.map(x => `<button class="chip ${reviewPick === x ? 'on' : ''}" data-act="rpick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      ${past.length ? `<ul class="hist" style="margin-top:10px">${past.map(([k, v]) => `<li><span class="muted" style="width:96px">${md(k)} 那週</span><span class="n"><b style="color:var(--ink)">${esc(v.pick)}</b>${v.demo ? '（假資料）' : ''}</span></li>`).join('')}</ul>` : ''}
+    </div>
+
+    <div class="card mt">
+      <h2>我的設定</h2>
+      <p class="muted" style="margin-top:4px">關卡的體重目標在程式碼的 LEVELS 裡改。${Sync.ready ? '設定和紀錄都會同步到你的其他裝置。' : ''}</p>
+      <div class="form" style="margin:12px 0">
+        <label>身高 cm<input id="sH" class="txt" type="number" step="0.1" value="${p.height}"></label>
+        <label>起始體重 kg<input id="sS" class="txt" type="number" step="0.1" value="${p.start}"></label>
+        <label>目標體重 kg<input id="sG" class="txt" type="number" step="0.1" value="${FINAL_GOAL}"></label>
+        <label>每月請假券<input id="sP" class="txt" type="number" min="0" max="10" value="${p.passPerMonth}"></label>
+        <label>每日蛋白質目標 g<input id="sPr" class="txt" type="number" min="30" max="200" value="${p.protein || 80}"></label>
+      </div>
+      <div class="toggles">
+        <div><span><b>🙈 不想看數字</b><br><span class="muted">只看趨勢和關卡進度，藏起公斤數</span></span>
+          <button class="chip ${p.hideNum ? 'on' : ''}" data-act="toggleHide" aria-pressed="${!!p.hideNum}">${p.hideNum ? '開啟中' : '關閉'}</button></div>
+        <div><span><b>⚖️ 量體重頻率</b><br><span class="muted">每週一次比較不會被每天的水腫影響心情</span></span>
+          <span class="row" style="gap:6px"><button class="chip ${p.weighFreq !== 'weekly' ? 'on' : ''}" data-act="wfreq" data-v="daily">每天</button><button class="chip ${p.weighFreq === 'weekly' ? 'on' : ''}" data-act="wfreq" data-v="weekly">每週一次</button></span></div>
+        <div><span><b>🫧 收起體態照</b><br><span class="muted">打開「體態」分頁時先不顯示照片</span></span>
+          <button class="chip ${p.hideBody ? 'on' : ''}" data-act="toggleBody" aria-pressed="${!!p.hideBody}">${p.hideBody ? '收起中' : '關閉'}</button></div>
+      </div>
+      <div class="row">
+        <button class="btn" data-act="saveSet"><i data-lucide="save"></i>儲存設定</button>
+        <button class="btn ghost" data-act="askClearDemo">一鍵清空假資料</button>
+        <button class="btn ghost" data-act="askReset">全部重來</button>
+      </div>
+    </div>
+    <div class="card mt" id="backup">
+      <h2>💾 備份／還原</h2>
+      <p class="muted" style="margin:4px 0 10px">把所有紀錄（體重、日記文字、腰圍、勾選、學堂進度、設定）變成一段文字。貼到「備忘錄」存起來，換手機、換版本都能還原。<b>照片不會包在裡面</b>，喜歡的照片請另外存到相簿。</p>
+      <div class="row">
+        <button class="btn pink" data-act="backupCopy"><i data-lucide="copy"></i>複製備份</button>
+        ${IS_ARTIFACT ? '' : '<button class="btn ghost" data-act="backupFile"><i data-lucide="download"></i>下載備份檔</button>'}
+        <button class="btn ghost" data-act="restoreOpen"><i data-lucide="upload"></i>還原</button>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:13px">${S.lastBackup ? `上次備份：${S.lastBackup}` : '還沒備份過，建議每週備份一次 🌱'}</p>
+    </div>`;
+}
+
+const VIEWS = { dash: rDash, weight: rWeight, food: rFood, diary: rDiary, body: rBody, move: rMove, keep: rKeep, learn: rLearn };
+let view = 'dash';
+function renderAll() {
+  if (needSetup()) return;   // 還在填基本資料，不畫其他頁
+  VIEWS[view]();
+  bindFileInputs();
+  if (view === 'learn' && learnTab === 'food') labelCalc();
+  window.lucide && lucide.createIcons();
+}
+// 🌱 第一次使用（獨立版）：先填身高、現在體重、目標體重
+const needSetup = () => !(S.profile.start > 0 && S.profile.height > 0);
+function rSetup() {
+  document.querySelectorAll('section.view').forEach(s => { s.classList.toggle('on', s.id === 'v-dash'); if (s.id !== 'v-dash') s.innerHTML = ''; });
+  $('nav.tabs').hidden = true;
+  $('#v-dash').innerHTML = `
+    <div class="card setup">
+      <div style="font-size:54px;text-align:center">🍡</div>
+      <h2 style="text-align:center">嗨，我是麻糬！</h2>
+      <p style="text-align:center;margin:6px 0 16px">先告訴我三個數字，我幫你把目標切成 5 個小關卡。只會存在你的手機裡。</p>
+      <div class="sform">
+        <label>身高 cm<input id="suH" class="txt" type="number" inputmode="decimal" step="0.1" placeholder="例如 160"></label>
+        <label>現在體重 kg<input id="suS" class="txt" type="number" inputmode="decimal" step="0.1" placeholder="例如 80"></label>
+        <label>目標體重 kg<input id="suG" class="txt" type="number" inputmode="decimal" step="0.1" placeholder="例如 60"></label>
+      </div>
+      <p class="muted" id="suHint" style="margin-top:8px;font-size:13px">目標不用一次定很低，之後在「堅持」頁的設定隨時可以改。</p>
+      <button class="btn pink" data-act="setupGo" style="width:100%;margin-top:14px">開始冒險 ✨</button>
+      <p class="muted" style="margin-top:12px;font-size:13px;text-align:center">有之前的備份？<button class="lgo" data-act="restoreOpen">從備份還原</button></p>
+    </div>`;
+  $('#suH').addEventListener('input', () => {
+    const h = parseFloat($('#suH').value) / 100;
+    if (h > 1 && h < 2.5) $('#suHint').textContent = `參考：這個身高的健康體重範圍大約是 ${fmt(18.5 * h * h)}～${fmt(24 * h * h)} kg（BMI 18.5～24）。目標之後隨時可以改。`;
+  });
+}
+function go() {
+  if (needSetup()) return rSetup();
+  $('nav.tabs').hidden = false;
+  const h = location.hash.slice(1);
+  if (h === 'keep' && S && !S.setupSeen) { S.setupSeen = true; save(); }
+  view = VIEWS[h] ? h : 'dash';
+  wTag = null;
+  // 只保留目前分頁的內容，避免隱藏分頁裡有重複的 id
+  document.querySelectorAll('section.view').forEach(s => { const on = s.id === 'v-' + view; s.classList.toggle('on', on); if (!on) s.innerHTML = ''; });
+  document.querySelectorAll('nav.tabs a').forEach(a => a.getAttribute('href') === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  renderAll();
+}
+
+/* =====================================================================
+   ✨ 7. 回饋：提示泡泡、星星噴發、星星彈窗、對話框
+   ===================================================================== */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+function burst(el, ch = '⭐', n = 8) {
+  if (calm() || !el) return;
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'fx'; s.textContent = ch;
+    s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 2 + 'px';
+    const a = Math.PI * 2 * i / n;
+    s.style.setProperty('--dx', Math.cos(a) * 90 + 'px'); s.style.setProperty('--dy', Math.sin(a) * 90 - 30 + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+// 「獲得 ⭐ 星星」彈窗；跨過貼紙門檻時一起宣布
+function starPop(n, before) {
+  const got = STICKERS.filter(s => s.at > before && s.at <= before + n);
+  const el = document.createElement('div');
+  el.className = 'starpop';
+  el.textContent = `獲得 ⭐ ×${n}` + (got.length ? `　解鎖 ${got.map(s => s.e).join('')}` : '');
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); window.lucide && lucide.createIcons(); }
+function closeModal() { $('#modal').classList.remove('on'); clearInterval(floorT); }
+function ask(text, okAct) {
+  modal(`<h2 style="margin-bottom:10px">確定嗎？</h2><p>${text}</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" data-act="close">先不要</button><button class="btn pink" data-act="${okAct}">確定</button></div>`);
+}
+
+// ⏱️ 3 分鐘保底計時器
+let floorT, floorLeft;
+function floorModal() {
+  floorLeft = 180;
+  const paint = () => {
+    const step = Math.min(2, Math.floor((180 - floorLeft) / 60));
+    $('#modalBox').innerHTML = `<h2>3 分鐘保底</h2>
+      <div class="timer">${Math.floor(floorLeft / 60)}:${pad(floorLeft % 60)}</div>
+      <ol class="steps">${(S.kneeDay === today() ? FLOOR_STEPS_KNEE : FLOOR_STEPS).map((s, i) => `<li class="${i === step && floorLeft > 0 ? 'now' : ''}">${i + 1}. ${s}</li>`).join('')}</ol>
+      <div class="row" style="justify-content:center"><button class="btn ghost" data-act="close">下次再說</button>
+      <button class="btn pink" data-act="move" data-id="floor">${floorLeft > 0 ? '做到這裡也算！' : '完成領星星 ⭐'}</button></div>`;
+  };
+  modal(''); paint();
+  clearInterval(floorT);
+  floorT = setInterval(() => { floorLeft--; paint(); if (floorLeft <= 0) clearInterval(floorT); }, 1000);
+}
+
+/* =====================================================================
+   📷 照片：壓縮成 JPEG，存在 IndexedDB（比 localStorage 能放更多）
+   ===================================================================== */
+const PhotoDB = (() => {
+  let dbp;
+  const open = () => dbp ??= new Promise((res, rej) => {
+    const r = indexedDB.open('mochi-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('p', mode), req = fn(tx.objectStore('p'));
+    tx.oncomplete = () => res(req?.result); tx.onerror = () => rej(tx.error);
+  }));
+  return {
+    put: (k, v) => run('readwrite', s => s.put(v, k)),
+    get: k => run('readonly', s => s.get(k)),
+    del: k => run('readwrite', s => s.delete(k)),
+    clear: () => run('readwrite', s => s.clear())
+  };
+})();
+const urlCache = {};   // 照片 id → 顯示用網址
+async function photoURL(id) {
+  if (urlCache[id]) return urlCache[id];
+  if (id.startsWith('l:')) return localStorage.getItem('mochi-photo.' + id.slice(2)) || '';   // 備案：存在 localStorage
+  // 這台有存一份（自己拍的、或之前下載過的雲端照片）→ 直接用，最快也最穩
+  const blob = await withTimeout(PhotoDB.get(id), 5000).catch(() => null);
+  if (blob) return urlCache[id] = URL.createObjectURL(blob);
+  if (id.startsWith('a:')) return '/_blob/' + id.slice(2);   // ☁️ 雲端照片
+  return '';
+}
+// 雲端照片直接顯示失敗時：自己下載下來再顯示，順便存一份在這台
+async function cloudFallback(id) {
+  const r = await withTimeout(fetch('/_blob/' + id.slice(2)), 20000);
+  if (!r.ok) throw new Error('http ' + r.status);
+  const blob = await r.blob();
+  PhotoDB.put(id, blob).catch(() => {});
+  return urlCache[id] = URL.createObjectURL(blob);
+}
+function photoBroken(img) {
+  img.removeAttribute('src');
+  img.closest('.pic, figure, .bcard')?.classList.add('broken');
+  img.dataset.act = 'reloadPhoto';
+  img.alt = !IS_ARTIFACT && img.dataset.pid?.startsWith('a:') ? '這張照片存在 Claude 版的雲端，這裡看不到' : '照片載入失敗，點一下重新載入';
+}
+function fillPhotos() {
+  document.querySelectorAll('img[data-pid]').forEach(async img => {
+    const id = img.dataset.pid, box = img.closest('.pic, figure, .bcard');
+    box?.classList.add('loading');
+    let tried = false;
+    img.onload = () => box?.classList.remove('loading', 'broken');
+    img.onerror = async () => {
+      if (tried || !id.startsWith('a:')) return photoBroken(img);
+      tried = true;
+      try { img.src = await cloudFallback(id); } catch (e) { photoBroken(img); }
+    };
+    const u = await photoURL(id);
+    if (u) img.src = u; else photoBroken(img);
+  });
+}
+// 📷 判斷是不是照片：有些手機選照片時 file.type 是空的，空的也先試著讀，讀不出來再提示
+const IMG_EXT = /\.(jpe?g|png|gif|webp|heic|heif|bmp|avif)$/i;
+const isImg = f => IMG_EXT.test(f.name || '') || !/^(video|audio|text)\/|pdf|zip|document|sheet|presentation/i.test(f.type || '');   // 類型空白或 octet-stream 的也先試著讀讀看
+const isHeic = f => /hei[cf]/i.test(f.type || '') || /\.hei[cf]$/i.test(f.name || '');
+const photoErr = why => Object.assign(new Error(why), { why });
+// 等太久就放棄（雲端卡住時改存這台，不會一直轉圈圈）
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(photoErr('timeout')), ms))]);
+// 把手機拍的大照片縮小（最長邊 PHOTO_MAX），省空間又快
+async function shrink(file, max = PHOTO_MAX, q = .78) {
+  let src = null, img = null;
+  try {
+    // 先用 createImageBitmap（比較省記憶體、會轉正方向），不支援再用 <img>
+    try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      src = URL.createObjectURL(file);
+      img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    }
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) throw photoErr('decode');
+    const k = Math.min(1, max / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', q));
+    if (!blob) throw photoErr('decode');
+    return blob;
+  } catch (e) {
+    // 讀不出來，但本來就是一般照片格式而且不大 → 直接存原檔
+    if (/^image\/(jpeg|png|webp|gif)$/.test(file.type) && file.size < 3e6) return file;
+    throw photoErr(isHeic(file) ? 'heic' : 'decode');
+  } finally { img?.close?.(); if (src) URL.revokeObjectURL(src); }
+}
+// 📱 照片放不上去時的求救說明（改用 Safari／Chrome 打開）
+const APP_URL = location.href.split('#')[0];
+function photoTip() {
+  return `<button class="lgo phmini" data-act="photoHelp">📷 照片放不上去？</button>`;
+}
+// 照片失敗時，告訴她原因和怎麼辦
+const PHOTO_HELP = {
+  type:   ['選到的好像不是照片', ['請從「照片／相簿」選，或直接拍一張。']],
+  heic:   ['這張是 HEIC 格式，這個瀏覽器讀不了', ['iPhone：設定 → 相機 → 格式 → 選「最相容」，之後拍的照片就可以上傳。', '現在這張：先截圖，再上傳截圖。', '或改用 Safari 打開 App。']],
+  decode: ['這張照片讀不出來', ['先截圖這張照片，再上傳截圖試試看。', '換一張照片，或直接用相機拍。']],
+  store:  ['這個瀏覽器不讓 App 存照片', ['如果是用「無痕模式」，請改成一般模式。', '如果是在 LINE、IG 或 App 裡面打開的，請按右上角「用瀏覽器開啟」（Safari 或 Chrome）。', '文字紀錄不受影響，可以先用打字記。']]
+};
+function photoFail(why) {
+  const [t, tips] = PHOTO_HELP[why] || PHOTO_HELP.decode;
+  modal(`<h2 style="margin-bottom:8px">📷 ${t}</h2><ul class="tips" style="text-align:left">${tips.map(x => `<li>${x}</li>`).join('')}</ul>
+    <button class="btn mt" data-act="close" style="margin-top:14px">知道了</button>`);
+}
+const diaryEntry = d => { S.diary[d] ??= {}; delete S.diary[d].demo; return S.diary[d]; };
+const diarySlot = (d, id) => diaryEntry(d)[id] ??= { text: '', photos: [] };
+async function addPhotos(slotId, files) {
+  const d = diaryDay || today(), x = diarySlot(d, slotId);
+  const room = PHOTOS_PER_MEAL - x.photos.length;
+  if (!room) { toast(`每餐最多 ${PHOTOS_PER_MEAL} 張`); return; }
+  const all = [...files], list = all.filter(isImg).slice(0, room);
+  if (!list.length) { photoFail('type'); return; }
+  toast('照片處理中…');
+  let ok = 0, why = null;
+  for (const f of list) {
+    try {
+      const blob = await withTimeout(shrink(f), 30000);
+      x.photos.push(await storePhoto(blob)); ok++;
+      save(); renderAll();   // 一張好就先顯示一張
+    } catch (e) { why = why || e.why || 'decode'; }
+  }
+  save();
+  renderAll();
+  if (ok) { toast(`📷 放好 ${ok} 張照片，麻糬收到愛心 ❤️`); burst($('#slot-' + slotId), '📸', 6); }
+  if (why) photoFail(why);
+}
+let saveT;
+function saveDiaryText(slotId, text) {
+  const d = diaryDay || today();
+  diarySlot(d, slotId).text = text;
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    save();
+    // 只更新「✓ 記好了」和週條上的小點，不整頁重畫（才不會打斷打字）
+    const slot = $('#slot-' + slotId), filled = slotFilled(d, slotId);
+    if (slot) {
+      slot.classList.toggle('filled', filled);
+      const ok = slot.querySelector('.ok');
+      if (filled && !ok) slot.querySelector('.sh').insertAdjacentHTML('beforeend', '<span class="ok">✓ 記好了</span>');
+      if (!filled && ok) ok.remove();
+    }
+    const dot = document.querySelector(`.wd7[data-d="${d}"] .ds i:nth-child(${MEAL_SLOTS.findIndex(m => m.id === slotId) + 1})`);
+    dot && dot.classList.toggle('f', filled);
+  }, 400);
+}
+let pendingDel = null;
+// 存一張照片：能同步就傳到雲端（回傳 'a:雲端id'），不行就先存這台（之後連上會自動補傳）
+async function storePhoto(blob) {
+  if (Sync.assets) {
+    try {
+      const a = await withTimeout(Sync.assets.upload(blob), 20000), id = 'a:' + a.id;
+      urlCache[id] = URL.createObjectURL(blob);
+      PhotoDB.put(id, blob).catch(() => {});
+      return id;
+    } catch (e) {}
+  }
+  const id = 'p' + Date.now().toString(36) + uid();
+  try { await withTimeout(PhotoDB.put(id, blob), 8000); return id; } catch (e) {}
+  // 最後備案：這個瀏覽器不能用 IndexedDB（例如某些 App 內建瀏覽器）→ 縮小一點存在 localStorage
+  try {
+    const small = await shrink(blob, 640, .7);
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(small); });
+    localStorage.setItem('mochi-photo.' + id, url);
+    return 'l:' + id;
+  } catch (e) { throw photoErr('store'); }
+}
+// 照片原始資料（補傳雲端用）
+async function photoBlob(id) {
+  if (id.startsWith('l:')) {
+    const u = localStorage.getItem('mochi-photo.' + id.slice(2)); if (!u) return null;
+    const bin = atob(u.split(',')[1]), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: 'image/jpeg' });
+  }
+  return PhotoDB.get(id);
+}
+function forgetPhoto(id) {
+  if (id.startsWith('a:')) { Sync.assets?.delete(id.slice(2)).catch(() => {}); PhotoDB.del(id).catch(() => {}); }
+  else if (id.startsWith('l:')) localStorage.removeItem('mochi-photo.' + id.slice(2));
+  else PhotoDB.del(id).catch(() => {});
+}
+
+
+/* =====================================================================
+   💾 備份／還原：整份資料變成一段文字（照片不包含）
+   ===================================================================== */
+function backupText() {
+  const data = clone(S);
+  delete data.lastBackup;
+  data.profile.levelTo = LEVELS.map(l => l.to);   // 關卡一起帶走，換到別的版本也一樣
+  return JSON.stringify({ app: 'mochi-diet', ver: DATA_VERSION, at: new Date().toISOString(), data });
+}
+function markBackup() { S.lastBackup = today(); try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+// 讀備份：接受整段 JSON（前後多了空白或文字也沒關係）
+function parseBackup(text) {
+  const t = String(text || ''), i = t.indexOf('{'), j = t.lastIndexOf('}');
+  if (i < 0 || j < i) return null;
+  try {
+    const o = JSON.parse(t.slice(i, j + 1));
+    const d = o?.app === 'mochi-diet' ? o.data : o;
+    return d && d.profile && Array.isArray(d.weights) ? d : null;
+  } catch (e) { return null; }
+}
+let restoreData = null;
+function restoreFrom(text) {
+  const d = parseBackup(text);
+  if (!d) { toast('這段文字不是麻糬的備份，再檢查一下 🙈'); return; }
+  restoreData = d;
+  const n = (d.weights || []).filter(x => !x.demo).length, days = Object.keys(d.diary || {}).length;
+  modal(`<h2 style="margin-bottom:8px">要還原這份備份嗎？</h2>
+    <p>裡面有 <b>${n}</b> 筆體重、<b>${days}</b> 天的日記。</p>
+    <p class="muted" style="margin-top:6px">現在這裡的紀錄會被換成備份的內容。</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" data-act="close">先不要</button><button class="btn pink" data-act="doRestore">還原</button></div>`);
+}
+
+/* =====================================================================
+   👆 8. 所有按鈕動作（用 data-act 統一處理）
+   ===================================================================== */
+function saveWeight(kg, note) {
+  if (!(kg > 20 && kg < 400)) { toast('數字怪怪的，再看一下 🙈'); return false; }
+  const t = today(), beforeLv = levelIndex();
+  const old = onDay(S.weights, t)[0];
+  S.weights = S.weights.filter(w => w.date !== t);
+  S.weights.push({ date: t, kg: Math.round(kg * 10) / 10, note: note ?? old?.note ?? '' });
+  save();
+  // 過關慶祝
+  const afterLv = levelIndex();
+  if (afterLv > beforeLv) setTimeout(() => modal(`<div style="font-size:64px">${LEVELS[beforeLv].e}</div><h2>Lv.${beforeLv + 1} ${LEVELS[beforeLv].name} 過關！</h2>
+    <p style="margin:10px 0 16px">${afterLv < LEVELS.length ? `下一關：Lv.${afterLv + 1} ${LEVELS[afterLv].name}<br>${LEVELS[afterLv].focus}` : '全部破關，你是麻糬界的傳說 👑'}</p>
+    <button class="btn pink" data-act="close">繼續冒險</button>`), 400);
+  return true;
+}
+const ACT = {
+  saveW(b) {
+    const fromDash = b.dataset.src === 'd';
+    const kg = parseFloat($(fromDash ? '#dW' : '#wW').value);
+    if (!saveWeight(kg, fromDash ? undefined : wTag)) return;
+    renderAll();
+    toast(fromDash ? '記好了！麻糬收到愛心 ❤️' : '記好了！看趨勢線就好 📈');
+    burst($('#mochiBox') || b, '❤️');
+  },
+  wstep(b) { const i = $('#wW'); i.value = fmt((parseFloat(i.value) || currentKg()) + parseFloat(b.dataset.d)); },
+  wtag(b) {
+    wTag = wTag === b.dataset.v ? '' : b.dataset.v;  // 再點一次 = 取消
+    document.querySelectorAll('[data-act=wtag]').forEach(c => { const on = c.dataset.v === wTag; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+  },
+  delW(b) { S.weights = S.weights.filter(w => w.date !== b.dataset.d); save(); renderAll(); },
+  lazy(b) {
+    const t = today(), id = b.dataset.id;
+    const has = S.lazy.some(x => x.date === t && x.rule === id);
+    S.lazy = has ? S.lazy.filter(x => !(x.date === t && x.rule === id)) : [...S.lazy, { date: t, rule: id }];
+    save(); renderAll();
+    if (!has) { toast(['過關！就是這麼簡單 🎉', '麻糬開心到冒泡 🫧', '懶人也能做到 💪'][Math.floor(Math.random() * 3)]); burst($('#mochiBox'), '❤️'); }
+  },
+  addMeal(b) {
+    const r = RECIPES.find(x => x.id === b.dataset.id);
+    S.meals.push({ id: uid(), date: today(), rid: r.id, name: r.n, e: r.e, p: r.p });
+    save(); renderAll(); toast(`${r.e} 已加入今日紀錄`);
+  },
+  delMeal(b) { S.meals = S.meals.filter(m => m.id !== b.dataset.id); save(); renderAll(); },
+  scene(b) { scene = b.dataset.id; renderAll(); },
+  flavor(b) { flavor = b.dataset.id; renderAll(); },
+  move(b) {
+    const t = today(), m = MOVES.find(x => x.id === b.dataset.id);
+    const has = S.moves.find(x => x.date === t && x.mid === m.id);
+    if (has) { S.moves = S.moves.filter(x => x !== has); save(); renderAll(); return; }  // 再點一次 = 取消
+    const before = totalStars();
+    S.moves.push({ id: uid(), date: t, mid: m.id, name: m.n, stars: m.star });
+    save(); burst(b, '⭐', 10); closeModal(); renderAll(); starPop(m.star, before);
+  },
+  floor() { floorModal(); },
+  pass(b) {
+    if (!passesLeft()) { toast('這個月的券用完了，但明天照樣能重新開始 🌱'); return; }
+    if (onDay(S.passes, today()).length) { toast('今天已經用過券了，好好享受 😋'); return; }
+    S.passes.push({ id: uid(), date: today(), reason: b.dataset.v });
+    save(); burst(b, '🎫', 6); renderAll(); toast('請假成功！吃開心，鍊子幫你保住了 💜');
+  },
+  unpass(b) { S.passes = S.passes.filter(p => p.id !== b.dataset.id); save(); renderAll(); },
+  rpick(b) {
+    S.reviews[weekStart(today())] = { pick: b.dataset.v };   // 點一下就存，不用另外按儲存
+    save(); renderAll(); toast('記下來了，下週繼續用這招 🌟');
+  },
+  saveSet() {
+    const n = id => parseFloat($(id).value);
+    const p = { height: n('#sH'), start: n('#sS'), passPerMonth: clamp(parseInt($('#sP').value) || 0, 0, 10), protein: clamp(parseInt($('#sPr').value) || 80, 30, 200) };
+    const goal = n('#sG');
+    if (!(p.height > 100 && p.height < 250)) { toast('身高好像怪怪的，再看一下 🙈'); return; }
+    if (!(goal > 30 && p.start - goal >= 3)) { toast('目標體重要比起始體重少 3 kg 以上喔'); return; }
+    // 目標或起點改了 → 關卡照比例重新分配；沒改就保留原本的關卡
+    if (goal !== FINAL_GOAL || p.start !== S.profile.start) {
+      const keep = goal === FINAL_GOAL && p.start > LEVELS[0].to && !S.profile.levelTo;
+      if (!keep) p.levelTo = splitLevels(p.start, goal);
+    }
+    S.profile = { ...S.profile, ...p }; applyLevels(); save(); renderAll(); toast('設定好了 ✅');
+  },
+  askClearDemo() { ask('會刪掉所有標示「假資料」的紀錄，你自己記的都會留下。', 'doClearDemo'); },
+  doClearDemo() { closeModal(); clearDemo(); },
+  askReset() { ask('全部資料（包含你自己記的）都會清空，回到第一天。', 'doReset'); },
+  doReset() {
+    closeModal();
+    for (const d in S.diary) for (const m of MEAL_SLOTS) (S.diary[d][m.id]?.photos || []).forEach(forgetPhoto);
+    S.body.forEach(x => forgetPhoto(x.photo));
+    S = blank(); save(); PhotoDB.clear().catch(() => {}); Object.keys(localStorage).filter(k => k.startsWith('mochi-photo.')).forEach(k => localStorage.removeItem(k)); renderAll(); toast('全新開始 🌱');
+  },
+  // 三餐日記
+  dday(b) { diaryDay = addDays(diaryDay || today(), +b.dataset.n); renderAll(); },
+  dpick(b) { diaryDay = b.dataset.d; renderAll(); },
+  dquick(b) {
+    const ta = $('#dt-' + b.dataset.slot), v = b.dataset.v;
+    if (ta.value.includes(v)) return;
+    ta.value = ta.value.trim() ? ta.value.trim() + '｜' + v : v;
+    saveDiaryText(b.dataset.slot, ta.value);
+  },
+  async viewPhoto(b) {
+    const u = await photoURL(b.dataset.id);
+    if (u) modal(`<img class="bigpic" src="${u}" alt="照片"><button class="btn" data-act="close">關閉</button>`);
+  },
+  askDelPhoto(b) { pendingDel = { slot: b.dataset.slot, id: b.dataset.id }; ask('要刪掉這張照片嗎？', 'doDelPhoto'); },
+  doDelPhoto() {
+    closeModal();
+    if (!pendingDel) return;
+    const x = S.diary[diaryDay || today()]?.[pendingDel.slot];
+    if (x) x.photos = x.photos.filter(p => p !== pendingDel.id);
+    forgetPhoto(pendingDel.id);
+    pendingDel = null; save(); renderAll();
+  },
+  // 偷吃／心情／運動紀錄
+  cheat(b) {
+    const e = diaryEntry(diaryDay || today()), v = b.dataset.v;
+    e.cheat = e.cheat?.v === v ? null : { v, text: e.cheat?.text || '' };
+    if (!e.cheat) delete e.cheat;
+    save(); renderAll();
+    if (e.cheat?.v === 'no') burst(b, '😇', 6);
+  },
+  mood(b) { const e = diaryEntry(diaryDay || today()); e.mood = e.mood === b.dataset.v ? '' : b.dataset.v; save(); renderAll(); },
+  exkind(b) { exKind = b.dataset.v; renderAll(); },
+  exmin(b) { exMin = +b.dataset.v; renderAll(); },
+  exadd(b) {
+    const before = totalStars();
+    S.moves.push({ id: uid(), date: diaryDay || today(), mid: 'log', name: `${exKind} ${exMin} 分鐘`, stars: 1 });
+    save(); burst(b, '⭐', 8); renderAll(); starPop(1, before);
+  },
+  exdel(b) { S.moves = S.moves.filter(m => m.id !== b.dataset.id); save(); renderAll(); },
+  // 體態
+  bangle(b) { bodyAngle = b.dataset.v; renderAll(); },
+  cangle(b) { cmpAngle = b.dataset.v; renderAll(); },
+  askDelBody(b) { pendingDel = { body: b.dataset.id }; ask('要刪掉這張體態照嗎？刪了就找不回來囉。', 'doDelBody'); },
+  doDelBody() {
+    closeModal();
+    const x = S.body.find(y => y.id === pendingDel?.body);
+    if (x) { forgetPhoto(x.photo); S.body = S.body.filter(y => y !== x); save(); renderAll(); }
+    pendingDel = null;
+  },
+  // 🙈 數字、頻率、體態照收起
+  toggleHide() { S.profile = { ...S.profile, hideNum: !S.profile.hideNum }; save(); renderAll(); toast(S.profile.hideNum ? '🙈 數字藏起來了，只看趨勢就好' : '👀 數字回來了'); },
+  wfreq(b) { S.profile = { ...S.profile, weighFreq: b.dataset.v }; save(); renderAll(); },
+  toggleBody() { S.profile = { ...S.profile, hideBody: !S.profile.hideBody }; bodyPeek = false; save(); renderAll(); },
+  bodyPeek() { bodyPeek = true; renderAll(); },
+  // 📉 停滯期提醒：7 天後再出現
+  plateauOk() { S.plateauHide = addDays(today(), 7); save(); renderAll(); },
+  // 📏 腰圍、🌟 非體重勝利
+  saveWaist(b) {
+    const cm = parseFloat($('#wst').value);
+    if (!(cm > 40 && cm < 250)) { toast('腰圍數字怪怪的，再看一下 🙈'); return; }
+    const t = today(), prev = [...S.waist].filter(x => x.date < t).sort((a, c) => a.date.localeCompare(c.date)).at(-1);
+    S.waist = S.waist.filter(x => x.date !== t || x.demo);
+    S.waist.push({ date: t, cm: Math.round(cm * 10) / 10 });
+    save(); renderAll();
+    toast(prev && cm < prev.cm ? `📏 腰圍少了 ${fmt(prev.cm - cm)} cm！` : '📏 記好了，一週量一次就好');
+    if (prev && cm < prev.cm) burst(b, '✨', 8);
+  },
+  nsv(b) {
+    S.nsv ??= {};
+    const id = b.dataset.id, on = !S.nsv[id];
+    if (on) S.nsv[id] = today(); else delete S.nsv[id];
+    save(); renderAll();
+    if (on) { toast('🌟 這就是進步！比體重數字更真實'); burst($(`[data-act=nsv][data-id=${id}]`), '🌟', 8); }
+  },
+  // 💪 蛋白質快速加入
+  addQuick(b) {
+    const q = PROTEIN_QUICK.find(x => x.id === b.dataset.id);
+    S.meals.push({ id: uid(), date: today(), rid: q.id, name: q.n, e: q.e, p: q.p });
+    save(); renderAll(); toast(`${q.e} +${q.p}g 蛋白質`);
+  },
+  // 🦵 護膝模式（只到今天）
+  ltab(b) { learnTab = b.dataset.v; if (location.hash !== '#learn') location.hash = 'learn'; else renderAll(); window.scrollTo({ top: 0 }); },
+  plan(b) {
+    const L = ensureLearn(), t = today(), a = L.plan[t] = L.plan[t] || [], id = b.dataset.id;
+    if (a.includes(id)) a.splice(a.indexOf(id), 1);
+    else {
+      a.push(id); burst(b, '✨', 6);
+      // 剛好把最後一個核心打勾 → 給一句鼓勵
+      const core = planToday().filter(x => x.core);
+      if (core.some(x => x.id === id) && core.every(x => a.includes(x.id))) toast('核心都完成了！今天已經是很棒的一天 💗');
+    }
+    save(); renderAll();
+  },
+  lread(b) {
+    const L = ensureLearn(), id = b.dataset.id;
+    if (L.read[id]) delete L.read[id]; else { L.read[id] = today(); burst(b, '📖', 6); toast('讀完一課了，你正在變得更懂自己 ✨'); }
+    save(); renderAll();
+  },
+  saveWhy() { ensureLearn().why = ($('#whyTxt')?.value || '').trim().slice(0, 300); save(); renderAll(); toast('存好了，累的時候回來看看 💗'); },
+  reloadPhoto(b) { delete urlCache[b.dataset.pid]; b.dataset.act = 'viewPhoto'; b.closest('.broken')?.classList.remove('broken'); fillPhotos(); },
+  async backupCopy() {
+    const txt = backupText();
+    try { await navigator.clipboard.writeText(txt); markBackup(); renderAll(); toast('備份複製好了，去「備忘錄」貼上存起來 📋'); }
+    catch (e) {
+      // 不能自動複製：把文字放出來，讓她長按全選複製
+      modal(`<h2 style="margin-bottom:8px">📋 請手動複製</h2><p class="muted">長按下面的文字 →「全選」→「拷貝」，再貼到備忘錄。</p>
+        <textarea class="bk" readonly>${esc(txt)}</textarea><button class="btn" data-act="backupDone" style="margin-top:10px">複製好了</button>`);
+      const ta = $('#modalBox textarea'); ta?.focus(); ta?.select();
+    }
+  },
+  backupDone() { markBackup(); closeModal(); renderAll(); },
+  backupFile() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' }));
+    a.download = `mochi-backup-${today()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    markBackup(); renderAll(); toast('備份檔下載好了 💾');
+  },
+  restoreOpen() {
+    modal(`<h2 style="margin-bottom:8px">📥 還原備份</h2><p class="muted">把備忘錄裡的備份文字整段貼進來${IS_ARTIFACT ? '' : '，或選備份檔'}。</p>
+      <textarea class="bk" id="rsTxt" placeholder="貼上備份文字…"></textarea>
+      ${IS_ARTIFACT ? '' : '<label class="btn ghost sm" style="margin-top:8px;position:relative">選備份檔<input type="file" id="rsFile" accept=".json,application/json,text/plain" style="position:absolute;inset:0;opacity:0"></label>'}
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="restoreGo">下一步</button></div>`);
+    $('#rsFile')?.addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) restoreFrom(await f.text()); });
+  },
+  restoreGo() { restoreFrom($('#rsTxt')?.value); },
+  doRestore() {
+    if (!restoreData) return;
+    const d = restoreData; restoreData = null;
+    S = migrate({ ...blank(), ver: 1, ...d });
+    S.profile = { ...DEFAULT_PROFILE, ...S.profile };
+    applyLevels(); save(); closeModal(); go(); toast('還原好了，歡迎回來 💗');
+  },
+  setupGo() {
+    const n = id => parseFloat($(id).value);
+    const h = n('#suH'), st = n('#suS'), g = n('#suG');
+    if (!(h > 100 && h < 250)) { toast('身高好像怪怪的，再看一下 🙈'); return; }
+    if (!(st > 30 && st < 400)) { toast('現在體重好像怪怪的，再看一下 🙈'); return; }
+    if (!(g > 30 && st - g >= 3)) { toast('目標體重要比現在少 3 kg 以上喔'); return; }
+    S.profile = { ...S.profile, height: h, start: st, levelTo: splitLevels(st, g), protein: clamp(Math.round(g * 1.3), 50, 120) };
+    S.weights = S.weights.filter(w => w.date !== today());
+    S.weights.push({ date: today(), kg: Math.round(st * 10) / 10, note: '' });
+    applyLevels(); save(); location.hash = 'learn'; learnTab = 'howto'; go(); toast('冒險開始！先看看每天怎麼用 🌱');
+  },
+  photoHelp() {
+    modal(`<h2 style="margin-bottom:8px">📷 照片放不上去的話</h2>
+      <p style="text-align:left">先把頁面關掉重新打開再試一次。還是不行，就改用 Safari 打開（這不是你的問題）：</p>
+      <ol class="tips" style="text-align:left">
+        <li>按下面的「複製網址」。</li>
+        <li>打開 <b>Safari</b>，貼上網址，登入同一個 Claude 帳號。</li>
+        <li>在 Safari 裡上傳照片。因為有雲端同步，照片和紀錄會自動出現在 Claude App 裡。</li>
+        <li>想更方便：在 Safari 按「分享 → 加入主畫面」，之後從主畫面圖示打開，就都能上傳了。</li>
+      </ol>
+      <p class="urlbox">${APP_URL}</p>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn pink" data-act="copyUrl"><i data-lucide="copy"></i>複製網址</button>
+        <a class="btn ghost" href="${APP_URL}" target="_blank" rel="noopener">直接打開</a>
+      </div>
+      <p class="muted" style="margin-top:10px;font-size:13px">如果右上角顯示「📱 存在這台」而不是「☁️ 已同步」，代表還沒連上雲端，兩邊的資料不會互通。</p>
+      <button class="btn ghost sm" data-act="close" style="margin-top:12px">知道了</button>`);
+  },
+  async copyUrl(b) {
+    try { await navigator.clipboard.writeText(APP_URL); toast('網址複製好了，去 Safari 貼上 ✨'); }
+    catch (e) {
+      // 不能自動複製：把網址選起來，讓她長按複製
+      const box = $('.urlbox'); if (box) { const r = document.createRange(); r.selectNodeContents(box); getSelection().removeAllRanges(); getSelection().addRange(r); }
+      toast('請長按上面的網址，選「拷貝」');
+    }
+  },
+  homeAdded() { S.homeAdded = !S.homeAdded; save(); renderAll(); },
+  quiz(b) { const i = +b.dataset.q; if (quizPick[i] !== undefined) return; quizPick[i] = +b.dataset.o; if (quizPick[i] === LABEL_QUIZ[i].a) burst(b, '⭕', 6); renderAll(); },
+  mcat(b) { machineCat = b.dataset.v; renderAll(); },
+  knee() { S.kneeDay = S.kneeDay === today() ? '' : today(); save(); renderAll(); },
+  close() { closeModal(); }
+};
+// 上傳照片、打字（打字自動存，不用按儲存）
+function onFilePicked(e) {
+  const el = e.currentTarget;
+  if (el._handled === el.files) return;  // 同一次選擇只處理一次
+  el._handled = el.files;
+  pickingUntil = 0;
+  const files = el.files ? [...el.files] : [];
+  el.value = '';
+  if (!files.length) return flushRender();
+  if (el.dataset.photo) addPhotos(el.dataset.photo, files).finally(flushRender);
+  else if (el.dataset.bodyphoto) addBodyPhoto(files[0]).finally(flushRender);
+}
+function bindFileInputs() {
+  document.querySelectorAll('input[type=file]').forEach(el => {
+    if (el._bound) return;
+    el._bound = true;
+    el.addEventListener('change', onFilePicked);
+    el.addEventListener('input', onFilePicked);
+    el.addEventListener('cancel', () => { pickingUntil = 0; flushRender(); });
+  });
+}
+let jT;
+document.addEventListener('input', e => {
+  if (e.target.matches('textarea[data-slot]')) saveDiaryText(e.target.dataset.slot, e.target.value);
+  // 心得、偷吃內容：打字自動存
+  if (e.target.matches('textarea[data-j], textarea[data-cheat]')) {
+    const en = diaryEntry(diaryDay || today());
+    if (e.target.dataset.j) en.j = e.target.value; else if (en.cheat) en.cheat.text = e.target.value;
+    clearTimeout(jT); jT = setTimeout(save, 500);
+  }
+});
+async function addBodyPhoto(file) {
+  if (!isImg(file)) { photoFail('type'); return; }
+  toast('照片處理中…');
+  try {
+    const photo = await storePhoto(await withTimeout(shrink(file), 30000));
+    S.body.push({ id: uid(), date: today(), photo, kg: currentKg(), angle: bodyAngle, note: ($('#bNote')?.value || '').trim() });
+    save(); renderAll(); toast('📸 體態照存好了，你正在改變 💖');
+  } catch (e) { photoFail(e.why || 'decode'); }
+}
+document.addEventListener('click', e => {
+  if (e.target.matches?.('input[type=file]')) pickingUntil = Date.now() + 120000;   // 最多等 2 分鐘
+  const b = e.target.closest('[data-act]');
+  if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b);
+  else if (e.target.id === 'modal') closeModal();
+});
+document.addEventListener('input', e => { if (e.target.classList?.contains('lbin')) labelCalc(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && (e.target.id === 'dW' || e.target.id === 'wW')) ACT.saveW({ dataset: { src: e.target.id[0] } });
+});
+addEventListener('hashchange', go);
+
+/* =====================================================================
+   ☁️ 9. 跨裝置同步（存在你 Claude 帳號底下的私人空間，只有你自己讀得到）
+   做法：每一天 = 雲端一份文件（體重、習慣、餐點、運動、請假券、三餐日記）
+         另有一份 meta 文件放設定和每週覆盤；照片傳到 assets，只存 id
+   規則：這台先存 localStorage，再把「有變的那幾天」推上雲端；
+         別台改過的天數會即時拉下來。假資料（demo）永遠不上傳。
+   ===================================================================== */
+const Sync = { db: null, assets: null, uid: null, days: null, meta: null, ready: false, metaReady: false,
+               h: {}, mh: null, pushing: false, again: false, timer: null, renderLater: false };
+const SYNC_KEY = 'mochi-diet.sync';
+const H = o => { const str = JSON.stringify(o); let h = 5381; for (let i = 0; i < str.length; i++) h = (h * 33 ^ str.charCodeAt(i)) >>> 0; return h.toString(36) + str.length; };
+const clone = o => JSON.parse(JSON.stringify(o));
+function setStatus(k) {
+  const map = { local: ['📱 存在這台', ''], wait: ['☁️ 連線中…', 'warn'], ok: ['☁️ 已同步', 'ok'], busy: ['☁️ 同步中…', 'warn'],
+                off: ['☁️ 連不上，先存這台', 'warn'], full: ['☁️ 雲端空間滿了', 'warn'] };
+  const el = $('#syncChip'); if (!el) return;
+  el.textContent = map[k][0]; el.className = 'sync ' + map[k][1];
+}
+function saveSyncState() { try { localStorage.setItem(SYNC_KEY, JSON.stringify({ uid: Sync.uid, h: Sync.h, mh: Sync.mh })); } catch (e) {} }
+function loadSyncState() {
+  try { const o = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); if (o && o.uid === Sync.uid) { Sync.h = o.h || {}; Sync.mh = o.mh ?? null; } } catch (e) {}
+}
+// 把本機資料依日期整理成「一天一份」（不含假資料）
+function dayBodies() {
+  const out = {}, g = d => out[d] ??= { w: null, meals: [], lazy: [], moves: [], passes: [], diary: null };
+  for (const w of S.weights) if (!w.demo) g(w.date).w = { kg: w.kg, note: w.note || '' };
+  for (const m of S.meals) if (!m.demo) g(m.date).meals.push({ id: m.id, rid: m.rid, name: m.name, e: m.e, ...(m.p != null ? { p: m.p } : {}) });
+  for (const x of S.waist) if (!x.demo) g(x.date).waist = x.cm;
+  for (const l of S.lazy) if (!l.demo) g(l.date).lazy.push(l.rule);
+  for (const m of S.moves) if (!m.demo) g(m.date).moves.push({ id: m.id, mid: m.mid, name: m.name, stars: m.stars });
+  for (const p of S.passes) if (!p.demo) g(p.date).passes.push({ id: p.id, reason: p.reason });
+  for (const d in S.diary) {
+    const e = S.diary[d]; if (e.demo) continue;
+    const x = {};
+    for (const m of MEAL_SLOTS) { const v = e[m.id]; if (v && (v.text?.trim() || v.photos?.length)) x[m.id] = { text: v.text || '', photos: [...(v.photos || [])] }; }
+    if (e.j?.trim()) x.j = e.j;
+    if (e.mood) x.mood = e.mood;
+    if (e.cheat?.v) x.cheat = { v: e.cheat.v, text: e.cheat.text || '' };
+    if (Object.keys(x).length) g(d).diary = x;
+  }
+  for (const x of S.body) if (!x.demo) (g(x.date).body ??= []).push({ id: x.id, photo: x.photo, kg: x.kg, angle: x.angle || '', note: x.note || '' });
+  return out;
+}
+const metaBody = () => ({ profile: S.profile, reviews: Object.fromEntries(Object.entries(S.reviews).filter(([, v]) => !v.demo)), nsv: S.nsv || {}, learn: learnBody() });
+// 用雲端的一天取代本機那天（b = null 代表那天被刪光）
+function applyDay(d, b) {
+  S.weights = S.weights.filter(x => x.demo || x.date !== d);
+  S.meals = S.meals.filter(x => x.demo || x.date !== d);
+  S.lazy = S.lazy.filter(x => x.demo || x.date !== d);
+  S.moves = S.moves.filter(x => x.demo || x.date !== d);
+  S.passes = S.passes.filter(x => x.demo || x.date !== d);
+  S.body = S.body.filter(x => x.demo || x.date !== d);
+  S.waist = S.waist.filter(x => x.demo || x.date !== d);
+  if (S.diary[d] && !S.diary[d].demo) delete S.diary[d];
+  if (!b) return;
+  b = clone(b);
+  if (b.w) S.weights.push({ date: d, kg: b.w.kg, note: b.w.note || '' });
+  (b.meals || []).forEach(m => S.meals.push({ ...m, date: d }));
+  (b.lazy || []).forEach(rule => S.lazy.push({ date: d, rule }));
+  (b.moves || []).forEach(m => S.moves.push({ ...m, date: d }));
+  (b.passes || []).forEach(p => S.passes.push({ ...p, date: d }));
+  (b.body || []).forEach(x => S.body.push({ ...x, date: d }));
+  if (b.waist) S.waist.push({ date: d, cm: b.waist });
+  if (b.diary) S.diary[d] = b.diary;
+}
+// 第一次同步時，兩邊同一天都有資料 → 合併（不弄丟任何一邊）
+function mergeBody(c, l) {
+  const byId = (a, b) => [...a, ...b.filter(x => !a.some(y => y.id === x.id))];
+  const m = clone(c);
+  m.w = c.w || l.w;
+  m.meals = byId(c.meals || [], l.meals || []);
+  m.moves = byId(c.moves || [], l.moves || []);
+  m.passes = byId(c.passes || [], l.passes || []);
+  m.lazy = [...new Set([...(c.lazy || []), ...(l.lazy || [])])];
+  const bd = byId(c.body || [], l.body || []); if (bd.length) m.body = bd;
+  if (!m.waist && l.waist) m.waist = l.waist;
+  if (l.diary) {
+    m.diary ??= {};
+    for (const k of ['j', 'mood', 'cheat']) { if (l.diary[k] && !m.diary[k]) m.diary[k] = l.diary[k]; }
+    if (l.diary.j && m.diary.j && l.diary.j !== m.diary.j && !m.diary.j.includes(l.diary.j)) m.diary.j += '\n' + l.diary.j;
+    for (const k of MEAL_SLOTS.map(x => x.id)) {
+      if (!l.diary[k]) continue;
+      const a = m.diary[k], b = l.diary[k];
+      m.diary[k] = !a ? b : { text: a.text === b.text || !b.text ? a.text : (a.text ? a.text + '｜' : '') + b.text, photos: [...new Set([...(a.photos || []), ...(b.photos || [])])] };
+    }
+  }
+  return m;
+}
+function stripDemo() {
+  LISTS.forEach(k => S[k] = S[k].filter(x => !x.demo));
+  for (const k in S.reviews) if (S.reviews[k].demo) delete S.reviews[k];
+  for (const k in S.diary) if (S.diary[k].demo) delete S.diary[k];
+}
+// 雲端資料進來後重畫；正在打字就等打完再畫，免得打斷
+// 📷 正在選照片（相簿開著）：這段時間不能重畫，不然上傳按鈕被換掉，選好的照片會送不進來
+let pickingUntil = 0;
+const picking = () => Date.now() < pickingUntil;
+function refreshSafe() {
+  const a = document.activeElement;
+  if (picking() || (a && a.closest('main') && /^(INPUT|TEXTAREA)$/.test(a.tagName))) { Sync.renderLater = true; return; }
+  renderAll();
+}
+function flushRender() {
+  if (Sync.renderLater && !picking() && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { Sync.renderLater = false; renderAll(); }
+}
+document.addEventListener('focusout', () => setTimeout(flushRender, 50));
+
+function onDays(snap) {
+  if (snap.metadata.fromCache) return;          // 只信雲端確認過的版本
+  clearTimeout(Sync.timer);
+  const first = !Sync.ready;
+  const cloud = {};
+  snap.docs.forEach(doc => { if (doc.exists) cloud[doc.id] = doc.data(); });
+  if (first && Object.keys(cloud).length && LISTS.some(k => S[k].some(x => x.demo))) stripDemo(); // 雲端已有真資料 → 這台的假資料收掉
+  const local = dayBodies();
+  const dates = new Set([...Object.keys(cloud), ...Object.keys(Sync.h), ...(first ? Object.keys(local) : [])]);
+  let changed = false;
+  for (const d of dates) {
+    const c = cloud[d], l = local[d];
+    const ch = c ? H(c) : null, lh = l ? H(l) : null, sh = Sync.h[d] ?? null;
+    if (ch === lh) { if (ch) Sync.h[d] = ch; else delete Sync.h[d]; continue; }
+    if (lh !== sh) {                                   // 這台有還沒推上去的修改 → 以這台為準
+      if (first && c && l && !sh) { applyDay(d, mergeBody(c, l)); Sync.h[d] = ch; changed = true; }
+      continue;
+    }
+    applyDay(d, c || null); changed = true;           // 別台改過 → 拉下來
+    if (ch) Sync.h[d] = ch; else delete Sync.h[d];
+  }
+  Sync.ready = true;
+  saveSyncState();
+  if (changed || first) { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} refreshSafe(); }
+  setStatus('ok');
+  schedulePush();
+  if (first) uploadLocalPhotos();
+}
+function onMeta(snap) {
+  if (snap.metadata.fromCache) return;
+  const first = !Sync.metaReady;
+  const c = snap.exists ? snap.data() : null, l = metaBody();
+  const ch = c ? H(c) : null, lh = H(l);
+  Sync.metaReady = true;
+  if (ch !== lh && c) {
+    if (lh !== Sync.mh && !first) { /* 這台的設定還沒推上去 → 以這台為準 */ }
+    else {
+      S.profile = { ...DEFAULT_PROFILE, ...clone(c.profile || {}) }; applyLevels();
+      for (const k in S.reviews) if (!S.reviews[k].demo) delete S.reviews[k];
+      Object.assign(S.reviews, clone(c.reviews || {}), first ? Object.fromEntries(Object.entries(l.reviews).filter(([k]) => !(c.reviews || {})[k])) : {});
+      S.nsv = { ...(first ? l.nsv : {}), ...clone(c.nsv || {}) };
+      S.learn = mergeLearn(c.learn, first ? l.learn : null);
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+      refreshSafe();
+    }
+  }
+  if (ch) Sync.mh = ch;
+  saveSyncState();
+  schedulePush();
+}
+let pushT;
+function schedulePush() { if (Sync.db) { clearTimeout(pushT); pushT = setTimeout(push, 1200); } }
+// 把有變的天數推上雲端；同一份文件一次只寫一筆
+async function push() {
+  if (!Sync.ready || !Sync.metaReady) return;
+  if (Sync.pushing) { Sync.again = true; return; }
+  Sync.pushing = true;
+  try {
+    const bodies = dayBodies();
+    for (const d of new Set([...Object.keys(bodies), ...Object.keys(Sync.h)])) {
+      const b = bodies[d], hs = b ? H(b) : null;
+      if (hs === (Sync.h[d] ?? null)) continue;
+      setStatus('busy');
+      if (b) await Sync.days.doc(d).set(clone(b)); else await Sync.days.doc(d).delete();
+      if (hs) Sync.h[d] = hs; else delete Sync.h[d];
+      saveSyncState();
+    }
+    const m = metaBody(), mh = H(m);
+    if (mh !== Sync.mh) { setStatus('busy'); await Sync.meta.set(clone(m)); Sync.mh = mh; saveSyncState(); }
+    setStatus('ok');
+  } catch (e) {
+    setStatus(e?.code === 'quota_exceeded' ? 'full' : 'off');
+    if (e?.code === 'unavailable') { clearTimeout(pushT); pushT = setTimeout(push, 3000 + Math.random() * 3000); }
+  } finally {
+    Sync.pushing = false;
+    if (Sync.again) { Sync.again = false; schedulePush(); }
+  }
+}
+// 之前只存在這台的照片，連上雲端後自動補傳
+async function uploadLocalPhotos() {
+  if (!Sync.assets) return;
+  let n = 0;
+  for (const d in S.diary) {
+    if (S.diary[d].demo) continue;
+    for (const m of MEAL_SLOTS) {
+      const x = S.diary[d][m.id]; if (!x?.photos) continue;
+      for (let i = 0; i < x.photos.length; i++) {
+        const id = x.photos[i]; if (id.startsWith('a:')) continue;
+        try {
+          const blob = await photoBlob(id); if (!blob) continue;
+          const a = await Sync.assets.upload(blob);
+          urlCache['a:' + a.id] = URL.createObjectURL(blob); PhotoDB.put('a:' + a.id, blob).catch(() => {});
+          x.photos[i] = 'a:' + a.id; n++;
+          forgetPhoto(id);
+        } catch (e) { return; }
+      }
+    }
+  }
+  for (const x of S.body) {
+    if (x.demo || x.photo.startsWith('a:')) continue;
+    try {
+      const blob = await photoBlob(x.photo); if (!blob) continue;
+      const a = await Sync.assets.upload(blob);
+      urlCache['a:' + a.id] = URL.createObjectURL(blob); PhotoDB.put('a:' + a.id, blob).catch(() => {}); forgetPhoto(x.photo);
+      x.photo = 'a:' + a.id; n++;
+    } catch (e) { break; }
+  }
+  if (n) { save(); refreshSafe(); toast(`☁️ ${n} 張照片同步到雲端了`); }
+}
+async function startSync() {
+  if (!window.claude?.use) return setStatus('local');
+  setStatus('wait');
+  Sync.timer = setTimeout(() => setStatus('off'), 10000);
+  const [db, user, assets] = await Promise.all(['db', 'user', 'assets'].map(n => window.claude.use(n).catch(() => null)));
+  const id = await user?.id?.().catch(() => null);
+  if (!db || !id) { clearTimeout(Sync.timer); return setStatus('local'); }
+  Object.assign(Sync, { db, assets, uid: id });
+  loadSyncState();
+  Sync.meta = db.doc(`data/users/${id}/meta`);
+  Sync.days = db.doc(`data/users/${id}/app`).collection('days');
+  Sync.meta.onSnapshot(onMeta, () => setStatus('off'));
+  Sync.days.onSnapshot(onDays, () => { clearTimeout(Sync.timer); setStatus('off'); });
+}
+
+/* =====================================================================
+   🚀 10. 啟動：第一次打開會放入 10 天假資料
+   ===================================================================== */
+S = load();
+if (!S) { S = blank(); if (WITH_DEMO) seedDemo(S); } else S = migrate(S);
+applyLevels();
+save();
+const now = new Date();
+$('#todayLabel').textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日 星期${WEEK[now.getDay()]}`;
+if (window.Chart) Chart.defaults.color = '#8A7266';
+go();
+startSync();
+}
+</script>
+</body>
+</html>
