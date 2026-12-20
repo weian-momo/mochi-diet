@@ -427,6 +427,7 @@ section.view.on{display:block;animation:pop .35s ease}
 @media(max-width:440px){.cmpsel{grid-template-columns:minmax(0,1fr)}.cmpsel .swap{justify-self:center;transform:rotate(90deg)}}
 .toab{display:flex;gap:6px;margin-top:6px}
 .toab button{flex:1;min-height:32px;border-radius:99px;background:var(--bg);font-size:12px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}
+.dedit{background:none;padding:0 2px;font:inherit;font-size:inherit;color:var(--ink);text-decoration:underline dotted;cursor:pointer;min-height:28px}
 </style>
 </head>
 <body>
@@ -2033,7 +2034,7 @@ function rBody() {
       <div class="hrow"><h2>體態時間軸</h2><span class="muted">${all.length} 張</span></div>
       ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard"><img data-pid="${esc(x.photo)}" data-act="viewPhoto" data-id="${esc(x.photo)}" alt="${md(x.date)} 體態照">
         <button class="x" data-act="askDelBody" data-id="${esc(x.id)}" aria-label="刪除這張體態照"><i data-lucide="x"></i></button>
-        <div class="cap2"><b>第 ${dayN(x)} 天</b> ${md(x.date)} ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}
+        <div class="cap2"><b>第 ${dayN(x)} 天</b> <button class="dedit" data-act="bodyDate" data-id="${esc(x.id)}" aria-label="修改拍攝日期">${md(x.date)} ✏️</button> ${esc(x.angle || '')} <span class="num">${x.kg ? K(x.kg) + 'kg' : ''}</span>${x.note ? `<br><span class="muted">${esc(x.note)}</span>` : ''}
           <span class="toab"><button data-act="cmpSet" data-side="a" data-id="${esc(x.id)}">放左邊</button><button data-act="cmpSet" data-side="b" data-id="${esc(x.id)}">放右邊</button></span></div></div>`).join('')}</div>`
         : '<p class="muted">拍的照片會依日期排在這裡。</p>'}
     </div>
@@ -2577,6 +2578,20 @@ const ACT = {
   // 體態
   bangle(b) { bodyAngle = b.dataset.v; renderAll(); },
   cangle(b) { cmpAngle = b.dataset.v; renderAll(); },
+  bodyDate(b) {
+    const x = S.body.find(y => y.id === b.dataset.id); if (!x) return;
+    modal(`<h2 style="margin-bottom:8px">📅 修改拍攝日期</h2>
+      <p class="muted">「第幾天」和體重會跟著這個日期重新算。</p>
+      <input type="date" id="bdDate" class="txt" value="${x.date}" max="${today()}" style="margin-top:12px;font-size:16px">
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="bodyDateSave" data-id="${esc(x.id)}">儲存</button></div>`);
+  },
+  bodyDateSave(b) {
+    const x = S.body.find(y => y.id === b.dataset.id), v = $('#bdDate')?.value;
+    if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(v || '')) { toast('請選一個日期 📅'); return; }
+    if (v > today()) { toast('不能選未來的日期喔'); return; }
+    x.date = v; x.kg = kgOn(v);
+    save(); closeModal(); renderAll(); toast(`改好了，記在 ${md(v)} 📅`);
+  },
   askDelBody(b) { pendingDel = { body: b.dataset.id }; ask('要刪掉這張體態照嗎？刪了就找不回來囉。', 'doDelBody'); },
   doDelBody() {
     closeModal();
@@ -2763,13 +2778,54 @@ document.addEventListener('input', e => {
     clearTimeout(jT); jT = setTimeout(save, 500);
   }
 });
+/* ---------- 📅 讀照片的拍攝日期（JPEG 裡的 EXIF）---------- */
+// 回傳 'YYYY-MM-DD'；沒有拍攝日期（截圖、LINE 存的圖…）就回傳 null
+async function photoTakenDate(file) {
+  try {
+    const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;           // 不是 JPEG
+    let o = 2;
+    while (o + 10 < v.byteLength) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) return exifDate(v, o + 10);   // 'Exif'
+      if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) break;   // 讀到影像資料就停
+      o += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+function exifDate(v, t) {
+  const le = v.getUint16(t) === 0x4949;                    // II = little endian
+  const u16 = p => v.getUint16(t + p, le), u32 = p => v.getUint32(t + p, le);
+  const txt = (p, n) => { let r = ''; for (let i = 0; i < n - 1; i++) r += String.fromCharCode(v.getUint8(t + p + i)); return r; };
+  const ifd = p => { const n = u16(p), tags = {}; for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; tags[u16(e)] = { n: u32(e + 4), at: u32(e + 8) }; } return tags; };
+  const i0 = ifd(u32(4));
+  let raw = null;
+  if (i0[0x8769]) { const ex = ifd(i0[0x8769].at), d = ex[0x9003] || ex[0x9004]; if (d) raw = txt(d.at, d.n); }   // 拍攝時間
+  if (!raw && i0[0x0132]) raw = txt(i0[0x0132].at, i0[0x0132].n);                                               // 檔案時間
+  const m = raw && raw.match(/^(\d{4}):(\d{2}):(\d{2})/);
+  const d = m && `${m[1]}-${m[2]}-${m[3]}`;
+  return d && d >= '2000-01-01' && d <= today() ? d : null;
+}
+// 那天的體重：當天有記就用；沒有就用那天之前最近的一筆；再沒有就用之後最近的一筆
+function kgOn(date) {
+  const w = sortedW();
+  const before = w.filter(x => x.date <= date).at(-1), after = w.find(x => x.date > date);
+  return (before || after)?.kg ?? currentKg();
+}
 async function addBodyPhoto(file) {
   if (!isImg(file)) { photoFail('type'); return; }
   toast('照片處理中…');
   try {
+    const taken = await photoTakenDate(file);   // 先讀日期（縮小後就沒有了）
+    const date = taken || today();
     const photo = await storePhoto(await withTimeout(shrink(file), 30000));
-    S.body.push({ id: uid(), date: today(), photo, kg: currentKg(), angle: bodyAngle, note: ($('#bNote')?.value || '').trim() });
-    save(); renderAll(); toast('📸 體態照存好了，你正在改變 💖');
+    const x = { id: uid(), date, photo, kg: kgOn(date), angle: bodyAngle, note: ($('#bNote')?.value || '').trim() };
+    S.body.push(x);
+    save(); renderAll();
+    if (!taken) toast('📸 存好了！沒讀到拍攝日期，先記成今天，點照片下的日期可以改');
+    else if (taken !== today()) toast(`📸 存好了！照片是 ${md(taken)} 拍的，已記在那天`);
+    else toast('📸 體態照存好了，你正在改變 💖');
   } catch (e) { photoFail(e.why || 'decode'); }
 }
 document.addEventListener('click', e => {
