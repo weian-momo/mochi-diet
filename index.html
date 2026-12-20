@@ -540,6 +540,15 @@ section.view.on{display:block;animation:pop .35s ease}
 .gsec{background:#FFFaf6;border-radius:12px;padding:8px 12px;margin-top:10px}.gsec summary{cursor:pointer;font-weight:700}
 .gchk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}.gmod{text-align:left}.galt{background:#FFF4D6;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.galt p{margin:4px 0}.gchk input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#FF8FAB}
 .groad details{background:#FFFaf6;border-radius:12px;padding:8px 12px;margin-top:8px}.groad summary{cursor:pointer}.groad h4{margin:8px 0 2px}
+.pcal h2{font-size:18px}.pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.pw{text-align:center;font-size:12px;color:var(--muted,#8a7f78)}
+.pc{position:relative;aspect-ratio:1/1.1;border:0;border-radius:10px;background:#FFF8F4;font:inherit;color:inherit;padding:3px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.pc b{font-size:15px}.pc small{font-size:10px;color:#B8A9A0}.pc i{position:absolute;bottom:4px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#C45AA0}
+.pc.on{background:#F28BA8;color:#fff}.pc.on small{color:#FFE3EA}.pc.pred{background:#fff;outline:2px dashed #F7B6C8;outline-offset:-3px}
+.pc.td{box-shadow:inset 0 0 0 2px var(--ink,#4a3b35)}.pc.sel{box-shadow:inset 0 0 0 3px #8B6CF0}.pc.fut{cursor:default}.pc.fut:not(.pred){opacity:.55}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:3px}.lg.on{background:#F28BA8}.lg.pred{outline:2px dashed #F7B6C8;outline-offset:-2px}.lg.dot{background:#C45AA0;border-radius:50%;width:7px;height:7px}
+.psel{background:#FFF1F5;border-radius:12px;padding:10px 12px;margin-top:10px}
+.pchip[data-act]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1401,7 +1410,8 @@ function cycleInfo() {
   let next = addDays(last.start, len); while (next < addDays(t, -3)) next = addDays(next, len);
   const day = Math.round((toDate(t) - toDate(last.start)) / 864e5) + 1;
   const on = inPeriod(t), open = !last.end && last.start >= addDays(t, -10);
-  return { len, plen, last, next, day, on, open, until: Math.round((toDate(next) - toDate(t)) / 864e5), guessed: !gaps.length, irregular: gaps.length >= 3 && Math.max(...gaps.slice(-6)) - Math.min(...gaps.slice(-6)) > 9 };
+  const gapAll = st.slice(1).map((x, i) => Math.round((toDate(x.start) - toDate(st[i].start)) / 864e5));
+  return { len, plen, last, next, day, on, open, until: Math.round((toDate(next) - toDate(t)) / 864e5), guessed: !gaps.length, missed: gapAll.some(g => g > 45), irregular: gaps.length >= 3 && Math.max(...gaps.slice(-6)) - Math.min(...gaps.slice(-6)) > 9 };
 }
 // 🍡 歡迎回來：3 天以上沒有任何紀錄、今天也還沒記 → 不提斷掉，只給一件超小的事
 function lastActive() {
@@ -1697,15 +1707,60 @@ function periodCard(d) {
       ${cur ? (cur.end ? `<span class="muted" style="font-size:13px">${md(cur.start)}～${md(cur.end)}</span><button class="btn sm ghost" data-act="periodUnend" data-id="${esc(cur.id)}">還沒結束</button>` : `<button class="btn sm pink" data-act="periodEnd" data-id="${esc(cur.id)}">${d === t ? '今天' : '這天'}結束了</button>`)
         : `<button class="btn sm pink" data-act="periodStart">🩸 ${d === t ? '今天' : '這天'}來了</button>`}
       ${cur ? `<button class="linkbtn" data-act="periodDel" data-id="${esc(cur.id)}">記錯了，刪掉這次</button>` : ''}
+      <button class="btn sm ghost" data-act="pcal" style="margin-left:auto">📅 月曆・補記</button>
     </div>
     ${on || sym.length ? `<p style="font-size:13px;margin-top:10px">${d === t ? '今天' : '這天'}的感覺（可複選）</p><div class="qs" style="margin-top:4px">${PSYMS.map(y => `<button class="chip ${sym.includes(y) ? 'on' : ''}" data-act="psym" data-v="${y}">${y}</button>`).join('')}</div>` : ''}
     ${c && (c.on || (c.until >= 0 && c.until <= 3)) ? `<p class="muted" style="font-size:13px;margin-top:8px">💡 經期前後體重常常多 1～2 kg，是水不是胖。想吃甜可以選黑巧克力 1～2 小塊、地瓜、香蕉；多喝溫水，蛋白質照常吃。</p>` : ''}
   </div>`;
 }
+// 📅 生理期月曆：一個月一頁，點任何一天補記
+let pcalMonth = null, pcalSel = null, pcalDelAsk = false;
+function pcalHtml() {
+  const t = today(), c = cycleInfo(), m0 = pcalMonth || t.slice(0, 7);
+  const [y, m] = m0.split('-').map(Number), first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate();
+  const lead = (first.getDay() + 6) % 7, key = dd => `${y}-${pad(m)}-${pad(dd)}`;
+  const st = [...(S.periods || [])].sort((a, b) => a.start.localeCompare(b.start));
+  const recOf = d => st.find(x => x.start <= d && d <= periodEnd(x));
+  const lastStartBefore = d => st.filter(x => x.start <= d).at(-1);
+  const preds = []; if (c) { let n = c.next; for (let i = 0; i < 3; i++) { preds.push(n); n = addDays(n, c.len); } }
+  const isPred = d => d > t && !recOf(d) && preds.some(n => d >= n && d <= addDays(n, c.plen - 1));
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<span class="pc0"></span>');
+  for (let dd = 1; dd <= days; dd++) {
+    const d = key(dd), r = recOf(d), ls = lastStartBefore(d), ps = d > t ? preds.filter(n => n <= d).at(-1) : null;
+    const from = ps && (!ls || ps > ls.start) ? ps : ls?.start, cd = from ? Math.round((toDate(d) - toDate(from)) / 864e5) + 1 : '';
+    const cls = [r ? 'on' : '', isPred(d) ? 'pred' : '', d === t ? 'td' : '', d === pcalSel ? 'sel' : '', d > t ? 'fut' : ''].join(' ');
+    cells.push(`<button class="pc ${cls}" data-act="pcalPick" data-d="${d}" ${d > t ? 'disabled' : ''}><b>${dd}</b><small>${cd && cd < 100 ? cd : ''}</small>${(S.psym[d] || []).length ? '<i></i>' : ''}</button>`);
+  }
+  const prev = `${first.getMonth() === 0 ? y - 1 : y}-${pad(first.getMonth() === 0 ? 12 : m - 1)}`, nextM = `${m === 12 ? y + 1 : y}-${pad(m === 12 ? 1 : m + 1)}`;
+  return `<div class="gmod pcal">
+    <div class="hrow"><button class="linkbtn" data-act="pcalNav" data-v="${prev}">‹ 上個月</button><h2>${y} 年 ${m} 月</h2><button class="linkbtn" data-act="pcalNav" data-v="${nextM}" ${nextM > addDays(t, 62).slice(0, 7) ? 'disabled' : ''}>下個月 ›</button></div>
+    <div class="pgrid">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<span class="pw">${w}</span>`).join('')}${cells.join('')}</div>
+    <p class="muted" style="font-size:12px;margin-top:6px"><span class="lg on"></span>有記錄的經期　<span class="lg pred"></span>預計會來　小數字＝週期第幾天　<span class="lg dot"></span>有記症狀</p>
+    ${c && c.missed ? '<p class="muted" style="font-size:12px;margin-top:4px">📝 有一段間隔超過 45 天，應該是中間忘了記。那段不會算進平均週期；想補的話，點那個月來的那天就好。</p>' : ''}
+    <div class="psel">${pcalSel ? pcalSelHtml(pcalSel, recOf(pcalSel)) : '<p class="muted" style="font-size:14px">點一天就可以補記「這天來了」或「這天結束」。</p>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close">關閉</button>${pcalMonth && pcalMonth !== t.slice(0, 7) ? `<button class="linkbtn" data-act="pcalNav" data-v="${t.slice(0, 7)}">回到這個月</button>` : ''}</div>
+  </div>`;
+}
+function pcalSelHtml(d, r) {
+  const head = `<b>${toDate(d).getMonth() + 1} 月 ${toDate(d).getDate()} 日（${WEEK[toDate(d).getDay()]}）</b>`;
+  if (r) {
+    const e = periodEnd(r), len = Math.round((toDate(e) - toDate(r.start)) / 864e5) + 1;
+    return `${head}<p class="muted" style="font-size:13px;margin:2px 0 8px">這次：${md(r.start)}～${r.end ? md(r.end) : md(e) + '（還沒按結束）'}・${len} 天</p>
+      <div class="row" style="gap:6px">
+        ${d !== r.start ? `<button class="btn sm pink" data-act="pcalSet" data-v="end">這天是最後一天</button><button class="btn sm ghost" data-act="pcalSet" data-v="start">改成這天才開始</button>` : `<button class="btn sm ghost" data-act="pcalSet" data-v="end">只有這一天</button>`}
+        <button class="linkbtn" data-act="pcalDel">${pcalDelAsk ? '確定刪掉這次？再按一次' : '刪掉這次'}</button></div>`;
+  }
+  const near = (S.periods || []).find(x => periodEnd(x) < d && d <= addDays(periodEnd(x), 3));
+  return `${head}<div class="row" style="gap:6px;margin-top:8px">
+    <button class="btn sm pink" data-act="pcalSet" data-v="new">🩸 這天來了</button>
+    ${near ? `<button class="btn sm ghost" data-act="pcalSet" data-v="extend">延長上一次到這天</button>` : ''}</div>`;
+}
+function pcalShow() { const sc = $('#modalBox').scrollTop, on = $('#modal').classList.contains('on'); modal(pcalHtml()); if (on) $('#modalBox').scrollTop = sc; }
 function periodDashCard() {
   const c = cycleInfo(); if (!c) return '';
   if (c.on) return `<div class="pchip">🩸 經期第 ${Math.round((toDate(today()) - toDate(c.last.start)) / 864e5) + 1} 天：體重上升是水，不是胖。今天對自己溫柔一點 💗 <a href="#diary" class="lgo">記錄 →</a></div>`;
-  if (c.until >= 0 && c.until <= 3) return `<div class="pchip">🩸 生理期預計 ${c.until ? `${c.until} 天後` : '這幾天'}會來：這幾天體重可能會多 1～2 kg，不用緊張。</div>`;
+  if (c.until >= 0 && c.until <= 3) return `<div class="pchip" data-act="pcal" role="button">🩸 生理期預計 ${c.until ? `${c.until} 天後` : '這幾天'}會來：這幾天體重可能會多 1～2 kg，不用緊張。</div>`;
   return '';
 }
 // 🍽️ 飲食喜好：不吃的食物會從菜單和食譜裡拿掉；喜歡的口味會常常出現
@@ -3788,6 +3843,31 @@ const ACT = {
   periodEnd(b) {
     const x = S.periods.find(y => y.id === b.dataset.id), d = diaryDay || today(); if (!x) return;
     x.end = d < x.start ? x.start : d; delete x.auto; save(); renderAll(); toast('辛苦了！經期結束後一週，常常是體重掉最快的時候 ✨');
+  },
+  pcal() { pcalMonth = today().slice(0, 7); pcalSel = null; pcalDelAsk = false; modal(pcalHtml()); },
+  pcalNav(b) { pcalMonth = b.dataset.v; pcalSel = null; pcalDelAsk = false; pcalShow(); },
+  pcalPick(b) { pcalSel = b.dataset.d; pcalDelAsk = false; pcalShow(); },
+  pcalSet(b) {
+    const d = pcalSel, v = b.dataset.v, t = today(), c = cycleInfo(), plen = c ? c.plen : PERIOD_LEN;
+    const r = (S.periods || []).find(x => x.start <= d && d <= periodEnd(x));
+    if (v === 'new') {
+      const nextRec = S.periods.filter(x => x.start > d).sort((a, b2) => a.start.localeCompare(b2.start))[0];
+      let end = null, auto = false;
+      if (d < addDays(t, -9)) { end = addDays(d, plen - 1); auto = true; }        // 很久以前的：先當作平常的天數，點最後一天就能改
+      if (nextRec && (!end || end >= nextRec.start)) { end = addDays(nextRec.start, -1) < d ? d : addDays(nextRec.start, -1); auto = true; }
+      S.periods.forEach(x => { if (!x.end && x.start < d) { const e = addDays(x.start, PERIOD_LEN - 1); x.end = e < d ? e : addDays(d, -1); x.auto = true; } });
+      S.periods.push(auto ? { id: uid(), start: d, end, auto: true } : { id: uid(), start: d, end: null });
+      toast(auto ? `補記好了！先算 ${Math.round((toDate(end) - toDate(d)) / 864e5) + 1} 天，點最後一天可以改 🩸` : '記下來了，這幾天對自己好一點 🩸💗');
+    } else if (v === 'extend') {
+      const x = S.periods.find(y => periodEnd(y) < d && d <= addDays(periodEnd(y), 3)); if (x) { x.end = d; delete x.auto; }
+    } else if (r && v === 'end') { r.end = d; delete r.auto; toast('改好了 ✓'); }
+    else if (r && v === 'start') { r.start = d; toast('改好了 ✓'); }
+    save(); renderAll(); pcalShow();
+  },
+  pcalDel() {
+    if (!pcalDelAsk) { pcalDelAsk = true; pcalShow(); return; }
+    const r = S.periods.find(x => x.start <= pcalSel && pcalSel <= periodEnd(x));
+    S.periods = S.periods.filter(x => x !== r); pcalDelAsk = false; save(); renderAll(); pcalShow(); toast('刪掉了');
   },
   periodUnend(b) { const x = S.periods.find(y => y.id === b.dataset.id); if (x) { x.end = null; save(); renderAll(); } },
   periodDel(b) { pendingDel = { period: b.dataset.id }; ask('要刪掉這一次的生理期紀錄嗎？', 'doPeriodDel'); },
