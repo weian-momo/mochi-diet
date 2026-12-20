@@ -557,6 +557,14 @@ section.view.on{display:block;animation:pop .35s ease}
 .tmeal .n{flex:1;min-width:0;font-size:14px}.tmeal .n small{display:block;color:var(--muted,#8a7f78);font-size:11px}.tmeal.ok{opacity:.7}.tmeal .tdone{margin:0}
 .tall{background:#E8F7EE;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
 .mini .hrow span{font-size:15px}.more summary{cursor:pointer;font-weight:700}.morein{margin-top:10px}
+.wardrobe{background:linear-gradient(135deg,#FFF1F5,#F3EEFF)}.wprev{width:170px;margin:6px auto}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.witem{position:relative;background:#fff;border:2px solid #F1E2D8;border-radius:14px;padding:8px 4px;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.witem .e{font-size:28px}.witem b{font-size:13px}.witem small{font-size:11px;color:var(--muted,#8a7f78);line-height:1.3}
+.witem.on{border-color:#FF8FAB;background:#FFF1F5}.witem.lock{background:#FAF6F3}.witem.lock .e{filter:grayscale(1);opacity:.6}
+.wnew{position:absolute;top:-6px;right:-4px;background:#FF6F91;color:#fff;font:700 10px Fredoka,sans-serif;font-style:normal;border-radius:8px;padding:1px 5px}
+.wbar{display:block;width:80%;height:5px;border-radius:3px;background:#F1E2D8;margin-top:3px;overflow:hidden}.wbar i{display:block;height:100%;background:#FFB3C7}
+.mrow2{display:flex;gap:10px;align-items:center}.mmochi{flex:none;width:74px}
 </style>
 </head>
 <body>
@@ -2079,6 +2087,61 @@ function badges() {
 /* =====================================================================
    🍡 5. 麻糬夥伴 SVG：0 想睡覺 → 1 微笑 → 2 開心 → 3 歡呼 → 4 超級歡呼
    ===================================================================== */
+// 🎀 麻糬衣櫃：做到小目標就解鎖，可以幫麻糬換顏色、戴帽子、拿小東西
+function lookStats() {
+  const days = new Set([...S.weights, ...S.meals, ...S.lazy, ...S.moves, ...(S.sweat || [])].filter(x => !x.demo).map(x => x.date)
+    .concat(Object.keys(S.diary).filter(k => !S.diary[k].demo && diaryHas(k)), (S.profile.gym?.log || []).map(x => x.date))).size;
+  const kg = currentKg(), lost = S.profile.start && kg ? S.profile.start - kg : 0;
+  return { days, w: S.weights.filter(x => !x.demo).length, menu: S.meals.filter(x => /^m[b12]$/.test(x.rid || '')).length,
+    dess: S.meals.filter(x => /^d\d$/.test(x.rid || '')).length, move: S.moves.filter(x => !x.demo).length + (S.profile.gym?.log || []).length,
+    gym: (S.profile.gym?.log || []).length, lazy: S.lazy.filter(x => !x.demo).length, sleep: (S.sleep || []).length, per: (S.periods || []).length,
+    sweat: (S.sweat || []).length, sos: S.sosWins || 0, nsv: Object.keys(S.nsv || {}).length, lv: S.weights.length ? levelIndex() : 0,
+    lost: Math.max(0, lost), streak: streak(), diary: Object.keys(S.diary).filter(k => !S.diary[k].demo && diaryHas(k)).length, ib: (S.inbody || []).length };
+}
+const LOOK_CATS = [['c', '🎨 顏色'], ['h', '🎩 頭上'], ['f', '👓 臉'], ['a', '🧸 手上'], ['b', '🖼️ 背景']];
+const LOOKS = [
+  { id:'c1', k:'c', e:'🍓', n:'草莓麻糬', v:'#FFC2D1', need:['days', 3, '記錄 3 天'] },
+  { id:'c2', k:'c', e:'🍵', n:'抹茶麻糬', v:'#CDEBC2', need:['menu', 10, '照菜單吃 10 餐'] },
+  { id:'c3', k:'c', e:'🥭', n:'芒果麻糬', v:'#FFE08A', need:['days', 14, '記錄 14 天'] },
+  { id:'c4', k:'c', e:'🫐', n:'藍莓麻糬', v:'#D3DAFF', need:['move', 10, '散步或運動 10 次'] },
+  { id:'c5', k:'c', e:'🍫', n:'可可麻糬', v:'#E3C4A8', need:['dess', 3, '吃 3 次低脂甜點'] },
+  { id:'c6', k:'c', e:'🌙', n:'夜空麻糬', v:'#C9BFF2', need:['sleep', 7, '記錄睡眠 7 天'] },
+  { id:'c7', k:'c', e:'🌈', n:'彩虹麻糬', v:'rainbow', need:['lv', 2, '過 Lv.2 關卡'] },
+  { id:'h1', k:'h', e:'🎀', n:'蝴蝶結', need:['w', 1, '第一次記體重'] },
+  { id:'h2', k:'h', e:'🌸', n:'花圈', need:['days', 7, '記錄 7 天'] },
+  { id:'h3', k:'h', e:'🐰', n:'兔耳朵', need:['lost', 2, '比開始時輕 2 kg'] },
+  { id:'h4', k:'h', e:'🐱', n:'貓耳朵', need:['sos', 1, '打敗爆食怪 1 次'] },
+  { id:'h5', k:'h', e:'🧢', n:'運動帽', need:['gym', 5, '照運動計畫練 5 次'] },
+  { id:'h6', k:'h', e:'🍓', n:'草莓帽', need:['lost', 5, '比開始時輕 5 kg'] },
+  { id:'h7', k:'h', e:'👑', n:'小皇冠', need:['lv', 1, '過 Lv.1 關卡'] },
+  { id:'h8', k:'h', e:'🎓', n:'學士帽', need:['lost', 10, '比開始時輕 10 kg'] },
+  { id:'f1', k:'f', e:'✨', n:'閃亮腮紅', need:['lazy', 5, '懶人三選一打勾 5 次'] },
+  { id:'f2', k:'f', e:'👓', n:'圓眼鏡', need:['diary', 5, '寫三餐日記 5 天'] },
+  { id:'f3', k:'f', e:'🕶️', n:'墨鏡', need:['sweat', 3, '爆汗美照 3 張'] },
+  { id:'f4', k:'f', e:'😍', n:'愛心眼', need:['nsv', 3, '3 個非體重勝利'] },
+  { id:'a1', k:'a', e:'💧', n:'小水壺', need:['lazy', 10, '懶人三選一打勾 10 次'] },
+  { id:'a2', k:'a', e:'🍰', n:'小蛋糕', need:['dess', 1, '吃 1 次低脂甜點'] },
+  { id:'a3', k:'a', e:'🏋️', n:'小啞鈴', need:['gym', 3, '照運動計畫練 3 次'] },
+  { id:'a4', k:'a', e:'🌷', n:'鬱金香', need:['per', 2, '記錄生理期 2 次'] },
+  { id:'a5', k:'a', e:'🎈', n:'氣球', need:['streak', 7, '連續 7 天'] },
+  { id:'a6', k:'a', e:'📊', n:'小報告', need:['ib', 1, '記錄 InBody 1 次'] },
+  { id:'b1', k:'b', e:'☁️', n:'雲朵', need:['days', 5, '記錄 5 天'] },
+  { id:'b2', k:'b', e:'🌸', n:'櫻花', need:['days', 30, '記錄 30 天'] },
+  { id:'b3', k:'b', e:'⭐', n:'星空', need:['sleep', 14, '記錄睡眠 14 天'] },
+  { id:'b4', k:'b', e:'🌈', n:'彩虹', need:['lv', 2, '過 Lv.2 關卡'] }
+];
+const lookOK = (x, st) => (st[x.need[0]] || 0) >= x.need[1];
+const myLook = () => S.profile.look || {};
+// 新解鎖的東西：跳一次提示
+function checkUnlocks() {
+  const st = lookStats(), got = LOOKS.filter(x => lookOK(x, st)).map(x => x.id), known = S.profile.lookKnown;
+  if (!known) { S.profile.lookKnown = got; save(); return; }
+  const fresh = got.filter(id => !known.includes(id));
+  if (!fresh.length) return;
+  S.profile.lookKnown = [...known, ...fresh]; save();
+  const x = LOOKS.find(y => y.id === fresh[0]);
+  setTimeout(() => toast(`🎁 解鎖新裝扮：${x.e} ${x.n}${fresh.length > 1 ? ` 等 ${fresh.length} 個` : ''}！去衣櫃幫麻糬換上吧`), 900);
+}
 const MOCHI = [
   { c: '#F2E6DC', name: '想睡覺…',   line: '記一下體重，或點 1 個好習慣，就能叫醒麻糬。' },
   { c: '#FFE4D6', name: '微笑了！',   line: '今天已經過關了，麻糬收到 1 顆愛心。' },
@@ -2086,8 +2149,9 @@ const MOCHI = [
   { c: '#FFC6CF', name: '歡呼！',     line: '你今天超可以，麻糬舉手跳舞中。' },
   { c: '#FFB3C7', name: '滿分歡呼！', line: '四顆愛心全滿，獎勵自己好好休息。' }
 ];
-function mochiSVG(lv) {
-  const c = MOCHI[lv].c, ink = '#4B3A33';
+function mochiSVG(lv, look = myLook()) {
+  const ink = '#4B3A33', col = LOOKS.find(x => x.id === look.c), c = col ? (col.v === 'rainbow' ? 'url(#mRainbow)' : col.v) : MOCHI[lv].c;
+  const hat = look.h, face = look.f;
   const eyes = [
     `<path d="M66 104q9 6 18 0M116 104q9 6 18 0" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
     `<circle cx="75" cy="102" r="6" fill="${ink}"/><circle cx="125" cy="102" r="6" fill="${ink}"/>`,
@@ -2095,6 +2159,7 @@ function mochiSVG(lv) {
     `<path d="M65 106q10-12 20 0M115 106q10-12 20 0" stroke="${ink}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
     `<path d="M75 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z M125 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="${ink}"/>`
   ][lv];
+  const eyesOut = face === 'f4' ? `<path d="M75 108l-9-9a5 5 0 0 1 9-5a5 5 0 0 1 9 5z M125 108l-9-9a5 5 0 0 1 9-5a5 5 0 0 1 9 5z" fill="#F0507A"/>` : eyes;
   const mouth = [
     `<path d="M94 124h12" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`,
     `<path d="M92 121q8 7 16 0" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
@@ -2115,13 +2180,35 @@ function mochiSVG(lv) {
   const extra = lv === 0
     ? `<text class="zz" x="150" y="60" font-family="Fredoka" font-weight="700" font-size="22" fill="${ink}">z</text><text class="zz" x="166" y="42" font-family="Fredoka" font-weight="700" font-size="16" fill="${ink}" style="animation-delay:.6s">z</text>`
     : lv === 4 ? `<text x="4" y="40" font-size="20">✨</text><text x="174" y="40" font-size="18">💖</text>` : '';
+  // 背景
+  const bg = { b1: `<text x="8" y="44" font-size="26" opacity=".9">☁️</text><text x="150" y="30" font-size="22" opacity=".9">☁️</text><text x="160" y="96" font-size="16" opacity=".8">☁️</text>`,
+    b2: `<rect x="2" y="2" width="196" height="176" rx="28" fill="#FFE8EF"/><text x="10" y="36" font-size="18">🌸</text><text x="166" y="54" font-size="16">🌸</text><text x="14" y="160" font-size="14">🌸</text><text x="170" y="150" font-size="18">🌸</text>`,
+    b3: `<rect x="2" y="2" width="196" height="176" rx="28" fill="#3B3570"/><text x="16" y="34" font-size="14">⭐</text><text x="166" y="30" font-size="12">✨</text><text x="172" y="110" font-size="12">⭐</text><text x="10" y="120" font-size="10">✨</text><circle cx="160" cy="62" r="10" fill="#FFF3B0"/>`,
+    b4: `<g fill="none" stroke-width="7" opacity=".55"><path d="M14 150a86 86 0 0 1 172 0" stroke="#FF9AA8"/><path d="M24 150a76 76 0 0 1 152 0" stroke="#FFD27A"/><path d="M34 150a66 66 0 0 1 132 0" stroke="#9FE0B5"/><path d="M44 150a56 56 0 0 1 112 0" stroke="#A9C3FF"/></g>` }[look.b] || '';
+  // 頭上
+  const ears = { h3: `<path d="M74 62c-10-30-6-52 6-52s14 24 10 48z" fill="#fff" stroke="${ink}" stroke-width="4"/><path d="M80 52c-4-16-2-30 2-30" stroke="#FFB3C7" stroke-width="6" stroke-linecap="round"/>
+      <path d="M126 62c10-30 6-52-6-52s-14 24-10 48z" fill="#fff" stroke="${ink}" stroke-width="4"/><path d="M120 52c4-16 2-30-2-30" stroke="#FFB3C7" stroke-width="6" stroke-linecap="round"/>`,
+    h4: `<path d="M52 76l4-34 28 18z" fill="${c}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M148 76l-4-34-28 18z" fill="${c}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M60 64l2-12 9 6z M140 64l-2-12-9 6z" fill="#FFB3C7"/>` }[hat] || '';
+  const hatTop = { h1: ['🎀', 120, 64, 34], h2: ['🌸🌼🌸', 100, 62, 22], h5: ['🧢', 100, 62, 50], h6: ['🍓', 100, 60, 52], h7: ['👑', 100, 58, 44], h8: ['🎓', 100, 60, 52] }[hat];
+  const hatSvg = ears + (hatTop ? `<text x="${hatTop[1]}" y="${hatTop[2]}" font-size="${hatTop[3]}" text-anchor="middle">${hatTop[0]}</text>` : '');
+  // 臉
+  const faceSvg = { f1: `<text x="44" y="132" font-size="14">✨</text><text x="142" y="132" font-size="14">✨</text>`,
+    f2: `<g fill="none" stroke="${ink}" stroke-width="3.5"><circle cx="75" cy="102" r="15"/><circle cx="125" cy="102" r="15"/><path d="M90 100q10-6 20 0M60 98l-22-6M140 98l22-6"/></g>`,
+    f3: `<path d="M56 92h38q2 22-18 22t-20-22zM106 92h38q0 22-20 22t-18-22z" fill="#2E2A33"/><path d="M94 96h12" stroke="#2E2A33" stroke-width="4"/><path d="M62 98l8-3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>` }[face] || '';
+  const blush = face === 'f1' ? .85 : lv ? .55 : .25;
+  // 手上
+  const held = LOOKS.find(x => x.id === look.a && x.k === 'a');
+  const hand = held ? `<text x="176" y="164" font-size="32" text-anchor="middle">${held.e}</text>` : '';
   return `<svg viewBox="0 0 200 180" class="mochi" role="img" aria-label="麻糬夥伴：${MOCHI[lv].name}">
+    <defs><linearGradient id="mRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC2D1"/><stop offset=".35" stop-color="#FFE7A6"/><stop offset=".65" stop-color="#C9F0D8"/><stop offset="1" stop-color="#CFD8FF"/></linearGradient></defs>
+    ${bg}
     <ellipse cx="100" cy="168" rx="60" ry="8" fill="#000" opacity=".06"/>
-    ${arms}${sprout}
+    ${arms}${hat ? '' : sprout}
     <path d="M30 128C30 80 62 52 100 52s70 28 70 76c0 26-30 38-70 38S30 154 30 128z" fill="${c}" stroke="${ink}" stroke-width="4"/>
-    <ellipse cx="62" cy="120" rx="11" ry="7" fill="#FF8FA8" opacity="${lv ? .55 : .25}"/>
-    <ellipse cx="138" cy="120" rx="11" ry="7" fill="#FF8FA8" opacity="${lv ? .55 : .25}"/>
-    ${eyes}${mouth}${extra}
+    <ellipse cx="62" cy="120" rx="11" ry="7" fill="#FF8FA8" opacity="${blush}"/>
+    <ellipse cx="138" cy="120" rx="11" ry="7" fill="#FF8FA8" opacity="${blush}"/>
+    ${face === 'f3' ? '' : eyesOut}${mouth}${faceSvg}${hatSvg}${look.b === 'b3' ? '' : extra}${hand}
   </svg>`;
 }
 
@@ -2160,10 +2247,11 @@ function todayThree() {
 function miniProgress() {
   const li = levelIndex(), done = li >= LEVELS.length, cur = Math.min(li, LEVELS.length - 1), L = LEVELS[cur], from = levelFrom(cur), kg = currentKg();
   const lvPct = done ? 100 : clamp((from - kg) / (from - L.to) * 100, 0, 100), hearts = todayHearts();
-  return `<div class="card mini mt"><div class="hrow"><span>${done ? '🎓 全部破關' : `${L.e} Lv.${li + 1} ${L.name}`}</span>
+  return `<div class="card mini mt"><div class="mrow2"><a href="#keep" class="mmochi" aria-label="幫麻糬換裝">${mochiSVG(hearts)}</a><div style="flex:1;min-width:0"><div class="hrow"><span>${done ? '🎓 全部破關' : `${L.e} Lv.${li + 1} ${L.name}`}</span>
       <span class="muted">${done ? '' : hid() ? `這關 ${Math.round(lvPct)}%` : `這關還差 <b class="num" style="color:var(--mintd)">${fmt(Math.max(0, kg - L.to))}</b> kg`}</span></div>
     <div class="bar lvbar" style="margin-top:6px"><div class="fill" style="width:${lvPct}%"></div></div>
-    <p class="muted" style="font-size:13px;margin-top:6px">今日麻糬 ${[0, 1, 2, 3].map(i => `<span style="opacity:${i < hearts ? 1 : .25}">❤️</span>`).join('')}　${MOCHI[hearts].line}</p></div>`;
+    <p class="muted" style="font-size:13px;margin-top:6px">今日麻糬 ${[0, 1, 2, 3].map(i => `<span style="opacity:${i < hearts ? 1 : .25}">❤️</span>`).join('')}　${MOCHI[hearts].line}</p>
+    <a class="linkbtn" href="#keep" style="font-size:13px">🎀 幫麻糬換裝（收集 ${LOOKS.filter(x => lookOK(x, lookStats())).length} / ${LOOKS.length}）</a></div></div></div>`;
 }
 function rDash() {
   if (!S.profile.fullDash) return rDashSimple();
@@ -2275,6 +2363,7 @@ function rDashFull() {
 
     <div class="card mt">
       <div class="hrow"><h2>徽章收集冊</h2><span class="muted">${bs.filter(b => b.ok).length} / ${bs.length}</span></div>
+      <a class="linkbtn" href="#keep" style="font-size:13px">🎀 還有 ${LOOKS.length} 件麻糬裝扮可以收集 →</a>
       <div class="badges">${bs.map(b => `<div class="bd ${b.ok ? '' : 'lock'}"><span class="e">${b.e}</span>${b.t}</div>`).join('')}</div>
     </div>`;
   if (S.profile.fullDash) $('#v-dash').insertAdjacentHTML('afterbegin', '<button class="linkbtn" data-act="dashMode" data-v="simple" style="margin-bottom:8px">✨ 換成精簡首頁（今天只要做 3 件事）</button>');
@@ -3174,8 +3263,31 @@ function rBody() {
 
 let cmpA = '', cmpB = '';   // 前後對比：左邊、右邊選的體態照 id
 let reviewPick = '';
+let lookCat = 'c', lookTry = null;
+function wardrobeCard() {
+  const st = lookStats(), look = { ...myLook(), ...(lookTry || {}) }, seen = S.profile.lookSeen || [];
+  const got = LOOKS.filter(x => lookOK(x, st));
+  const items = LOOKS.filter(x => x.k === lookCat);
+  return `<div class="card wardrobe" id="wardrobe">
+    <div class="hrow"><h2>🎀 麻糬衣櫃</h2><span class="muted">收集 ${got.length} / ${LOOKS.length}</span></div>
+    <p class="muted" style="margin-top:4px">做到小目標就會解鎖新裝扮。點已解鎖的幫麻糬穿上，再點一次脫掉。</p>
+    <div class="wprev">${mochiSVG(Math.max(2, todayHearts()), look)}</div>
+    <div class="row" style="gap:6px;justify-content:center">${LOOK_CATS.map(([k, t]) => `<button class="chip ${lookCat === k ? 'on' : ''}" data-act="lookCat" data-v="${k}">${t}</button>`).join('')}</div>
+    <div class="wgrid">
+      ${lookCat === 'c' ? `<button class="witem ${!look.c ? 'on' : ''}" data-act="lookWear" data-id="c0"><span class="e">🍡</span><b>原味</b><small>跟著心情變色</small></button>` : ''}
+      ${items.map(x => { const ok = lookOK(x, st), on = look[x.k] === x.id, cur = Math.min(st[x.need[0]] || 0, x.need[1]);
+        return `<button class="witem ${ok ? '' : 'lock'} ${on ? 'on' : ''}" data-act="lookWear" data-id="${x.id}">
+          ${ok && !seen.includes(x.id) ? '<i class="wnew">NEW</i>' : ''}
+          <span class="e">${ok ? x.e : '🔒'}</span><b>${x.n}</b>
+          <small>${ok ? (on ? '穿著中' : '點一下穿上') : `${x.need[2]}`}</small>
+          ${ok ? '' : `<span class="wbar"><i style="width:${cur / x.need[1] * 100}%"></i></span><small>${x.need[0] === 'lost' ? (hid() ? '' : fmt(cur) + ' / ' + x.need[1] + ' kg') : Math.floor(cur) + ' / ' + x.need[1]}</small>`}
+        </button>`; }).join('')}
+    </div>
+  </div>`;
+}
 function rKeep() {
   const t = today(), p = S.profile;
+  setTimeout(() => { const ids = LOOKS.filter(x => lookOK(x, lookStats())).map(x => x.id); if (ids.some(i => !(S.profile.lookSeen || []).includes(i))) { S.profile.lookSeen = ids; save(); } }, 1500);
   const used = monthPasses();
   const wk = weekStart(t), rv = S.reviews[wk];
   // 每週覆盤：從本週最常做的事挑 3 個選項，不夠就用預設補
@@ -3199,7 +3311,8 @@ function rKeep() {
   });
 
   $('#v-keep').innerHTML = `
-    <div class="grid g2">
+    ${wardrobeCard()}
+    <div class="grid g2 mt">
       <div class="card">
         <div class="hrow"><h2>${fd.getMonth() + 1} 月打卡月曆</h2><span class="num" style="font-size:20px">🔥 連續 ${streak()} 天</span></div>
         <div class="cal">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<span class="wd">${w}</span>`).join('')}${'<span></span>'.repeat(blanks)}${cells.join('')}</div>
@@ -3276,6 +3389,7 @@ let view = 'dash';
 function renderAll() {
   if (needSetup()) return;   // 還在填基本資料，不畫其他頁
   VIEWS[view]();
+  checkUnlocks();
   bindFileInputs();
   if (view === 'learn' && learnTab === 'food') labelCalc();
   window.lucide && lucide.createIcons();
@@ -3914,6 +4028,15 @@ const ACT = {
   periodEnd(b) {
     const x = S.periods.find(y => y.id === b.dataset.id), d = diaryDay || today(); if (!x) return;
     x.end = d < x.start ? x.start : d; delete x.auto; save(); renderAll(); toast('辛苦了！經期結束後一週，常常是體重掉最快的時候 ✨');
+  },
+  lookCat(b) { lookCat = b.dataset.v; renderAll(); },
+  lookWear(b) {
+    const id = b.dataset.id, L = S.profile.look = S.profile.look || {};
+    if (id === 'c0') { delete L.c; save(); renderAll(); return; }
+    const x = LOOKS.find(y => y.id === id);
+    if (!lookOK(x, lookStats())) { toast(`🔒 ${x.need[2]} 就能解鎖「${x.n}」，慢慢來 💗`); return; }
+    if (L[x.k] === id) delete L[x.k]; else L[x.k] = id;
+    save(); renderAll(); if (L[x.k]) { burst($('.wprev') || document.body, x.e, 8); toast(`${x.e} 麻糬換上${x.n}了！`); }
   },
   dashMode(b) { S.profile.fullDash = b.dataset.v === 'full'; save(); renderAll(); window.scrollTo({ top: 0 }); toast(S.profile.fullDash ? '換回完整首頁了' : '首頁變簡單了 ✨'); },
   pcal() { pcalMonth = today().slice(0, 7); pcalSel = null; pcalDelAsk = false; modal(pcalHtml()); },
