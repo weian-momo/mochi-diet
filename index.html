@@ -474,6 +474,16 @@ section.view.on{display:block;animation:pop .35s ease}
 .bdots i{height:10px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
 .bdots i.h{background:#BEE8C9}.bdots i.f{background:#4FB38A}
 .bdots i.now{box-shadow:0 0 0 2px var(--ink)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgrid label{font-size:13px;color:#8A7266;display:grid;gap:4px}
+.sgrid .txt{font-size:16px;min-width:0}
+.sbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:90px;margin-top:12px;align-items:end}
+.sbars div{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.sbars i{display:block;width:70%;background:#B9A3F0;border-radius:8px 8px 3px 3px}
+.sbars i.low{background:#F7A1B5}
+.sbars em{display:block;width:70%;background:#FFE59A;border-radius:3px;margin-top:2px}
+.sbars small{font-size:11px;color:#8A7266;margin-top:3px}
+.pchip{background:#FFE4EC;border-radius:16px;padding:10px 14px;font-size:14px;margin-bottom:16px}
 .vlink{font-size:13px;color:#E0457B;text-decoration:none;font-weight:700;margin-top:6px;display:inline-block}
 .howbar{display:block;margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--butter);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 2px #EBC75F}
 .claims .lgo{align-self:flex-start;margin-top:4px;padding:0}
@@ -1083,6 +1093,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    diary:   {日期: {b|l|d|s: {text, photos:[照片id]}, j:心得, mood, cheat:{v:'no'|'yes', text}, demo?}}
    body:    [{id,date,photo,kg,angle,note}]  體態照
    sweat:   [{id,date,photo,tag,note}]  運動後的爆汗美照
+   sleep:   [{date(起床那天), bed:'23:30', wake:'07:30', napAt:'13:00', napMin:30}]  睡眠
+   periods: [{id, start, end|null}]  生理期        psym: {日期: ['經痛',...]} 生理期症狀
    inbody:  [{id,date,kg,smm,fat,pbf,bmr}]  InBody 身體組成（骨骼肌、體脂肪、體脂率、基礎代謝）
    waist:   [{date, cm, demo?}]  腰圍          nsv: {勝利id: 達成日期}
    learn:   {read: {課id: 讀完日期}, plan: {日期: [打勾的安排id]}, why: 我的理由}
@@ -1090,8 +1102,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    照片 id：'a:xxx' 是雲端照片，其他是存在這台 IndexedDB 的照片
    demo:true 的都是假資料，可一鍵清除
    ===================================================================== */
-const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
-const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'waist'];
+const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], sleep: [], periods: [], psym: {}, waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
+const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'sleep', 'periods', 'waist'];
 let S;
 function load() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...blank(), ver: 1, ...JSON.parse(raw) }; } catch (e) {}  // 沒有 ver 的是舊版資料
@@ -1222,8 +1234,25 @@ function plateauInfo() {
   return diff > -PLATEAU_KG ? { diff, days: Math.round((toDate(last.date) - toDate(list[i].date)) / 864e5) } : null;
 }
 // 最近 7 天有標「生理期」嗎？
-const isPeriod = w => (w?.note || '').includes('生理期');
-const periodRecent = () => S.weights.some(w => isPeriod(w) && w.date >= addDays(today(), -7));
+// 🩸 生理期：有記錄就用紀錄；體重標籤選「生理期」也算
+const PERIOD_LEN = 5;
+const periodEnd = x => x.end || (x.start >= addDays(today(), -9) ? (addDays(x.start, PERIOD_LEN - 1) < today() ? today() : addDays(x.start, PERIOD_LEN - 1)) : addDays(x.start, PERIOD_LEN - 1));
+const inPeriod = d => (S.periods || []).some(x => x.start <= d && d <= periodEnd(x) && d <= today());
+const isPeriod = w => (w?.note || '').includes('生理期') || (!!w?.date && inPeriod(w.date));
+const periodRecent = () => S.weights.some(w => isPeriod(w) && w.date >= addDays(today(), -7)) || Array.from({ length: 8 }, (_, i) => addDays(today(), -i)).some(inPeriod);
+function cycleInfo() {
+  const st = [...(S.periods || [])].sort((a, b) => a.start.localeCompare(b.start));
+  if (!st.length) return null;
+  const gaps = st.slice(1).map((x, i) => Math.round((toDate(x.start) - toDate(st[i].start)) / 864e5)).filter(g => g >= 18 && g <= 60);
+  const len = gaps.length ? Math.round(gaps.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, gaps.length)) : 28;
+  const lens = st.filter(x => x.end && !x.auto).map(x => Math.round((toDate(x.end) - toDate(x.start)) / 864e5) + 1).filter(n => n >= 2 && n <= 10);
+  const plen = lens.length ? Math.round(lens.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, lens.length)) : PERIOD_LEN;
+  const last = st.at(-1), t = today();
+  let next = addDays(last.start, len); while (next < addDays(t, -3)) next = addDays(next, len);
+  const day = Math.round((toDate(t) - toDate(last.start)) / 864e5) + 1;
+  const on = inPeriod(t), open = !last.end && last.start >= addDays(t, -10);
+  return { len, plen, last, next, day, on, open, until: Math.round((toDate(next) - toDate(t)) / 864e5), guessed: !gaps.length, irregular: gaps.length >= 3 && Math.max(...gaps.slice(-6)) - Math.min(...gaps.slice(-6)) > 9 };
+}
 // 🍡 歡迎回來：3 天以上沒有任何紀錄、今天也還沒記 → 不提斷掉，只給一件超小的事
 function lastActive() {
   const real = x => !x.demo;
@@ -1474,6 +1503,61 @@ function eatFirstCard() {
     <div class="row" style="margin-top:10px"><button class="btn pink" data-act="eatFirstAsk" data-v="go">好，慢慢加</button><button class="btn ghost" data-act="eatFirstAsk" data-v="later">再等等</button></div></div>`;
   return '';
 }
+// 😴 睡眠紀錄
+const sleepOn = d => S.sleep.find(x => x.date === d) || null;
+const tmin = t => { const [h, m] = String(t || '').split(':').map(Number); return h * 60 + m; };
+function sleepHours(x) {
+  if (!x?.bed || !x?.wake) return null;
+  let m = tmin(x.wake) - tmin(x.bed); if (m <= 0) m += 1440;
+  return m / 60;
+}
+const hm = h => `${Math.floor(h)} 小時${Math.round((h % 1) * 60) ? ` ${Math.round((h % 1) * 60)} 分` : ''}`;
+function sleepCard(d) {
+  const x = sleepOn(d) || {}, h = sleepHours(x), t = today();
+  const week = Array.from({ length: 7 }, (_, i) => addDays(d, i - 6)).map(k => ({ k, h: sleepHours(sleepOn(k)), nap: sleepOn(k)?.napMin || 0 }));
+  const got = week.filter(w => w.h !== null), avg = got.length ? got.reduce((a, w) => a + w.h, 0) / got.length : null;
+  const beds = week.map(w => sleepOn(w.k)?.bed).filter(Boolean).map(b => { const m = tmin(b); return m < 12 * 60 ? m + 1440 : m; });
+  const avgBed = beds.length ? beds.reduce((a, b) => a + b, 0) / beds.length : null;
+  const tip = avg === null ? '' : avg < 6.5 ? '😵 這週平均睡不到 6.5 小時：睡不夠時「想吃甜」的荷爾蒙會變多，今天試著早 30 分鐘上床。'
+    : avgBed !== null && avgBed > 25 * 60 ? '🌙 這週常常超過 1 點才睡：越晚睡越容易想吃宵夜，先試著每天提早 15 分鐘。'
+    : avg >= 7 ? '🌟 睡得很好！睡飽的人比較不容易嘴饞，也比較好瘦。' : '👍 還不錯，如果能睡到 7 小時會更好。';
+  return `<div class="slot sleepc" id="sleepBox">
+    <div class="sh"><span class="e">😴</span><h2>睡眠</h2>${h !== null ? `<span class="ok">${hm(h)}</span>` : ''}</div>
+    <div class="sgrid">
+      <label>${d === t ? '昨晚' : '前一晚'}幾點睡<input type="time" class="txt" data-sleep="bed" value="${x.bed || ''}"></label>
+      <label>${d === t ? '今天' : '這天'}幾點起床<input type="time" class="txt" data-sleep="wake" value="${x.wake || ''}"></label>
+      <label>午休幾點<input type="time" class="txt" data-sleep="napAt" value="${x.napAt || ''}"></label>
+      <label>午休多久<select class="txt" data-sleep="napMin">${[0, 15, 20, 30, 45, 60, 90, 120].map(n => `<option value="${n}" ${(x.napMin || 0) === n ? 'selected' : ''}>${n ? n + ' 分鐘' : '沒午休'}</option>`).join('')}</select></label>
+    </div>
+    ${got.length ? `<div class="sbars">${week.map(w => `<div title="${md(w.k)}"><i style="height:${w.h === null ? 0 : clamp(w.h / 10 * 100, 6, 100)}%" class="${w.h !== null && w.h < 6.5 ? 'low' : ''}"></i>${w.nap ? `<em style="height:${clamp(w.nap / 600 * 100, 3, 30)}%"></em>` : ''}<small>${w.k === t ? '今' : WEEK[toDate(w.k).getDay()]}</small></div>`).join('')}</div>
+      <p style="font-size:13px;margin-top:6px">最近 7 天平均 <b>${hm(avg)}</b>${avgBed !== null ? `・平均 ${pad(Math.floor(avgBed / 60) % 24)}:${pad(Math.round(avgBed % 60) % 60)} 睡` : ''}</p>
+      <p class="muted" style="font-size:13px;margin-top:4px">${tip}</p>` : '<p class="muted" style="font-size:13px;margin-top:8px">填一次就會開始畫最近 7 天的睡眠。目標：23:30 前上床、睡滿 7 小時，午休 30 分鐘以內最剛好。</p>'}
+  </div>`;
+}
+// 🩸 生理期紀錄
+const PSYMS = ['😣 經痛', '💧 水腫', '🍫 想吃甜', '😴 很累', '😢 情緒低落', '😤 煩躁', '🤕 頭痛', '🫃 脹氣', '🌱 痘痘'];
+function periodCard(d) {
+  const c = cycleInfo(), on = inPeriod(d), sym = S.psym[d] || [], t = today();
+  const cur = (S.periods || []).find(x => x.start <= d && d <= periodEnd(x));
+  return `<div class="slot periodc" id="periodBox">
+    <div class="sh"><span class="e">🩸</span><h2>生理期</h2>${on ? '<span class="ok" style="background:#FFD6E0">經期中</span>' : ''}</div>
+    ${c ? `<p style="font-size:14px">${c.on ? `今天是經期第 <b>${Math.round((toDate(t) - toDate(c.last.start)) / 864e5) + 1}</b> 天，水腫、想吃甜都很正常，對自己溫柔一點 💗` : c.until <= 0 ? `預計這幾天會來（${md(c.next)}）` : `週期第 <b>${c.day}</b> 天・預計 <b>${md(c.next)}</b> 來（還有 ${c.until} 天）`}</p>
+      <p class="muted" style="font-size:12px;margin-top:2px">${c.guessed ? '先用 28 天估，記錄 2 次以上會越來越準' : `你的週期大約 ${c.len} 天、經期大約 ${c.plen} 天`}${c.irregular ? '・最近週期差比較多，壓力、睡眠、體重變化都會影響，常常這樣可以看婦產科' : ''}</p>` : '<p class="muted" style="font-size:13px">來的那天按一下「來了」，結束時按「結束了」，麻糬會幫你算週期和預測下次。</p>'}
+    <div class="row" style="margin-top:10px">
+      ${cur ? (cur.end ? `<span class="muted" style="font-size:13px">${md(cur.start)}～${md(cur.end)}</span><button class="btn sm ghost" data-act="periodUnend" data-id="${esc(cur.id)}">還沒結束</button>` : `<button class="btn sm pink" data-act="periodEnd" data-id="${esc(cur.id)}">${d === t ? '今天' : '這天'}結束了</button>`)
+        : `<button class="btn sm pink" data-act="periodStart">🩸 ${d === t ? '今天' : '這天'}來了</button>`}
+      ${cur ? `<button class="linkbtn" data-act="periodDel" data-id="${esc(cur.id)}">記錯了，刪掉這次</button>` : ''}
+    </div>
+    ${on || sym.length ? `<p style="font-size:13px;margin-top:10px">${d === t ? '今天' : '這天'}的感覺（可複選）</p><div class="qs" style="margin-top:4px">${PSYMS.map(y => `<button class="chip ${sym.includes(y) ? 'on' : ''}" data-act="psym" data-v="${y}">${y}</button>`).join('')}</div>` : ''}
+    ${c && (c.on || (c.until >= 0 && c.until <= 3)) ? `<p class="muted" style="font-size:13px;margin-top:8px">💡 經期前後體重常常多 1～2 kg，是水不是胖。想吃甜可以選黑巧克力 1～2 小塊、地瓜、香蕉；多喝溫水，蛋白質照常吃。</p>` : ''}
+  </div>`;
+}
+function periodDashCard() {
+  const c = cycleInfo(); if (!c) return '';
+  if (c.on) return `<div class="pchip">🩸 經期第 ${Math.round((toDate(today()) - toDate(c.last.start)) / 864e5) + 1} 天：體重上升是水，不是胖。今天對自己溫柔一點 💗 <a href="#diary" class="lgo">記錄 →</a></div>`;
+  if (c.until >= 0 && c.until <= 3) return `<div class="pchip">🩸 生理期預計 ${c.until ? `${c.until} 天後` : '這幾天'}會來：這幾天體重可能會多 1～2 kg，不用緊張。</div>`;
+  return '';
+}
 // 🍱 每日菜單：一個健康餐盒分兩餐，晚上再炒一份青菜＋一份蛋白質（每天換）
 const MENU_BREAKFAST = [
   { e:'🥛', n:'無糖豆漿＋茶葉蛋 2 顆', p:20 }, { e:'🍠', n:'小地瓜＋水煮蛋 2 顆＋無糖茶', p:13 },
@@ -1630,6 +1714,9 @@ function breakCard() {
   const b = breakNow(); if (!b) return '';
   const n = breakDay(b), t = today(), done = b.done?.[t] || [];
   const lv = b.levers.map(id => BREAK_LEVERS.find(l => l.id === id)).filter(Boolean);
+  // 睡眠有記錄而且睡滿 7 小時 → 自動幫你勾
+  const sh = sleepHours(sleepOn(t));
+  if (b.levers.includes('sleep') && sh !== null && sh >= 7 && !done.includes('sleep')) { (b.done[t] ??= []).push('sleep'); done.push('sleep'); save(); }
   if (n > BREAK_DAYS) {
     const a0 = maOn(b.start), a1 = maOn(t), d = a0 !== null && a1 !== null ? a1 - a0 : null;
     const days = Object.keys(b.done || {}).length, ok = d !== null && d <= -PLATEAU_KG;
@@ -1762,6 +1849,7 @@ function rDash() {
   $('#v-dash').innerHTML = `
     ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
+    ${periodDashCard()}
     ${gradCard()}
     ${eatFirstCard()}
     ${backupNudge()}
@@ -2517,6 +2605,7 @@ function rDiary() {
       </div>`; }).join('')}</div>
     <button class="btn pink mt" data-act="rateDay" style="width:100%">🍡 請麻糬營養師幫${d === t ? '今天' : '這天'}打分數</button>
     ${diaryExtras(d, e)}
+    <div class="extra mt">${sleepCard(d)}${periodCard(d)}</div>
     <p class="muted mt">${Sync.ready ? '☁️ 文字和照片會同步到你的 Claude 帳號，手機和電腦打開都看得到。' : '📦 目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步到其他裝置。'}</p>`;
   fillPhotos();
 }
@@ -3350,6 +3439,27 @@ const ACT = {
     delete S.profile.breakout; S.profile.restUntil = addDays(today(), 6); S.plateauHide = addDays(today(), 14);
     save(); renderAll(); toast('休息週開始，好好吃、好好睡 🛌');
   },
+  periodStart() {
+    const d = diaryDay || today();
+    // 前一次還沒按結束 → 自動幫它結束在前一天（最多 10 天）
+    // 前一次忘了按結束 → 先當作 5 天，這次不算進「經期大約幾天」的平均
+    S.periods.forEach(x => { if (!x.end && x.start < d) { const e = addDays(x.start, PERIOD_LEN - 1); x.end = e < d ? e : addDays(d, -1); x.auto = true; } });
+    S.periods.push({ id: uid(), start: d, end: null });
+    save(); renderAll(); toast('記下來了，這幾天對自己好一點 🩸💗');
+  },
+  periodEnd(b) {
+    const x = S.periods.find(y => y.id === b.dataset.id), d = diaryDay || today(); if (!x) return;
+    x.end = d < x.start ? x.start : d; delete x.auto; save(); renderAll(); toast('辛苦了！經期結束後一週，常常是體重掉最快的時候 ✨');
+  },
+  periodUnend(b) { const x = S.periods.find(y => y.id === b.dataset.id); if (x) { x.end = null; save(); renderAll(); } },
+  periodDel(b) { pendingDel = { period: b.dataset.id }; ask('要刪掉這一次的生理期紀錄嗎？', 'doPeriodDel'); },
+  doPeriodDel() { closeModal(); S.periods = S.periods.filter(x => x.id !== pendingDel?.period); pendingDel = null; save(); renderAll(); },
+  psym(b) {
+    const d = diaryDay || today(), v = b.dataset.v, a = S.psym[d] || [];
+    S.psym[d] = a.includes(v) ? a.filter(x => x !== v) : [...a, v];
+    if (!S.psym[d].length) delete S.psym[d];
+    save(); b.classList.toggle('on', (S.psym[d] || []).includes(v));
+  },
   menuShuffle() { menuShift++; renderAll(); },
   menuEat(b) {
     const t = today();
@@ -3576,6 +3686,16 @@ function onFilePicked(e) {
   else if (el.dataset.sweatphoto) addSweatPhoto(files[0]).finally(flushRender);
 }
 document.addEventListener('change', e => {
+  const sk = e.target.dataset?.sleep;
+  if (sk) {
+    const d = diaryDay || today();
+    let x = S.sleep.find(y => y.date === d); if (!x) { x = { date: d }; S.sleep.push(x); }
+    if (sk === 'napMin') x.napMin = +e.target.value || 0; else if (e.target.value) x[sk] = e.target.value; else delete x[sk];
+    if (!x.bed && !x.wake && !x.napAt && !x.napMin) S.sleep = S.sleep.filter(y => y !== x);
+    save();
+    const h = sleepHours(x); if (sk !== 'napAt' && h !== null) { renderAll(); toast(h < 6 ? `睡了 ${hm(h)}，有點少，今天早點睡 🌙` : `睡了 ${hm(h)} 😴`); }
+    return;
+  }
   // 改了拍攝日期 → 體重欄跟著換成那天的紀錄（沒有就留空）
   if (e.target.id === 'bdDate' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { const k = kgOn(e.target.value), el = $('#bdKg'); if (el) el.value = k ? fmt(k) : ''; }
   const sel = e.target.closest?.('select[data-cmp]');
@@ -3748,6 +3868,9 @@ function dayBodies() {
   for (const x of S.body) if (!x.demo) (g(x.date).body ??= []).push({ id: x.id, photo: x.photo, kg: x.kg, angle: x.angle || '', note: x.note || '' });
   for (const x of S.sweat) (g(x.date).sweat ??= []).push({ id: x.id, photo: x.photo, tag: x.tag || '', note: x.note || '' });
   for (const x of S.inbody) { const { date, ...r } = x; (g(date).inbody ??= []).push(r); }
+  for (const x of S.sleep) { const { date, ...r } = x; g(date).sleep = r; }
+  for (const x of S.periods) (g(x.start).periods ??= []).push({ id: x.id, end: x.end || null, ...(x.auto ? { auto: true } : {}) });
+  for (const d in S.psym) if (S.psym[d]?.length) g(d).psym = [...S.psym[d]];
   return out;
 }
 const metaBody = () => ({ profile: S.profile, reviews: Object.fromEntries(Object.entries(S.reviews).filter(([, v]) => !v.demo)), nsv: S.nsv || {}, learn: learnBody() });
@@ -3761,6 +3884,9 @@ function applyDay(d, b) {
   S.body = S.body.filter(x => x.demo || x.date !== d);
   S.sweat = S.sweat.filter(x => x.date !== d);
   S.inbody = S.inbody.filter(x => x.date !== d);
+  S.sleep = S.sleep.filter(x => x.date !== d);
+  S.periods = S.periods.filter(x => x.start !== d);
+  delete S.psym[d];
   S.waist = S.waist.filter(x => x.demo || x.date !== d);
   if (S.diary[d] && !S.diary[d].demo) delete S.diary[d];
   if (!b) return;
@@ -3773,6 +3899,9 @@ function applyDay(d, b) {
   (b.body || []).forEach(x => S.body.push({ ...x, date: d }));
   (b.sweat || []).forEach(x => S.sweat.push({ ...x, date: d }));
   (b.inbody || []).forEach(x => S.inbody.push({ ...x, date: d }));
+  if (b.sleep) S.sleep.push({ ...b.sleep, date: d });
+  (b.periods || []).forEach(x => S.periods.push({ ...x, start: d }));
+  if (b.psym?.length) S.psym[d] = [...b.psym];
   if (b.waist) S.waist.push({ date: d, cm: b.waist });
   if (b.diary) S.diary[d] = b.diary;
 }
@@ -3788,6 +3917,9 @@ function mergeBody(c, l) {
   const bd = byId(c.body || [], l.body || []); if (bd.length) m.body = bd;
   const sw = byId(c.sweat || [], l.sweat || []); if (sw.length) m.sweat = sw;
   const ib = byId(c.inbody || [], l.inbody || []); if (ib.length) m.inbody = ib;
+  if (!m.sleep && l.sleep) m.sleep = l.sleep;
+  const pr = byId(c.periods || [], l.periods || []); if (pr.length) m.periods = pr;
+  const ps = [...new Set([...(c.psym || []), ...(l.psym || [])])]; if (ps.length) m.psym = ps;
   if (!m.waist && l.waist) m.waist = l.waist;
   if (l.diary) {
     m.diary ??= {};
