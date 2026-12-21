@@ -724,7 +724,10 @@ const SCENES = [
   { id: 'cvs',   t: '🏪 超商／i珍食晚鳥' },
   { id: 'bento', t: '🍱 便當店替換' },
   { id: 'out',   t: '🍜 小吃／早餐店／餐廳' },
-  { id: 'cook',  t: '🍲 電鍋／壓力鍋 10 分鐘' }
+  { id: 'cook',  t: '🍲 電鍋／壓力鍋 10 分鐘' },
+  { id: 'quick', t: '🥪 不開火 5 分鐘' },
+  { id: 'deli',  t: '🛵 外送／火鍋店' },
+  { id: 'night', t: '🌙 宵夜／嘴饞' }
 ];
 const FLAVORS = [
   { id: 'all', t: '全部' }, { id: 'curry', t: '🍛 咖哩' }, { id: 'pot', t: '🍲 火鍋' },
@@ -790,6 +793,43 @@ const RECIPES = [
   { id:'o10', s:'out', f:'pot',  e:'🍢', n:'涮涮鍋套餐換法', how:'昆布或番茄湯底，肉盤選雞肉或豬里肌，附的餃類和丸類換成豆腐、菇、青菜。', pro:'肉盤＋豆腐 ≈ 30g' },
   { id:'o11', s:'out', f:'kimchi', e:'🍚', n:'韓式拌飯少飯版', how:'石鍋拌飯請店家飯少一點，辣醬放一半，多拌青菜和蛋，泡菜小菜一起吃。', pro:'蛋＋肉 ≈ 20g' },
   { id:'o12', s:'out', f:'thai', e:'🌯', n:'越式春捲＋雞肉沙拉', how:'點生春捲（不是炸春捲）＋雞肉涼拌沙拉，沾醬沾一點點就好。', pro:'雞肉 ≈ 22g' },
+  // --- 不開火 5 分鐘（微波或直接組合）---
+  { id:'q1', s:'quick', f:'light', e:'🌯', n:'雞胸生菜捲餅', how:'全麥捲餅鋪生菜、番茄片和一包即食雞胸，擠一點黃芥末捲起來。', pro:'雞胸 ≈ 25g', p:28 },
+  { id:'q2', s:'quick', f:'light', e:'🥗', n:'和風豆腐沙拉碗', how:'嫩豆腐一盒切塊放在生菜和小黃瓜上，淋一點和風醬、撒白芝麻。', pro:'豆腐 ≈ 15g', p:15 },
+  { id:'q3', s:'quick', f:'kimchi', e:'🍚', n:'泡菜雞胸飯碗', how:'微波白飯半碗，鋪即食雞胸、一小碗泡菜、海苔絲和一顆茶葉蛋。', pro:'雞胸＋蛋 ≈ 32g', p:32 },
+  { id:'q4', s:'quick', f:'light', e:'🥣', n:'優格燕麥香蕉碗', how:'無糖優格一盒，加燕麥 3 大匙、半根香蕉、一小把堅果。', pro:'優格 ≈ 14g', p:14 },
+  { id:'q5', s:'quick', f:'thai', e:'🥗', n:'椒麻雞胸高麗菜碗', how:'一包高麗菜絲鋪底，放椒麻口味即食雞胸和小番茄，醬汁倒一半。', pro:'雞胸 ≈ 25g', p:25 },
+  { id:'q6', s:'quick', f:'light', e:'🍠', n:'地瓜蛋白質盤', how:'冷凍地瓜微波 3 分鐘，配茶葉蛋 2 顆和一瓶無糖豆漿。', pro:'蛋＋豆漿 ≈ 20g', p:20 },
+  { id:'q7', s:'quick', f:'curry', e:'🍛', n:'咖哩調理包花椰菜米', how:'雞肉咖哩調理包微波，倒在微波好的冷凍花椰菜米上，再加一包即食雞胸丁。', pro:'雞胸 ≈ 28g', p:28 },
+  { id:'q8', s:'quick', f:'pot', e:'🍜', n:'微波冬粉雞肉湯', how:'大碗放一小把冬粉、高麗菜絲、即食雞胸，加熱水和一小匙味噌，微波 3 分鐘。', pro:'雞胸 ≈ 22g', p:22 },
+  { id:'q9', s:'quick', f:'light', e:'🥚', n:'微波蒸蛋', how:'2 顆蛋加等量的水和一點鹽，蓋盤子微波 2 分鐘（中火），撒蔥花。', pro:'蛋 ≈ 13g', p:13 },
+  { id:'q10', s:'quick', f:'light', e:'🫙', n:'隔夜豆漿燕麥', how:'睡前燕麥 4 大匙泡無糖豆漿放冰箱，早上加半根香蕉直接吃。', pro:'豆漿 ≈ 12g', p:12 },
+  // --- 外送／火鍋店／連鎖店 ---
+  { id:'w1', s:'deli', f:'pot', e:'🍲', n:'個人小火鍋點法', how:'選昆布或番茄湯底，肉盤選雞肉或豬里肌，火鍋料換成菜盤＋豆腐＋蛋，沾醬用醬油＋蔥蒜辣椒。', pro:'肉盤 ≈ 25g', p:25 },
+  { id:'w2', s:'deli', f:'kimchi', e:'🥘', n:'泡菜鍋外送', how:'選雞肉或豬里肌的泡菜鍋，不加泡麵和餃類，白飯只吃半碗，湯喝一碗就好。', pro:'肉片＋豆腐 ≈ 22g', p:22 },
+  { id:'w3', s:'deli', f:'curry', e:'🍛', n:'咖哩飯外送', how:'選雞肉咖哩（不選炸豬排），飯只吃一半，多點一份燙青菜。', pro:'雞肉 ≈ 22g', p:22 },
+  { id:'w4', s:'deli', f:'light', e:'🥖', n:'潛艇堡點法', how:'選烤雞、全麥麵包、蔬菜全部加，醬選油醋或黑胡椒就好，飲料選無糖。', pro:'雞肉 ≈ 25g', p:25 },
+  { id:'w5', s:'deli', f:'light', e:'🍔', n:'速食店也能吃', how:'點烤雞腿堡（不是炸的）＋生菜沙拉＋零卡可樂或無糖茶，不點薯條。', pro:'雞腿 ≈ 20g', p:20 },
+  { id:'w6', s:'deli', f:'thai', e:'🌶️', n:'泰式打拋外送', how:'打拋雞或打拋豬飯，飯吃一半，加點一份燙青菜，椰奶類的湯少喝。', pro:'絞肉 ≈ 22g', p:22 },
+  { id:'w7', s:'deli', f:'light', e:'🥗', n:'健康餐盒外送', how:'舒肥雞胸＋地瓜或糙米＋三樣菜，醬汁另外裝、沾一點點。', pro:'雞胸 ≈ 30g', p:30 },
+  { id:'w8', s:'deli', f:'light', e:'🍱', n:'日式丼飯點法', how:'選親子丼或雞肉丼，飯只吃一半，加一碗味噌湯和一份燙青菜。', pro:'雞肉＋蛋 ≈ 22g', p:22 },
+  { id:'w9', s:'deli', f:'pot', e:'🍢', n:'麻辣燙／滷味點法', how:'挑高麗菜、豆皮、豆腐、雞蛋、香菇、雞肉片，冬粉一份，不要泡麵和加工丸子，湯不喝。', pro:'豆製品＋蛋＋雞 ≈ 20g', p:20 },
+  { id:'w10', s:'deli', f:'kimchi', e:'🍲', n:'韓式拌飯點法', how:'選雞肉拌飯，飯吃一半、辣醬放一半，小菜和泡菜可以多吃。', pro:'雞肉＋蛋 ≈ 20g', p:20 },
+  { id:'w11', s:'deli', f:'light', e:'🥟', n:'水餃店點法', how:'水餃 8～10 顆（高麗菜或韭菜口味），加一盤燙青菜和一碗蛋花湯，不點酸辣湯。', pro:'水餃＋蛋 ≈ 18g', p:18 },
+  { id:'w12', s:'deli', f:'curry', e:'🍗', n:'印度咖哩外送', how:'選烤雞（坦都里）或雞肉咖哩，配一片原味烤餅，不選奶油烤餅。', pro:'雞肉 ≈ 28g', p:28 },
+  // --- 宵夜／嘴饞（都在 200 大卡以內）---
+  { id:'n1', s:'night', f:'light', e:'🥚', n:'茶葉蛋＋無糖豆漿', how:'超商就買得到，熱熱的豆漿很有飽足感。', pro:'≈ 13g 蛋白質・約 150 大卡', p:13 },
+  { id:'n2', s:'night', f:'light', e:'🍠', n:'小烤地瓜＋無糖茶', how:'選小顆的地瓜，慢慢吃，甜甜的很解饞。', pro:'纖維多・約 150 大卡', p:2 },
+  { id:'n3', s:'night', f:'light', e:'🫛', n:'毛豆一小碗', how:'超商的鹽味毛豆，一顆一顆剝著吃，很適合追劇。', pro:'≈ 11g 蛋白質・約 130 大卡', p:11 },
+  { id:'n4', s:'night', f:'light', e:'🥣', n:'無糖優格＋莓果', how:'優格一小盒加幾顆冷凍莓果，冰冰的像在吃甜點。', pro:'≈ 10g 蛋白質・約 120 大卡', p:10 },
+  { id:'n5', s:'night', f:'pot', e:'🍢', n:'關東煮三樣', how:'白蘿蔔、豆腐、雞蛋，湯喝兩口，暖胃又低卡。', pro:'≈ 12g 蛋白質・約 150 大卡', p:12 },
+  { id:'n6', s:'night', f:'light', e:'🌽', n:'玉米一根', how:'超商或夜市的水煮玉米，不要刷奶油醬。', pro:'纖維多・約 120 大卡', p:4 },
+  { id:'n7', s:'night', f:'light', e:'☕', n:'熱的無糖可可豆漿', how:'無糖可可粉一匙加熱豆漿，想甜就加一點代糖，喝完很好睡。', pro:'≈ 8g 蛋白質・約 110 大卡', p:8 },
+  { id:'n8', s:'night', f:'light', e:'🍗', n:'雞胸肉條＋海苔', how:'即食雞胸條配一包小海苔，鹹鹹的很像零食。', pro:'≈ 15g 蛋白質・約 120 大卡', p:15 },
+  { id:'n9', s:'night', f:'kimchi', e:'🥬', n:'泡菜嫩豆腐碗', how:'嫩豆腐微波 1 分鐘，鋪一小匙泡菜，酸辣很過癮。', pro:'≈ 10g 蛋白質・約 120 大卡', p:10 },
+  { id:'n10', s:'night', f:'light', e:'🍌', n:'半根香蕉＋花生醬', how:'半根香蕉沾一小匙無糖花生醬，甜甜的又能止饞。', pro:'約 120 大卡', p:3 },
+  { id:'n11', s:'night', f:'light', e:'🥛', n:'一杯熱牛奶', how:'溫熱的低脂牛奶一杯，睡前喝會比較好睡。', pro:'≈ 8g 蛋白質・約 110 大卡', p:8 },
+  { id:'n12', s:'night', f:'light', e:'🥒', n:'小黃瓜條＋茶葉蛋', how:'小黃瓜切條冰起來，嘴饞就拿，配一顆茶葉蛋。', pro:'≈ 7g 蛋白質・約 90 大卡', p:7 },
 
   // --- 電鍋／自煮（更多）---
   { id:'k11', s:'cook', f:'kimchi', e:'🥚', n:'電鍋泡菜豆腐蒸蛋', how:'碗裡打 2 顆蛋加等量的水，放切碎的泡菜和嫩豆腐，電鍋外鍋半杯水蒸好。', pro:'蛋＋豆腐 ≈ 20g' },
@@ -1952,6 +1992,9 @@ function tasteCard() {
   const p = S.profile, dl = p.dislikes || [], lk = p.likes || [];
   return `<details class="card taste" ${!dl.length && !lk.length ? 'open' : ''}>
     <summary>🍽️ 我的口味 <span class="muted" style="font-weight:400;font-size:13px">${dl.length ? `不吃 ${dl.length} 種・` : ''}${lk.length ? `喜歡 ${lk.map(id => LIKES.find(l => l.id === id)?.t.split(' ')[1]).join('、')}` : '點開設定'}</span></summary>
+    <p style="margin-top:10px;font-size:14px"><b>🏠 住的地方</b></p>
+    <div class="qs" style="margin-top:6px"><button class="chip ${!nk() ? 'on' : ''}" data-act="kitchen" data-v="0">🍳 有廚房</button><button class="chip ${nk() ? 'on' : ''}" data-act="kitchen" data-v="1">🔌 沒廚房，只有小家電</button></div>
+    ${nk() ? '<p class="muted" style="font-size:13px;margin-top:4px">要炒的食譜會改成電鍋、快煮鍋、氣炸或微波的「一台搞定」做法，每道都會標用哪一台。</p>' : ''}
     <p style="margin-top:10px;font-size:14px"><b>不吃的</b>（菜單、食譜都會避開）</p>
     <div class="qs" style="margin-top:6px">${DISLIKES.map(d => `<button class="chip ${dl.includes(d.id) ? 'on no' : ''}" data-act="dislike" data-id="${d.id}" aria-pressed="${dl.includes(d.id)}">${dl.includes(d.id) ? '🚫 ' : ''}${d.t}</button>`).join('')}</div>
     <p style="margin-top:12px;font-size:14px"><b>喜歡的</b>（菜單會常常安排）</p>
@@ -2033,7 +2076,7 @@ function dessertCard() {
   return `<div class="card mt dessert" id="dessertBox">
     <div class="hrow"><h2>🍮 低脂甜點教室</h2><span class="muted">${list.length} 道</span></div>
     <p class="muted" style="margin-top:4px">想吃甜不用忍，換個做法就好。一次一份，最好在白天或飯後吃。</p>
-    <div class="dlist">${list.map(d => `<details class="dcard"><summary><span class="e">${d.e}</span><span><b>${isFav(d.id) ? '♥ ' : ''}${d.n}</b><small>約 ${d.kcal} 大卡・蛋白質 ${d.p}g・${d.min} 分鐘・${d.tool}</small></span></summary>
+    <div class="dlist">${list.map(d => `<details class="dcard"><summary><span class="e">${d.e}</span><span><b>${isFav(d.id) ? '♥ ' : ''}${d.n}</b><small>約 ${d.kcal} 大卡・蛋白質 ${d.p}g・${d.min} 分鐘・${nk() ? d.tool.replace("平底鍋", "快煮鍋").replace("小鍋", "快煮鍋") : d.tool}</small></span></summary>
       <div class="dbody"><p><b>材料</b></p><ul>${d.ing.map(i => `<li>${i}</li>`).join('')}</ul>
       <p style="margin-top:6px"><b>做法</b></p><ol>${d.steps.map(i => `<li>${i}</li>`).join('')}</ol>
       <p class="muted" style="font-size:13px;margin-top:6px">💡 ${d.tip}</p>
@@ -2062,10 +2105,10 @@ const MENU_PROT = [
 ];
 // 晚上的青菜＋蛋白質怎麼煮：喜歡的口味會常常出現
 const MENU_STYLES = {
-  stir:   { t: (v, p) => `餐盒另一半＋炒${v}＋${p}`, how: p => `先炒${p}盛起來，再炒青菜，最後拌在一起，鹽一小撮就好` },
-  pot:    { t: (v, p) => `${v}${p}小火鍋＋餐盒另一半`, how: () => '小鍋水滾放菜、肉、菇，加一塊豆腐；沾醬用醬油＋蒜＋蔥，不加沙茶，湯喝一碗就好' },
-  curry:  { t: (v, p) => `${p}咖哩燴${v}（淋在餐盒的飯上）`, how: () => '咖哩塊只放半塊、多加洋蔥和水；飯一樣只吃餐盒的一半' },
-  kimchi: { t: (v, p) => `泡菜炒${p}＋${v}＋餐盒另一半`, how: () => '一小碗泡菜和肉一起炒，再放青菜；泡菜本身有鹹味，不用再加鹽' }
+  stir:   { t: (v, p) => `餐盒另一半＋${nk() ? '燜' : '炒'}${v}＋${p}`, how: p => nk() ? `快煮鍋一鍋到底：一點點油先把${p}弄熟，再放青菜、蓋鍋蓋燜 2 分鐘，鹽一小撮；懶的話肉和青菜一起放電鍋蒸，淋醬油就好` : `先炒${p}盛起來，再炒青菜，最後拌在一起，鹽一小撮就好` },
+  pot:    { t: (v, p) => `${v}${p}小火鍋＋餐盒另一半`, how: () => `${nk() ? '快煮鍋' : '小鍋'}水滾放菜、肉、菇，加一塊豆腐；沾醬用醬油＋蒜＋蔥，不加沙茶，湯喝一碗就好` },
+  curry:  { t: (v, p) => `${p}咖哩燴${v}（淋在餐盒的飯上）`, how: () => nk() ? '電鍋一鍋：肉、洋蔥、青菜加一碗水和半塊咖哩塊，外鍋 1 杯水，跳起來攪一攪；飯一樣只吃餐盒的一半' : '咖哩塊只放半塊、多加洋蔥和水；飯一樣只吃餐盒的一半' },
+  kimchi: { t: (v, p) => `泡菜${nk() ? '煮' : '炒'}${p}＋${v}＋餐盒另一半`, how: () => nk() ? '快煮鍋一鍋：泡菜和肉先拌炒 2 分鐘，加一點水放青菜，蓋鍋蓋煮軟；泡菜本身有鹹味，不用再加鹽' : '一小碗泡菜和肉一起炒，再放青菜；泡菜本身有鹹味，不用再加鹽' }
 };
 let menuShift = 0;
 function menuFor(d, k = 0) {
@@ -2473,7 +2516,7 @@ function todayThree() {
   return `<div class="card three">
     <div class="hrow"><h2>☀️ 今天只要做這 3 件事</h2><span class="tcount">${n} / 3</span></div>
     <div class="tstep"><span class="no">1</span><div><b>⚖️ ${S.profile.weighFreq === 'weekly' ? '這週量一次體重' : '量體重'}</b>${w}</div></div>
-    <div class="tstep"><span class="no">2</span><div><b>🍱 照菜單吃，吃完按一下</b>${mealHtml}<a class="linkbtn" href="#food" style="display:inline-block;margin-top:4px;font-size:13px">看做法、換菜單、想吃甜的 →</a></div></div>
+    <div class="tstep"><span class="no">2</span><div><b>🍱 照菜單吃，吃完按一下</b>${mealHtml}<div style="margin-top:4px;font-size:13px"><button class="linkbtn" data-act="pickOpen">🤔 不想吃這個？幫我抽一個</button>・<a class="linkbtn" href="#food">看做法、想吃甜的 →</a></div></div></div>
     <div class="tstep"><span class="no">3</span><div><b>${g ? gph.e + ' 運動計畫' : '🚶‍♀️ 動一動（可選）'}</b>${mv}</div></div>
     ${n >= 3 ? '<p class="tall">🎉 今天都做到了！剩下的時間好好過生活就好。</p>' : ''}
   </div>`;
@@ -2816,8 +2859,92 @@ const ING = {
   k35: ['去皮雞腿肉', '薑', '米酒', '香菇', '紅棗'], k36: ['冷凍毛豆仁', '蒜頭', '雞蛋'],
   k37: ['板豆腐', '蒜頭'], k38: ['雞絞肉', '洋蔥', '蒜頭', '美生菜'],
   k39: ['雞胸肉', '鹽麴'], k40: ['雞胸肉', '板豆腐', '花椒油', '醋', '蒜頭', '辣椒', '香菜'],
-  k41: ['番茄', '無糖豆漿', '雞胸肉', '板豆腐', '青菜'], k42: ['咖哩粉', '雞蛋', '豆干']
+  k41: ['番茄', '無糖豆漿', '雞胸肉', '板豆腐', '青菜'], k42: ['咖哩粉', '雞蛋', '豆干'],
+  q1: ['全麥捲餅', '即食雞胸', '美生菜', '番茄', '黃芥末'], q2: ['嫩豆腐', '美生菜', '小黃瓜', '和風醬', '白芝麻'],
+  q3: ['微波白飯', '即食雞胸', '泡菜', '海苔', '茶葉蛋'], q4: ['無糖優格', '燕麥片', '香蕉', '堅果'],
+  q5: ['高麗菜絲', '椒麻即食雞胸', '小番茄'], q6: ['冷凍地瓜', '茶葉蛋', '無糖豆漿'],
+  q7: ['雞肉咖哩調理包', '冷凍花椰菜米', '即食雞胸'], q8: ['冬粉', '高麗菜絲', '即食雞胸', '味噌'],
+  q9: ['雞蛋', '蔥'], q10: ['燕麥片', '無糖豆漿', '香蕉']
 };
+// 🔌 小家電：沒有廚房、一次只能插一台
+const nk = () => !!S.profile.noKitchen;
+const TOOLS = { rice: '🍚 電鍋', pc: '⏲️ 壓力鍋', af: '🔥 氣炸烤箱', mw: '📡 微波爐', pot: '🍲 快煮鍋', none: '🙌 不用加熱' };
+const TOOL_OF = { k1:'rice', k2:'rice', k3:'pot', k4:'pot', k5:'pc', k6:'rice', k7:'pot', k8:'pc', k9:'pot', k10:'pot', k11:'rice', k12:'af', k13:'rice', k14:'af',
+  k15:'rice', k16:'pot', k17:'rice', k18:'pot', k19:'pot', k20:'mw', k21:'pot', k22:'pot', k23:'pot', k24:'pot', k25:'mw', k26:'pot', k27:'pot', k28:'pot',
+  k29:'pc', k30:'af', k31:'mw', k32:'af', k33:'pot', k34:'rice', k35:'rice', k36:'pot', k37:'af', k38:'pot', k39:'af', k40:'af', k41:'pot', k42:'rice',
+  q1:'none', q2:'none', q3:'mw', q4:'none', q5:'none', q6:'mw', q7:'mw', q8:'mw', q9:'mw', q10:'none' };
+const NK_HOW = {
+  k4: '快煮鍋版：一點點油炒雞絞肉和蒜、辣椒，加醬油，關電後拌九層塔；花椰菜米最後也丟進去拌熱。',
+  k8: '壓力鍋版：材料全部放進去加水蓋過，壓 8 分鐘，洩壓後放半塊咖哩塊攪到化開。',
+  k10: '快煮鍋版：雞胸丁加一點油炒熟，再放泡菜和洋蔥炒 2 分鐘，最後撒蔥。',
+  k12: '氣炸版：雞丁、花椰菜、洋蔥拌一小匙油、咖哩粉和鹽，氣炸 180 度 12 分鐘，中間翻一次。',
+  k16: '快煮鍋版：里肌片炒到變色，放泡菜和高麗菜，蓋鍋蓋燜 3 分鐘就軟了。',
+  k17: '電鍋版：雞胸放電鍋外鍋 1 杯蒸熟，放涼撕成絲，再和小黃瓜絲、醬汁拌一拌。',
+  k19: '快煮鍋版：番茄先炒軟，倒蛋液炒熟，最後放雞胸丁拌一拌。',
+  k20: '微波版：冷凍花椰菜米＋即食雞胸丁＋洋蔥丁，撒咖哩粉拌勻，蓋起來微波 4 分鐘，中間攪一次。',
+  k21: '快煮鍋版：冬粉先用熱水泡軟，雞絞肉炒熟後放泡菜、韭菜和冬粉一起拌炒。',
+  k24: '快煮鍋版：水滾把里肌片燙熟撈起來，淋上檸檬蒜醬，配生菜。',
+  k25: '微波版：半碗飯＋花椰菜米＋即食雞胸丁＋泡菜拌勻，打一顆蛋進去拌，微波 3 分鐘，中間攪一次。',
+  k29: '壓力鍋版：南瓜、雞腿、洋蔥加水壓 8 分鐘，洩壓後放半塊咖哩塊攪到化開。',
+  k31: '微波版：蛋打散加泡菜碎和半片起司，倒進抹一點油的碗，微波 1 分半，像蛋糕一樣挖著吃。',
+  k32: '氣炸版：醃好的雞腿和高麗菜、洋蔥、地瓜鋪在烤盤，氣炸 200 度 15 分鐘，中間翻一次。',
+  k36: '微波版：毛豆仁、蒜末和蛋液放碗裡拌勻，加一點鹽，蓋盤子微波 2 分鐘。',
+  k38: '快煮鍋版：雞絞肉和洋蔥丁、蒜一起炒熟，醬油調味，用生菜葉包著吃。',
+  k39: '氣炸版：醃好的雞胸直接氣炸 180 度 12～15 分鐘，中間翻一次。',
+  k40: '氣炸版：雞丁和豆腐丁氣炸 200 度 12 分鐘，再淋調好的椒麻醬、撒香菜。',
+  k42: '電鍋版：滷汁加咖哩粉，放水煮蛋和豆干，外鍋 1 杯半水，跳起來再燜 20 分鐘。'
+};
+const howOf = r => nk() && NK_HOW[r.id] ? NK_HOW[r.id] : r.how;
+const toolTag = r => TOOL_OF[r.id] ? `<span class="tag" style="background:#E8F4FF">${TOOLS[TOOL_OF[r.id]]}</span>` : '';
+let toolSel = 'all';
+// 🤔 不知道吃什麼：抽一個，或看冰箱有什麼
+const FRIDGE = [['🐔 雞胸', '雞胸'], ['🍗 雞腿', '雞腿'], ['🥩 雞絞肉', '雞絞肉'], ['🐷 豬里肌', '豬里肌'], ['🥚 蛋', '蛋'], ['🤍 豆腐', '豆腐'],
+  ['🥬 泡菜', '泡菜'], ['🥬 高麗菜', '高麗菜'], ['🍅 番茄', '番茄'], ['🧅 洋蔥', '洋蔥'], ['🍄 菇', '菇'], ['🥦 花椰菜', '花椰'],
+  ['🍠 地瓜', '地瓜'], ['🍜 冬粉', '冬粉'], ['🍛 咖哩', '咖哩'], ['🥛 豆漿', '豆漿'], ['🟫 豆干', '豆干'], ['🥒 小黃瓜', '小黃瓜'], ['🌾 燕麥', '燕麥']];
+let pickMode = 'roll', pickScene = 'any', pickRid = null, fridge = [], pickInModal = false;
+function pickRoll() {
+  const late = new Date().getHours() >= 21 || new Date().getHours() < 4, likes = S.profile.likes || [];
+  const pool = RECIPES.filter(r => foodOK(r) && r.id !== pickRid && (pickScene === 'any' ? (late ? r.s === 'night' : r.s !== 'night') : r.s === pickScene));
+  const wt = r => (isFav(r.id) ? 3 : 1) * (likes.includes(r.f) ? 2 : 1);
+  let n = Math.random() * pool.reduce((a, r) => a + wt(r), 0);
+  pickRid = (pool.find(r => (n -= wt(r)) < 0) || pool[0])?.id || null;
+}
+function pickHtml() {
+  const r = RECIPES.find(x => x.id === pickRid), eaten = onDay(S.meals, today()).some(m => m.rid === pickRid);
+  const late = new Date().getHours() >= 21 || new Date().getHours() < 4;
+  let body;
+  if (pickMode === 'roll') {
+    body = `<p class="muted" style="font-size:13px;margin-top:8px">你現在在哪裡？</p>
+    <div class="row" style="gap:6px;margin-top:4px"><button class="chip ${pickScene === 'any' ? 'on' : ''}" data-act="pickScene" data-v="any">🎲 隨便${late ? '（宵夜）' : ''}</button>${SCENES.map(x => `<button class="chip ${pickScene === x.id ? 'on' : ''}" data-act="pickScene" data-v="${x.id}">${x.t}</button>`).join('')}</div>
+    ${r ? `<article class="rc pickres" style="margin-top:12px;background:#FFF8F0;box-shadow:none">
+      <div class="hd"><span class="em">${r.e}</span><div><h3>${r.n}</h3><span class="tag">${SCENES.find(x => x.id === r.s).t}</span> ${toolTag(r)}</div></div>
+      <p>🥄 ${howOf(r)}</p><p>💪 <b>${r.pro}</b></p>
+      <div class="row" style="gap:6px"><button class="btn sm pink" data-act="pickEat">${eaten ? '✓ 已記（再記一份）' : '就吃這個！記下來'}</button>
+      <button class="btn sm ghost" data-act="pickGo">🎲 換一個</button>
+      <button class="btn sm ghost" data-act="fav" data-id="${r.id}">${isFav(r.id) ? '♥' : '♡'}</button>
+      ${ING[r.id] ? `<button class="btn sm ghost" data-act="shopAdd" data-id="${r.id}">🛒</button>` : ''}</div>
+    </article>` : `<button class="btn pink" data-act="pickGo" style="margin-top:12px;width:100%">🎲 幫我決定！</button>`}`;
+  } else {
+    const keys = fridge.map(i => FRIDGE[i][1]);
+    const res = keys.length ? RECIPES.filter(r => ING[r.id] && foodOK(r)).map(r => {
+      const ing = ING[r.id], hit = keys.filter(k => ing.some(x => x.includes(k)));
+      const miss = ing.filter(x => !keys.some(k => x.includes(k)));
+      return { r, hit: hit.length, miss };
+    }).filter(x => x.hit).sort((a, b) => b.hit - a.hit || a.miss.length - b.miss.length).slice(0, 5) : [];
+    body = `<p class="muted" style="font-size:13px;margin-top:8px">冰箱有什麼？點一點（可以多選）</p>
+    <div class="row" style="gap:6px;margin-top:4px">${FRIDGE.map(([t], i) => `<button class="chip ${fridge.includes(i) ? 'on' : ''}" data-act="fridge" data-i="${i}">${t}</button>`).join('')}</div>
+    ${keys.length ? (res.length ? `<div style="margin-top:10px">${res.map(({ r, miss }) => `<div class="rw" style="background:#FFF8F0">
+      <b>${r.e} ${r.n}</b> ${toolTag(r)}<p style="font-size:14px;margin-top:2px">🥄 ${howOf(r)}</p>
+      <small class="muted">${miss.length ? `還差：${miss.join('、')}` : '✨ 材料都有了！'}</small>
+      <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pink" data-act="pickEat" data-id="${r.id}">就煮這個！記下來</button>${miss.length ? `<button class="btn sm ghost" data-act="shopAddMiss" data-id="${r.id}">🛒 缺的加入清單</button>` : ''}</div></div>`).join('')}</div>`
+      : '<p class="muted" style="margin-top:10px">找不到剛好的，換一樣看看～</p>') : ''}`;
+  }
+  return `<div class="row sp"><h2>🤔 不知道吃什麼？</h2></div>
+    <div class="seg sm" style="margin-top:8px"><button class="${pickMode === 'roll' ? 'on' : ''}" data-act="pickMode" data-v="roll">🎲 幫我抽</button><button class="${pickMode === 'fridge' ? 'on' : ''}" data-act="pickMode" data-v="fridge">🧊 冰箱有什麼</button></div>
+    ${body}`;
+}
+const pickCard = () => `<div class="card mt pick" id="pickBox">${pickHtml()}</div>`;
+function pickRefresh() { if (pickInModal && $('#modal').classList.contains('on')) modal(`<div class="gmod">${pickHtml()}<button class="btn ghost" data-act="close" style="margin-top:12px;width:100%">關掉</button></div>`); else { pickInModal = false; renderAll(); } }
 const favs = () => S.profile.favs || [];
 const isFav = id => favs().includes(id);
 const ingOf = id => ING[id] || DESSERTS.find(d => d.id === id)?.ing || [];
@@ -2845,9 +2972,11 @@ function shopAddList(name, list) {
 }
 function rFood() {
   const t = today(), meals = onDay(S.meals, t);
-  const shown = favOnly ? RECIPES.filter(r => isFav(r.id) && foodOK(r)) : RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor) && foodOK(r));
+  const toolScene = nk() && (scene === 'cook' || scene === 'quick') && !favOnly;
+  const shown = favOnly ? RECIPES.filter(r => isFav(r.id) && foodOK(r)) : RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor) && foodOK(r) && (!toolScene || toolSel === 'all' || TOOL_OF[r.id] === toolSel));
   $('#v-food').innerHTML = `
     ${tasteCard()}
+    ${pickCard()}
     ${menuCard(true)}
     ${dessertCard()}
     ${suppCard()}
@@ -2861,12 +2990,15 @@ function rFood() {
     ${shopCard()}
     <div class="mt"></div>
     <div class="row" style="margin:14px 0"><button class="chip ${favOnly ? 'on' : ''}" data-act="favOnly">♥ 我的收藏${favs().length ? ` ${favs().filter(id => RECIPES.some(r => r.id === id)).length}` : ''}</button>${favOnly ? '' : FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
+    ${toolScene ? `<div class="card" style="background:#E8F4FF;margin-bottom:12px"><b>🔌 今天插哪一台？</b>
+      <div class="row" style="gap:6px;margin-top:6px"><button class="chip ${toolSel === 'all' ? 'on' : ''}" data-act="toolSel" data-v="all">全部</button>${Object.entries(TOOLS).filter(([k]) => RECIPES.some(r => r.s === scene && TOOL_OF[r.id] === k)).map(([k, t]) => `<button class="chip ${toolSel === k ? 'on' : ''}" data-act="toolSel" data-v="${k}">${t}</button>`).join('')}</div>
+      ${scene === 'cook' ? `<p class="muted" style="font-size:13px;margin-top:8px">💡 一次只插一台的小撇步：電鍋蒸主菜時，青菜或地瓜放上層一起蒸；快煮鍋就一鍋到底，先肉後菜；飯一次煮多一點分裝冷凍，要吃時微波。</p>` : ''}</div>` : ''}
     <div class="recipes">${shown.map(r => {
       const added = meals.some(m => m.rid === r.id);
       return `<article class="rc">
         <button class="fav" data-act="fav" data-id="${r.id}" aria-label="${isFav(r.id) ? '取消收藏' : '收藏'} ${r.n}">${isFav(r.id) ? '♥' : '♡'}</button>
-        <div class="hd" style="padding-right:30px"><span class="em">${r.e}</span><div><h3>${r.n}</h3><span class="tag">${FLAVORS.find(f => f.id === r.f).t}</span></div></div>
-        <p>🥄 ${r.how}</p>
+        <div class="hd" style="padding-right:30px"><span class="em">${r.e}</span><div><h3>${r.n}</h3><span class="tag">${FLAVORS.find(f => f.id === r.f).t}</span> ${toolTag(r)}</div></div>
+        <p>🥄 ${howOf(r)}</p>
         <p>💪 <b>${r.pro}</b>${r.p ? ` <span class="muted">（記 ${r.p}g）</span>` : ''}</p>
         <button class="btn sm ${added ? 'ghost' : 'pink'}" data-act="addMeal" data-id="${r.id}">${added ? '✓ 已加入（再加一份）' : '＋ 一鍵加入今日紀錄'}</button>
         ${ING[r.id] ? `<button class="btn sm ghost" data-act="shopAdd" data-id="${r.id}">🛒 材料加入購物清單</button>` : ''}
@@ -4128,16 +4260,33 @@ const ACT = {
   scene(b) { scene = b.dataset.id; renderAll(); },
   flavor(b) { flavor = b.dataset.id; renderAll(); },
   favOnly() { favOnly = !favOnly; renderAll(); },
+  kitchen(b) { S.profile.noKitchen = b.dataset.v === '1'; toolSel = 'all'; save(); renderAll(); toast(nk() ? '改好了！食譜都換成小家電一台搞定 🔌' : '改回有廚房的做法 🍳'); },
+  toolSel(b) { toolSel = b.dataset.v; renderAll(); },
+  pickOpen() { pickInModal = true; pickMode = 'roll'; pickRid = null; modal('<div></div>'); pickRoll(); pickRefresh(); },
+  pickMode(b) { pickMode = b.dataset.v; pickRefresh(); },
+  pickScene(b) { pickScene = b.dataset.v; pickRid = null; pickRoll(); pickRefresh(); },
+  pickGo() { pickRoll(); pickRefresh(); },
+  fridge(b) { const i = +b.dataset.i; fridge = fridge.includes(i) ? fridge.filter(x => x !== i) : [...fridge, i]; pickRefresh(); },
+  pickEat(b) {
+    const r = RECIPES.find(x => x.id === (b.dataset.id || pickRid)); if (!r) return;
+    S.meals.push({ id: uid(), date: today(), rid: r.id, name: r.n, e: r.e, p: r.p }); save();
+    if (pickInModal) { closeModal(); pickInModal = false; }
+    renderAll(); toast(`${r.e} 記好了，好好吃 💗`);
+  },
+  shopAddMiss(b) {
+    const id = b.dataset.id, keys = fridge.map(i => FRIDGE[i][1]), miss = ingOf(id).filter(x => !keys.some(k => x.includes(k)));
+    const n = shopAddList(RECIPES.find(x => x.id === id)?.n, miss); save(); pickRefresh(); toast(n ? `🛒 缺的 ${n} 樣放進購物清單了` : '都已經在清單裡了 👍');
+  },
   fav(b) {
     const id = b.dataset.id, f = favs(), on = f.includes(id);
     S.profile.favs = on ? f.filter(x => x !== id) : [...f, id];
     const open = b.closest('details.dcard')?.querySelector('summary b')?.textContent;
-    save(); renderAll(); toast(on ? '取消收藏了' : '收藏好了 ♥ 按「♥ 我的收藏」就找得到');
+    save(); if (pickInModal && b.closest('#modalBox')) pickRefresh(); else renderAll(); toast(on ? '取消收藏了' : '收藏好了 ♥ 按「♥ 我的收藏」就找得到');
     if (open) [...document.querySelectorAll('#dessertBox details.dcard')].find(d => d.querySelector('summary b').textContent.replace('♥ ', '') === open.replace('♥ ', ''))?.setAttribute('open', '');
   },
   shopAdd(b) {
     const id = b.dataset.id, r = RECIPES.find(x => x.id === id) || DESSERTS.find(x => x.id === id);
-    const n = shopAddList(r?.n, ingOf(id)); shopOpen = true; save(); renderAll();
+    const n = shopAddList(r?.n, ingOf(id)); shopOpen = true; save(); if (pickInModal && b.closest('#modalBox')) pickRefresh(); else renderAll();
     toast(n ? `🛒 放了 ${n} 樣材料進購物清單` : '材料都已經在清單裡了 👍');
   },
   shopTog(b) { const x = S.profile.shop?.items[+b.dataset.i]; if (!x) return; x.done = !x.done; shopOpen = true; save(); renderAll(); },
