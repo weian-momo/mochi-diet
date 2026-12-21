@@ -570,6 +570,11 @@ section.view.on{display:block;animation:pop .35s ease}
 .fitb{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:14px;cursor:pointer}.fitb.bad{background:#FFE08A}
 .fitbox{position:relative;margin-top:10px}.fitbox img{width:100%;display:block;border-radius:12px;cursor:crosshair}
 .fdot{display:none;position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#FF6F91;border:3px solid #fff;box-shadow:0 0 0 2px #FF6F91;pointer-events:none}
+.meas summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;align-items:center}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mgrid label{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.mgrid input{text-align:center;font:600 18px Fredoka,sans-serif;padding:8px}.mgrid small{font-size:11px;color:var(--muted,#8a7f78);line-height:1.35}
+.mtable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.mtable th{text-align:left;font-size:12px;color:var(--muted,#8a7f78);font-weight:500;padding:4px}
+.mtable td{padding:6px 4px;border-top:1px dashed #F1E2D8}
 </style>
 </head>
 <body>
@@ -1282,8 +1287,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    照片 id：'a:xxx' 是雲端照片，其他是存在這台 IndexedDB 的照片
    demo:true 的都是假資料，可一鍵清除
    ===================================================================== */
-const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], sleep: [], periods: [], psym: {}, waist: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
-const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'sleep', 'periods', 'waist'];
+const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], sleep: [], periods: [], psym: {}, waist: [], meas: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
+const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'sleep', 'periods', 'waist', 'meas'];
 let S;
 function load() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...blank(), ver: 1, ...JSON.parse(raw) }; } catch (e) {}  // 沒有 ver 的是舊版資料
@@ -2275,6 +2280,7 @@ function rDashSimple() {
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
     ${plateauCard()}
     ${todayThree()}
+    ${(() => { const l = [...(S.meas || [])].sort((a, b) => a.date.localeCompare(b.date)).at(-1); return l && l.date <= addDays(today(), -30) && S.measHide !== today() ? `<p class="soft mt" style="font-size:13px">📐 上次量全身尺寸是 ${pdate(l.date)}，有空的時候再量一次？ <a class="linkbtn" href="#weight">去量 →</a> <button class="linkbtn" data-act="measLater">之後再說</button></p>` : ''; })()}
     ${miniProgress()}
     <details class="card more mt" ${dashMoreOpen ? 'open' : ''}><summary>📂 更多（關卡、畢業倒數、今日一課、蛋白質、徽章…）</summary>
       <div class="morein">${full}</div>
@@ -2428,6 +2434,7 @@ function rWeight() {
     </div>
     ${plateauCard()}
     ${waistCard()}
+    ${measCard()}
     ${nsvCard()}
     <div class="card mt">
       <h2>紀錄</h2>
@@ -2437,6 +2444,7 @@ function rWeight() {
     </div>`;
   drawChart(list);
   drawInbody();
+  $('#v-weight details.meas')?.addEventListener('toggle', e => { if (e.target.classList.contains('meas')) measOpen = e.target.open; });
 }
 // 📏 腰圍卡
 function waistCard() {
@@ -2456,6 +2464,38 @@ function waistCard() {
     ${list.length ? `<div class="wrows">${list.slice(-6).map(x => `<div class="wrow"><span class="muted">${md(x.date)}</span><span class="tr"><i style="width:${clamp((x.cm - min) / (max - min) * 100, 4, 100)}%"></i></span><span class="num">${fmt(x.cm)}${x.demo ? '*' : ''}</span></div>`).join('')}</div>` : ''}
     <p class="muted" style="margin-top:10px">量法：肚臍上方一點、自然吐氣後量、皮尺保持水平。台灣女性的長期參考線是 ${WAIST_REF} cm，現在只要看「有沒有往下」就好。${list.some(x => x.demo) ? '（* 是假資料）' : ''}</p>
   </div>`;
+}
+// 📐 全身尺寸：一個月量一次就好（腰圍也會一起記到腰圍卡）
+const MEAS = [
+  { id: 'chest', e: '👚', n: '胸圍', how: '穿薄內衣，量胸部最高點那一圈，皮尺水平' },
+  { id: 'under', e: '🎀', n: '下胸圍', how: '胸部下緣、內衣鋼圈那一圈' },
+  { id: 'waist', e: '⏳', n: '腰圍', how: '肚臍上方最細的地方，自然吐氣後量' },
+  { id: 'belly', e: '🫄', n: '肚子（肚臍）', how: '剛好經過肚臍那一圈，不要縮小腹' },
+  { id: 'hip', e: '🍑', n: '臀圍', how: '屁股最翹、最寬的那一圈，雙腳併攏' },
+  { id: 'thigh', e: '🦵', n: '大腿', how: '右腳，胯下往下大約 5 公分、最粗的地方' },
+  { id: 'calf', e: '🦶', n: '小腿', how: '右腳，小腿最粗的地方' },
+  { id: 'arm', e: '💪', n: '上手臂', how: '右手自然放下，肩膀到手肘中間最粗的地方' }
+];
+let measOpen = false;
+function measCard() {
+  const list = [...(S.meas || [])].sort((a, b) => a.date.localeCompare(b.date)), first = list[0], last = list.at(-1), t = today();
+  const due = !last || last.date <= addDays(t, -28), cur = list.find(x => x.date === t) || {};
+  const val = (x, k) => x && x[k] != null ? x[k] : null;
+  const firstOf = k => list.find(x => x[k] != null), lastOf = k => [...list].reverse().find(x => x[k] != null);
+  const rows = MEAS.map(m => { const a = firstOf(m.id), b = lastOf(m.id); if (!b) return '';
+    const d = a && b && a !== b ? b[m.id] - a[m.id] : null;
+    return `<tr><td>${m.e} ${m.n}</td><td class="num">${fmt(b[m.id])}</td><td class="num" style="color:${d === null ? 'inherit' : d <= 0 ? 'var(--mintd)' : '#C2593F'}">${d === null ? '—' : (d <= 0 ? '−' : '+') + fmt(Math.abs(d))}</td></tr>`; }).join('');
+  const total = MEAS.reduce((s2, m) => { const a = firstOf(m.id), b = lastOf(m.id); return s2 + (a && b && a !== b ? a[m.id] - b[m.id] : 0); }, 0);
+  return `<details class="card mt meas" ${measOpen ? 'open' : ''}><summary><b>📐 全身尺寸</b><span class="muted">${last ? `上次 ${pdate(last.date)}${due ? '・可以再量一次囉' : ''}` : '一個月量一次就好'}</span></summary>
+    <p class="muted" style="margin:8px 0">不用每個都量，想量幾個就填幾個，空白的會跳過。早上起床、上完廁所、吃東西前量最準。</p>
+    ${total > 0.4 && list.length > 1 ? `<p class="soft" style="margin-bottom:8px">✨ 從 ${pdate(first.date)} 到現在，全身加起來少了 <b>${fmt(total)} cm</b>！</p>` : ''}
+    <div class="mgrid">${MEAS.map(m => `<label><span>${m.e} ${m.n}</span><input class="txt" type="number" step="0.5" inputmode="decimal" data-meas="${m.id}" value="${cur[m.id] ?? (m.id === 'waist' ? (S.waist.find(x => x.date === t)?.cm ?? '') : '')}" placeholder="${val(lastOf(m.id), m.id) ?? 'cm'}"><small>${m.how}</small></label>`).join('')}</div>
+    <button class="btn pink" data-act="saveMeas" style="margin-top:10px;width:100%">記下來</button>
+    ${rows ? `<table class="mtable"><thead><tr><th>部位</th><th>最近 (cm)</th><th>比第一次</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+    ${list.length ? `<details style="margin-top:8px"><summary class="muted" style="font-size:13px">看每一次的紀錄（${list.length} 次）</summary>
+      <ul class="hist">${list.slice().reverse().map(x => `<li><span class="muted" style="width:80px">${pdate(x.date)}</span><span class="n" style="font-size:13px">${MEAS.filter(m => x[m.id] != null).map(m => `${m.n} ${fmt(x[m.id])}`).join('・')}</span>
+        <button class="x" data-act="delMeas" data-d="${x.date}" aria-label="刪除 ${md(x.date)} 的尺寸"><i data-lucide="x"></i></button></li>`).join('')}</ul></details>` : ''}
+  </details>`;
 }
 // 🌟 非體重勝利卡
 function nsvCard() {
@@ -4162,6 +4202,17 @@ const ACT = {
     toast(prev && cm < prev.cm ? `📏 腰圍少了 ${fmt(prev.cm - cm)} cm！` : '📏 記好了，一週量一次就好');
     if (prev && cm < prev.cm) burst(b, '✨', 8);
   },
+  saveMeas(b) {
+    const t = today(), x = { date: t }; let n = 0, bad = false;
+    document.querySelectorAll('[data-meas]').forEach(el => { const v = parseFloat(el.value); if (!el.value) return; if (!(v > 10 && v < 250)) { bad = true; return; } x[el.dataset.meas] = Math.round(v * 10) / 10; n++; });
+    if (bad) { toast('有數字怪怪的，再看一下 🙈'); return; }
+    if (!n) { toast('至少填一個部位喔'); return; }
+    S.meas = (S.meas || []).filter(y => y.date !== t); S.meas.push(x);
+    if (x.waist) { S.waist = S.waist.filter(y => y.date !== t || y.demo); S.waist.push({ date: t, cm: x.waist }); }
+    measOpen = true; save(); renderAll(); burst(b, '📐', 8); toast(`📐 記好了 ${n} 個部位！下次大約 ${md(addDays(t, 28))} 再量`);
+  },
+  measLater() { S.measHide = today(); save(); renderAll(); },
+  delMeas(b) { S.meas = S.meas.filter(y => y.date !== b.dataset.d); measOpen = true; save(); renderAll(); },
   nsv(b) {
     S.nsv ??= {};
     const id = b.dataset.id, on = !S.nsv[id];
@@ -4700,6 +4751,7 @@ function dayBodies() {
   for (const x of S.sweat) (g(x.date).sweat ??= []).push({ id: x.id, photo: x.photo, tag: x.tag || '', note: x.note || '' });
   for (const x of S.inbody) { const { date, ...r } = x; (g(date).inbody ??= []).push(r); }
   for (const x of S.sleep) { const { date, ...r } = x; g(date).sleep = r; }
+  for (const x of S.meas || []) { const { date, ...r } = x; g(date).meas = r; }
   for (const x of S.periods) (g(x.start).periods ??= []).push({ id: x.id, end: x.end || null, ...(x.auto ? { auto: true } : {}) });
   for (const d in S.psym) if (S.psym[d]?.length) g(d).psym = [...S.psym[d]];
   return out;
@@ -4716,6 +4768,7 @@ function applyDay(d, b) {
   S.sweat = S.sweat.filter(x => x.date !== d);
   S.inbody = S.inbody.filter(x => x.date !== d);
   S.sleep = S.sleep.filter(x => x.date !== d);
+  S.meas = (S.meas || []).filter(x => x.date !== d);
   S.periods = S.periods.filter(x => x.start !== d);
   delete S.psym[d];
   S.waist = S.waist.filter(x => x.demo || x.date !== d);
@@ -4731,6 +4784,7 @@ function applyDay(d, b) {
   (b.sweat || []).forEach(x => S.sweat.push({ ...x, date: d }));
   (b.inbody || []).forEach(x => S.inbody.push({ ...x, date: d }));
   if (b.sleep) S.sleep.push({ ...b.sleep, date: d });
+  if (b.meas) S.meas.push({ ...b.meas, date: d });
   (b.periods || []).forEach(x => S.periods.push({ ...x, start: d }));
   if (b.psym?.length) S.psym[d] = [...b.psym];
   if (b.waist) S.waist.push({ date: d, cm: b.waist });
@@ -4749,6 +4803,7 @@ function mergeBody(c, l) {
   const sw = byId(c.sweat || [], l.sweat || []); if (sw.length) m.sweat = sw;
   const ib = byId(c.inbody || [], l.inbody || []); if (ib.length) m.inbody = ib;
   if (!m.sleep && l.sleep) m.sleep = l.sleep;
+  if (!m.meas && l.meas) m.meas = l.meas;
   const pr = byId(c.periods || [], l.periods || []); if (pr.length) m.periods = pr;
   const ps = [...new Set([...(c.psym || []), ...(l.psym || [])])]; if (ps.length) m.psym = ps;
   if (!m.waist && l.waist) m.waist = l.waist;
