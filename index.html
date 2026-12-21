@@ -575,6 +575,28 @@ section.view.on{display:block;animation:pop .35s ease}
 .mgrid input{text-align:center;font:600 18px Fredoka,sans-serif;padding:8px}.mgrid small{font-size:11px;color:var(--muted,#8a7f78);line-height:1.35}
 .mtable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.mtable th{text-align:left;font-size:12px;color:var(--muted,#8a7f78);font-weight:500;padding:4px}
 .mtable td{padding:6px 4px;border-top:1px dashed #F1E2D8}
+.rc{position:relative}
+.fav{position:absolute;top:10px;right:10px;background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:#E58AA5;padding:4px}
+.dbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.shop ul{list-style:none;margin:8px 0 0;padding:0}
+.shop li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.shop li.done span{text-decoration:line-through;opacity:.5}
+.shop li input{width:20px;height:20px;accent-color:#E58AA5;flex:none}
+.shop li span{flex:1}
+.shop summary,.rwadd summary{cursor:pointer;font-weight:700}
+.rw{background:#FFF8F0;border-radius:14px;padding:10px 12px;margin-top:8px}
+.rw.ok{background:#FFE9F0}
+.rw .wbar{display:block;height:8px;border-radius:8px;background:var(--line);margin:6px 0 2px;overflow:hidden}
+.rw .wbar i{display:block;height:100%;background:linear-gradient(90deg,#FFB3C7,#E58AA5)}
+.rwform{display:grid;gap:8px;margin-top:8px}
+.rwform select,.rwform input{width:100%}
+.sostag{margin-top:12px;text-align:left;background:#FFF8F0;border-radius:14px;padding:10px 12px}
+.sostag .row{gap:6px;margin-top:6px}
+.sostag .chip{font-size:13px;padding:5px 10px}
+.sbar{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px}
+.sbar b{width:7em;flex:none;font-weight:600}
+.sbar span{flex:1;height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.sbar span i{display:block;height:100%;background:#C9BFF2}
 </style>
 </head>
 <body>
@@ -1351,8 +1373,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    照片 id：'a:xxx' 是雲端照片，其他是存在這台 IndexedDB 的照片
    demo:true 的都是假資料，可一鍵清除
    ===================================================================== */
-const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], sleep: [], periods: [], psym: {}, waist: [], meas: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
-const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'sleep', 'periods', 'waist', 'meas'];
+const blank = () => ({ ver: DATA_VERSION, profile: { ...DEFAULT_PROFILE }, weights: [], meals: [], lazy: [], moves: [], passes: [], reviews: {}, diary: {}, body: [], sweat: [], inbody: [], sleep: [], periods: [], psym: {}, waist: [], meas: [], sos: [], nsv: {}, learn: { read: {}, plan: {}, why: '' } });
+const LISTS = ['weights', 'meals', 'lazy', 'moves', 'passes', 'body', 'sweat', 'inbody', 'sleep', 'periods', 'waist', 'meas', 'sos'];
 let S;
 function load() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) return { ...blank(), ver: 1, ...JSON.parse(raw) }; } catch (e) {}  // 沒有 ver 的是舊版資料
@@ -1628,7 +1650,58 @@ function recapModal() {
 
 // 🚨 爆食警報：先停 10 分鐘
 let sosT = null, sosLeft = 0;
+// 😤 想爆吃心情紀錄：每次按「爆食怪」就記一筆（點選，可以不填）
+const SOS_FEEL = ['😑 無聊', '😣 壓力大', '😢 難過', '😪 好累', '😠 生氣', '😰 焦慮', '🥳 想慶祝', '🤤 單純嘴饞'];
+const SOS_WHY = ['🌙 晚上／深夜', '🏠 一個人', '📱 滑手機追劇', '🩸 經期前後', '🍽️ 太餓沒吃正餐', '👀 看到別人吃', '🍻 聚餐', '🛵 外送 App'];
+const SOS_TIPS = {
+  '😑 無聊': '無聊時想吃：換個地方就好，洗澡、出門買杯無糖茶、整理一個抽屜。',
+  '😣 壓力大': '壓力大：先深呼吸 4 秒吸、7 秒停、8 秒吐，做 3 次；正餐的蛋白質吃夠，比較不會晚上暴走。',
+  '😢 難過': '難過時想吃，其實是想被安慰：先傳訊息給一個人、抱著抱枕看一集喜歡的劇。',
+  '😪 好累': '累的時候身體會討糖：今天早點睡，明天會比較不饞。',
+  '😠 生氣': '生氣：出門快走 10 分鐘，或把想罵的話打在備忘錄裡。',
+  '😰 焦慮': '焦慮：把擔心的事寫成 3 行，再決定明天先做哪一件。',
+  '🥳 想慶祝': '想慶祝：用一張請假券，挑一家想吃很久的，慢慢享受，不用補償。',
+  '🤤 單純嘴饞': '嘴饞：先喝水、刷牙；還想吃就做一份低脂甜點，吃一份就好。',
+  '🌙 晚上／深夜': '晚上最容易爆：晚餐蛋白質吃夠，10 點後刷牙，零食不要放在看得到的地方。',
+  '🏠 一個人': '一個人的時候：吃東西前先裝到盤子裡、坐下來吃，不要對著袋子吃。',
+  '📱 滑手機追劇': '追劇時：零食換成小黃瓜、毛豆、無糖優格，先分一小碗，吃完就不再拿。',
+  '🩸 經期前後': '經期前想吃是荷爾蒙，不是你意志力差：備好黑巧克力 2 小塊或熱的無糖可可。',
+  '🍽️ 太餓沒吃正餐': '太餓才爆：三餐不要跳，下午加一份茶葉蛋或無糖豆漿。',
+  '👀 看到別人吃': '看到別人吃：跟自己說「明天中午我也可以吃」，延後通常就不想了。',
+  '🍻 聚餐': '聚餐：先吃蛋白質和菜，用請假券，隔天照常，不用餓自己。',
+  '🛵 外送 App': '外送 App 移到手機第二頁的資料夾裡，想點時多滑兩下就會冷靜一點。'
+};
+let sosCur = null;
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function sosEntry() {
+  S.sos ??= [];
+  let x = S.sos.find(y => y.id === sosCur);
+  if (!x) { x = { id: uid(), date: today(), time: nowHM(), feel: [], why: [], result: '' }; S.sos.push(x); sosCur = x.id; }
+  return x;
+}
+const sosPart = h => { const n = +h.slice(0, 2); return n >= 5 && n < 11 ? '早上' : n < 14 ? '中午' : n < 17 ? '下午' : n < 21 ? '傍晚' : '深夜'; };
+function sosInsightCard() {
+  const L = (S.sos || []).filter(x => x.result || x.feel.length || x.why.length);
+  if (!L.length) return '';
+  const cnt = arr => Object.entries(arr.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
+  const fe = cnt(L.flatMap(x => x.feel)), wh = cnt(L.flatMap(x => x.why)), pt = cnt(L.map(x => sosPart(x.time || '20:00')));
+  const done = L.filter(x => x.result), win = done.filter(x => x.result === 'win').length;
+  const bars = (rows, max) => rows.slice(0, 3).map(([k, n]) => `<div class="sbar"><b>${k}</b><span><i style="width:${n / max * 100}%"></i></span><small>${n}</small></div>`).join('');
+  const tips = [fe[0]?.[0], wh[0]?.[0]].filter(k => k && SOS_TIPS[k]).map(k => `<li>${SOS_TIPS[k]}</li>`).join('');
+  return `<details class="card mt" id="sosInsight">
+    <summary class="hrow" style="cursor:pointer"><h2>😤 爆食怪觀察日記</h2><span class="muted">${L.length} 次</span></summary>
+    <p class="muted" style="margin-top:4px">不是要檢討你，是幫你看出「什麼時候比較危險」，提早準備就好。</p>
+    ${done.length ? `<p style="margin-top:8px">💪 撐過去 <b>${win}</b> 次／共 ${done.length} 次${win / done.length >= .5 ? '，一半以上都贏了！' : '，每一次按下按鈕就已經在進步了'}</p>` : ''}
+    ${fe.length ? `<p style="margin-top:10px"><b>最常的心情</b></p>${bars(fe, fe[0][1])}` : ''}
+    ${wh.length ? `<p style="margin-top:10px"><b>最常的情況</b></p>${bars(wh, wh[0][1])}` : ''}
+    <p style="margin-top:10px"><b>最常出現的時間</b>：${pt.slice(0, 2).map(([k, n]) => `${k}（${n} 次）`).join('、')}</p>
+    ${tips ? `<p style="margin-top:10px"><b>給你的小撇步</b></p><ul style="margin:4px 0 0 20px">${tips}</ul>` : ''}
+    <p style="margin-top:10px"><b>最近幾次</b></p>
+    <ul style="margin:4px 0 0 20px;font-size:14px">${[...L].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 5).map(x => `<li>${md(x.date)} ${x.time || ''}・${[...x.feel, ...x.why].join(' ') || '沒填'}・${x.result === 'win' ? '💪 撐過' : x.result === 'ate' ? '🫂 吃了' : '—'} <button class="linkbtn muted" data-act="sosDel" data-id="${x.id}">刪</button></li>`).join('')}</ul>
+  </details>`;
+}
 function sosOpen() {
+  sosCur = null;
   const g = gradPlan(), why = (S.learn?.why || '').trim();
   clearInterval(sosT); sosLeft = 600;
   modal(`<div class="sos" style="text-align:center">
@@ -1636,6 +1709,12 @@ function sosOpen() {
     <h2>等一下！麻糬要生氣了喔！</h2>
     <p style="margin-top:6px">想爆吃的感覺，<b>10 分鐘後通常就會退一半</b>。先跟我撐 10 分鐘，撐完你想吃再說。</p>
     <div class="timer num" id="sosClock">10:00</div>
+    <div class="sostag"><b>先花 5 秒點一下（可以不填）</b>
+      <p class="muted" style="font-size:13px;margin-top:2px">現在的心情是？</p>
+      <div class="row">${SOS_FEEL.map(k => `<button class="chip" data-act="sosTag" data-g="feel" data-v="${k}">${k}</button>`).join('')}</div>
+      <p class="muted" style="font-size:13px;margin-top:8px">現在的情況是？</p>
+      <div class="row">${SOS_WHY.map(k => `<button class="chip" data-act="sosTag" data-g="why" data-v="${k}">${k}</button>`).join('')}</div>
+    </div>
     ${g && !g.past ? `<p>🎓 再 <b>${g.days} 天</b>就是你的目標日。<br>現在這一口，值得換掉那天的笑容嗎？</p>` : ''}
     ${why ? `<div class="why">📝 你當初寫下的理由：<br><b>「${esc(why)}」</b></div>` : ''}
     <p style="margin-top:10px;font-size:14px">🧮 一份炸雞排＋全糖珍奶 ≈ 1,300 大卡 ≈ <b>快走 4 小時</b>才消得掉。</p>
@@ -1950,15 +2029,17 @@ const DESSERTS = [
 ];
 const dessertsOK = () => DESSERTS.filter(foodOK);
 function dessertCard() {
-  const list = dessertsOK();
+  const list = [...dessertsOK()].sort((a, b) => isFav(b.id) - isFav(a.id));
   return `<div class="card mt dessert" id="dessertBox">
     <div class="hrow"><h2>🍮 低脂甜點教室</h2><span class="muted">${list.length} 道</span></div>
     <p class="muted" style="margin-top:4px">想吃甜不用忍，換個做法就好。一次一份，最好在白天或飯後吃。</p>
-    <div class="dlist">${list.map(d => `<details class="dcard"><summary><span class="e">${d.e}</span><span><b>${d.n}</b><small>約 ${d.kcal} 大卡・蛋白質 ${d.p}g・${d.min} 分鐘・${d.tool}</small></span></summary>
+    <div class="dlist">${list.map(d => `<details class="dcard"><summary><span class="e">${d.e}</span><span><b>${isFav(d.id) ? '♥ ' : ''}${d.n}</b><small>約 ${d.kcal} 大卡・蛋白質 ${d.p}g・${d.min} 分鐘・${d.tool}</small></span></summary>
       <div class="dbody"><p><b>材料</b></p><ul>${d.ing.map(i => `<li>${i}</li>`).join('')}</ul>
       <p style="margin-top:6px"><b>做法</b></p><ol>${d.steps.map(i => `<li>${i}</li>`).join('')}</ol>
       <p class="muted" style="font-size:13px;margin-top:6px">💡 ${d.tip}</p>
-      <button class="btn sm ghost" data-act="dessertEat" data-id="${d.id}" style="margin-top:8px">吃了，記下來</button></div></details>`).join('')}</div>
+      <div class="dbtns"><button class="btn sm ghost" data-act="dessertEat" data-id="${d.id}">吃了，記下來</button>
+      <button class="btn sm ghost" data-act="fav" data-id="${d.id}">${isFav(d.id) ? '♥ 已收藏' : '♡ 收藏'}</button>
+      <button class="btn sm ghost" data-act="shopAdd" data-id="${d.id}">🛒 材料加入清單</button></div></div></details>`).join('')}</div>
     <p class="muted" style="font-size:12px;margin-top:10px">🍬 代糖選「赤藻糖醇」比較不會脹氣。外面買的甜點：選小份、跟朋友分著吃，吃了就享受，不用罪惡感。</p>
   </div>`;
 }
@@ -2244,10 +2325,50 @@ const LOOKS = [
   { id:'b4', k:'b', e:'🌈', n:'彩虹', need:['lv', 2, '過 Lv.2 關卡'] }
 ];
 const lookOK = (x, st) => (st[x.need[0]] || 0) >= x.need[1];
+// 🎁 自訂獎勵：自己設定「做到什麼 → 送自己什麼」
+const RW_TYPES = {
+  kg:     { st: 'lost',   t: n => `比開始時輕 ${n} 公斤`, u: 'kg', d: 3 },
+  days:   { st: 'days',   t: n => `累積記錄 ${n} 天`, u: '天', d: 14 },
+  streak: { st: 'streak', t: n => `連續打卡 ${n} 天`, u: '天', d: 7 },
+  move:   { st: 'move',   t: n => `散步或運動 ${n} 次`, u: '次', d: 10 },
+  sos:    { st: 'sos',    t: n => `打敗爆食怪 ${n} 次`, u: '次', d: 3 }
+};
+const RW_GIFTS = ['👗 買一件喜歡的新衣服', '💅 去做一次指甲', '📚 買想看的書或漫畫', '🎬 去看一場電影', '🕯️ 買一個香氛蠟燭', '📱 換一個新手機殼', '📸 去拍一組美美的照片', '💍 買喜歡的耳環或飾品', '💆‍♀️ 去按摩或做 SPA', '🎧 買一副新耳機'];
+const rwVal = (r, st) => st[RW_TYPES[r.type]?.st] || 0;
+function rewardCard() {
+  const st = lookStats(), list = S.profile.rewards || [];
+  const order = [...list].sort((a, b) => (!!a.claimed - !!b.claimed) || (!!b.reached - !!a.reached));
+  return `<div class="card mt" id="rewards">
+    <div class="hrow"><h2>🎁 我的獎勵</h2><span class="muted">${list.filter(r => r.claimed).length} 個已領</span></div>
+    <p class="muted" style="margin-top:4px">自己決定：做到什麼，就送自己什麼。盡量選「會一直留著」的東西，不要選吃的喔。</p>
+    ${order.map(r => {
+      const T = RW_TYPES[r.type], v = rwVal(r, st), pc = Math.min(100, Math.round(v / r.target * 100));
+      const num = r.type === 'kg' && hid() ? `${pc}%` : `${r.type === 'kg' ? fmt(Math.min(v, r.target)) : Math.min(Math.floor(v), r.target)} / ${r.target} ${T.u}`;
+      return `<div class="rw ${r.reached ? 'ok' : ''}">
+        <div class="row sp"><b>${esc(r.gift)}</b><button class="linkbtn muted" data-act="rwDel" data-id="${r.id}" aria-label="刪掉這個獎勵">${pendingRw === r.id ? '再點一次刪掉' : '刪掉'}</button></div>
+        <small class="muted">${T.t(r.target)}</small>
+        ${r.claimed ? `<p style="margin-top:4px">🏅 ${md(r.claimed)} 領走了，你值得！</p>`
+          : r.reached ? `<p style="margin-top:4px">🎉 ${md(r.reached)} 達成了！</p><button class="btn sm pink" data-act="rwClaim" data-id="${r.id}" style="margin-top:6px">我領了！🎁</button>`
+          : `<span class="wbar"><i style="width:${pc}%"></i></span><small class="muted">${num}</small>`}
+      </div>`; }).join('')}
+    <details class="rwadd mt" ${list.length ? '' : 'open'}><summary>＋ 新增一個獎勵</summary>
+      <div class="rwform">
+        <label>做到什麼？<select id="rwType">${Object.entries(RW_TYPES).map(([k, T]) => `<option value="${k}">${T.t('N')}</option>`).join('')}</select></label>
+        <label>N ＝ <input id="rwN" type="number" inputmode="decimal" min="1" step="1" placeholder="例如 3"></label>
+        <label>送自己什麼？<input id="rwGift" maxlength="40" placeholder="例如：買一件新洋裝"></label>
+        <div class="row" style="gap:6px">${RW_GIFTS.map(g => `<button class="chip" data-act="rwSug" data-v="${g}">${g}</button>`).join('')}</div>
+        <button class="btn pink" data-act="rwAdd">設定好了 ✓</button>
+      </div>
+    </details>
+  </div>`;
+}
+let pendingRw = null;
 const myLook = () => S.profile.look || {};
 // 新解鎖的東西：跳一次提示
 function checkUnlocks() {
-  const st = lookStats(), got = LOOKS.filter(x => lookOK(x, st)).map(x => x.id), known = S.profile.lookKnown;
+  const st0 = lookStats(), rwNew = (S.profile.rewards || []).filter(r => !r.reached && rwVal(r, st0) >= r.target);
+  if (rwNew.length) { rwNew.forEach(r => r.reached = today()); save(); setTimeout(() => toast(`🎉 獎勵達成：${rwNew[0].gift}！去「收藏」頁按「我領了」`), 2600); }
+  const st = st0, got = LOOKS.filter(x => lookOK(x, st)).map(x => x.id), known = S.profile.lookKnown;
   if (!known) { S.profile.lookKnown = got; save(); return; }
   const fresh = got.filter(id => !known.includes(id));
   if (!fresh.length) return;
@@ -2672,10 +2793,59 @@ function drawAvgChart(all) {
   });
 }
 
-let scene = 'cvs', flavor = 'all';
+let scene = 'cvs', flavor = 'all', favOnly = false;
+// 🛒 自己煮的食譜材料（鹽、油、糖這種家裡一定有的不列）
+const ING = {
+  k1: ['去皮雞腿肉', '洋蔥', '紅蘿蔔', '花椰菜', '咖哩塊'], k2: ['番茄', '板豆腐', '雞胸肉', '鴻喜菇', '蔥'],
+  k3: ['味醂', '洋蔥', '金針菇', '板豆腐', '去皮雞腿肉', '雞蛋'], k4: ['雞絞肉', '蒜頭', '辣椒', '九層塔', '冷凍花椰菜米'],
+  k5: ['雞胸肉', '檸檬', '蒜頭', '辣椒', '高麗菜'], k6: ['地瓜', '雞蛋', '雞胸肉'],
+  k7: ['泡菜', '豬里肌片', '板豆腐', '金針菇', '高麗菜'], k8: ['去皮雞腿肉', '洋蔥', '紅蘿蔔', '花椰菜', '咖哩塊', '地瓜'],
+  k9: ['番茄', '雞胸肉', '高麗菜', '鴻喜菇', '板豆腐', '黑胡椒'], k10: ['雞胸肉', '泡菜', '洋蔥', '蔥', '青菜'],
+  k11: ['雞蛋', '泡菜', '嫩豆腐'], k12: ['雞胸肉', '花椰菜', '洋蔥', '咖哩粉'],
+  k13: ['大白菜', '雞胸肉', '板豆腐'], k14: ['雞胸肉', '黑胡椒', '蒜粉', '櫛瓜', '甜椒', '花椰菜'],
+  k15: ['去皮雞腿肉', '雞蛋', '豆干', '蔥', '薑'], k16: ['豬里肌片', '泡菜', '高麗菜'],
+  k17: ['雞胸肉', '小黃瓜', '蒜頭', '醋', '香油'], k18: ['去皮雞腿肉', '板豆腐', '鴻喜菇', '高麗菜', '味噌', '蔥'],
+  k19: ['番茄', '雞蛋', '即食雞胸', '地瓜'], k20: ['冷凍花椰菜米', '雞胸肉', '洋蔥', '咖哩粉'],
+  k21: ['冬粉', '雞絞肉', '泡菜', '韭菜'], k22: ['燕麥片', '雞胸肉', '青菜', '雞蛋', '白胡椒'],
+  k23: ['無糖豆漿', '去皮雞腿肉', '板豆腐', '鴻喜菇', '青菜'], k24: ['豬里肌片', '檸檬', '蒜頭', '辣椒', '美生菜'],
+  k25: ['冷凍花椰菜米', '雞胸肉', '泡菜', '雞蛋'], k26: ['泡菜', '雞胸肉', '板豆腐', '高麗菜', '金針菇', '起司片', '冬粉'],
+  k27: ['酸白菜', '豬里肌片', '板豆腐', '鴻喜菇', '青菜'], k28: ['昆布', '去皮雞腿肉', '板豆腐', '大白菜', '鴻喜菇', '白蘿蔔'],
+  k29: ['南瓜', '去皮雞腿肉', '洋蔥', '咖哩塊'], k30: ['板豆腐', '雞胸肉', '咖哩粉', '起司片'],
+  k31: ['雞蛋', '泡菜', '起司片'], k32: ['去皮雞腿肉', '韓式辣醬', '蒜頭', '高麗菜', '洋蔥', '地瓜'],
+  k33: ['冬粉', '雞胸肉', '小黃瓜', '洋蔥', '番茄', '檸檬', '蒜頭', '辣椒'], k34: ['雞絞肉', '板豆腐', '蔥', '薑'],
+  k35: ['去皮雞腿肉', '薑', '米酒', '香菇', '紅棗'], k36: ['冷凍毛豆仁', '蒜頭', '雞蛋'],
+  k37: ['板豆腐', '蒜頭'], k38: ['雞絞肉', '洋蔥', '蒜頭', '美生菜'],
+  k39: ['雞胸肉', '鹽麴'], k40: ['雞胸肉', '板豆腐', '花椒油', '醋', '蒜頭', '辣椒', '香菜'],
+  k41: ['番茄', '無糖豆漿', '雞胸肉', '板豆腐', '青菜'], k42: ['咖哩粉', '雞蛋', '豆干']
+};
+const favs = () => S.profile.favs || [];
+const isFav = id => favs().includes(id);
+const ingOf = id => ING[id] || DESSERTS.find(d => d.id === id)?.ing || [];
+function shopCard() {
+  const sh = S.profile.shop || { items: [] }, it = sh.items, left = it.filter(x => !x.done).length;
+  return `<details class="card mt shop" id="shopBox" ${it.length || shopOpen ? 'open' : ''}>
+    <summary class="hrow"><h2 style="display:inline">🛒 購物清單</h2><span class="muted">${it.length ? `還要買 ${left} 樣` : '空的'}</span></summary>
+    ${it.length ? '' : '<p class="muted" style="margin-top:6px">在自己煮的食譜或甜點按「🛒 加入購物清單」，材料就會自動放進來。</p>'}
+    ${sh.from?.length ? `<p class="muted" style="font-size:13px;margin-top:6px">要煮：${sh.from.map(esc).join('、')}</p>` : ''}
+    <ul>${it.map((x, i) => `<li class="${x.done ? 'done' : ''}"><input type="checkbox" ${x.done ? 'checked' : ''} data-act="shopTog" data-i="${i}" aria-label="${esc(x.t)}"><span>${esc(x.t)}</span></li>`).join('')}</ul>
+    <div class="row" style="gap:6px;margin-top:8px"><input id="shopNew" placeholder="自己加一樣，例如：無糖豆漿" maxlength="30" style="flex:1;min-width:0"><button class="btn sm pink" data-act="shopPlus">加</button></div>
+    ${it.length ? `<div class="row" style="gap:6px;margin-top:10px">
+      <button class="btn sm ghost" data-act="shopShare">📋 複製／傳給自己</button>
+      <button class="btn sm ghost" data-act="shopClear">清掉打勾的</button>
+      <button class="btn sm ghost" data-act="shopReset">${shopResetAsk ? '再點一次全部清空' : '全部清空'}</button></div>` : ''}
+  </details>`;
+}
+let shopOpen = false, shopResetAsk = false;
+function shopAddList(name, list) {
+  S.profile.shop ??= { items: [], from: [] }; const sh = S.profile.shop; sh.from ??= [];
+  let n = 0;
+  for (const t of list) if (!sh.items.some(x => x.t === t && !x.done)) { sh.items.push({ t, done: false }); n++; }
+  if (name && !sh.from.includes(name)) sh.from.push(name);
+  return n;
+}
 function rFood() {
   const t = today(), meals = onDay(S.meals, t);
-  const shown = RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor) && foodOK(r));
+  const shown = favOnly ? RECIPES.filter(r => isFav(r.id) && foodOK(r)) : RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor) && foodOK(r));
   $('#v-food').innerHTML = `
     ${tasteCard()}
     ${menuCard(true)}
@@ -2688,15 +2858,19 @@ function rFood() {
       <div class="meals">${meals.map(m => `<span class="meal">${m.e} ${esc(m.name)} <b class="muted">${mealP(m)}g</b><button class="x" data-act="delMeal" data-id="${m.id}" aria-label="移除 ${esc(m.name)}"><i data-lucide="x"></i></button></span>`).join('') || '<span class="muted">還沒加任何餐，下面挑一道按「一鍵加入今日紀錄」</span>'}</div>
     </div>
     <div class="seg" role="tablist">${SCENES.map(s => `<button class="${s.id === scene ? 'on' : ''}" data-act="scene" data-id="${s.id}" role="tab" aria-selected="${s.id === scene}">${s.t}</button>`).join('')}</div>
-    <div class="row" style="margin:14px 0">${FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
+    ${shopCard()}
+    <div class="mt"></div>
+    <div class="row" style="margin:14px 0"><button class="chip ${favOnly ? 'on' : ''}" data-act="favOnly">♥ 我的收藏${favs().length ? ` ${favs().filter(id => RECIPES.some(r => r.id === id)).length}` : ''}</button>${favOnly ? '' : FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
     <div class="recipes">${shown.map(r => {
       const added = meals.some(m => m.rid === r.id);
       return `<article class="rc">
-        <div class="hd"><span class="em">${r.e}</span><div><h3>${r.n}</h3><span class="tag">${FLAVORS.find(f => f.id === r.f).t}</span></div></div>
+        <button class="fav" data-act="fav" data-id="${r.id}" aria-label="${isFav(r.id) ? '取消收藏' : '收藏'} ${r.n}">${isFav(r.id) ? '♥' : '♡'}</button>
+        <div class="hd" style="padding-right:30px"><span class="em">${r.e}</span><div><h3>${r.n}</h3><span class="tag">${FLAVORS.find(f => f.id === r.f).t}</span></div></div>
         <p>🥄 ${r.how}</p>
         <p>💪 <b>${r.pro}</b>${r.p ? ` <span class="muted">（記 ${r.p}g）</span>` : ''}</p>
         <button class="btn sm ${added ? 'ghost' : 'pink'}" data-act="addMeal" data-id="${r.id}">${added ? '✓ 已加入（再加一份）' : '＋ 一鍵加入今日紀錄'}</button>
-      </article>`; }).join('') || '<p class="muted">這個組合還沒有食譜，換個口味看看～</p>'}</div>
+        ${ING[r.id] ? `<button class="btn sm ghost" data-act="shopAdd" data-id="${r.id}">🛒 材料加入購物清單</button>` : ''}
+      </article>`; }).join('') || (favOnly ? '<p class="muted">還沒收藏任何食譜。看到喜歡的，按右上角的 ♡ 就會收在這裡～</p>' : '<p class="muted">這個組合還沒有食譜，換個口味看看～</p>')}</div>
     <p class="muted" style="margin-top:12px">🚫 已自動排除：牡蠣、芋頭。</p>
 
     <div class="card drink mt">
@@ -3465,6 +3639,8 @@ function rKeep() {
 
   $('#v-keep').innerHTML = `
     ${wardrobeCard()}
+    ${rewardCard()}
+    ${sosInsightCard()}
     <div class="grid g2 mt">
       <div class="card">
         <div class="hrow"><h2>${fd.getMonth() + 1} 月打卡月曆</h2><span class="num" style="font-size:20px">🔥 連續 ${streak()} 天</span></div>
@@ -3951,6 +4127,39 @@ const ACT = {
   delMeal(b) { S.meals = S.meals.filter(m => m.id !== b.dataset.id); save(); renderAll(); },
   scene(b) { scene = b.dataset.id; renderAll(); },
   flavor(b) { flavor = b.dataset.id; renderAll(); },
+  favOnly() { favOnly = !favOnly; renderAll(); },
+  fav(b) {
+    const id = b.dataset.id, f = favs(), on = f.includes(id);
+    S.profile.favs = on ? f.filter(x => x !== id) : [...f, id];
+    const open = b.closest('details.dcard')?.querySelector('summary b')?.textContent;
+    save(); renderAll(); toast(on ? '取消收藏了' : '收藏好了 ♥ 按「♥ 我的收藏」就找得到');
+    if (open) [...document.querySelectorAll('#dessertBox details.dcard')].find(d => d.querySelector('summary b').textContent.replace('♥ ', '') === open.replace('♥ ', ''))?.setAttribute('open', '');
+  },
+  shopAdd(b) {
+    const id = b.dataset.id, r = RECIPES.find(x => x.id === id) || DESSERTS.find(x => x.id === id);
+    const n = shopAddList(r?.n, ingOf(id)); shopOpen = true; save(); renderAll();
+    toast(n ? `🛒 放了 ${n} 樣材料進購物清單` : '材料都已經在清單裡了 👍');
+  },
+  shopTog(b) { const x = S.profile.shop?.items[+b.dataset.i]; if (!x) return; x.done = !x.done; shopOpen = true; save(); renderAll(); },
+  shopPlus() { const v = ($('#shopNew')?.value || '').trim(); if (!v) return; shopAddList('', [v]); shopOpen = true; save(); renderAll(); setTimeout(() => $('#shopNew')?.focus(), 50); },
+  shopClear() { const sh = S.profile.shop; sh.items = sh.items.filter(x => !x.done); if (!sh.items.length) sh.from = []; shopOpen = true; save(); renderAll(); },
+  shopReset() { if (!shopResetAsk) { shopResetAsk = true; renderAll(); setTimeout(() => { shopResetAsk = false; }, 4000); return; } shopResetAsk = false; S.profile.shop = { items: [], from: [] }; save(); renderAll(); toast('清單清空了'); },
+  async shopShare() {
+    const sh = S.profile.shop, txt = `🛒 購物清單\n${sh.items.filter(x => !x.done).map(x => '☐ ' + x.t).join('\n')}${sh.from?.length ? `\n\n要煮：${sh.from.join('、')}` : ''}`;
+    try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(txt); toast('複製好了，可以貼到 LINE 或備忘錄 📋'); }
+    catch { modal(`<h2>🛒 長按全選複製</h2><textarea style="width:100%;height:220px;margin-top:8px">${esc(txt)}</textarea><button class="btn pink" data-act="close" style="margin-top:10px">好</button>`); }
+  },
+  rwSug(b) { const i = $('#rwGift'); if (i) i.value = b.dataset.v; },
+  rwAdd() {
+    const type = $('#rwType').value, n = parseFloat($('#rwN').value), gift = ($('#rwGift').value || '').trim();
+    if (!(n > 0)) { toast('先填一個數字 N 喔'); return; }
+    if (!gift) { toast('要送自己什麼呢？寫一下或點下面的建議'); return; }
+    S.profile.rewards = [...(S.profile.rewards || []), { id: uid(), type, target: n, gift, reached: '', claimed: '' }];
+    save(); renderAll(); toast('設定好了！做到的那天麻糬會提醒你 🎁');
+  },
+  rwClaim(b) { const r = (S.profile.rewards || []).find(x => x.id === b.dataset.id); if (!r) return; r.claimed = today(); save(); burst(b, '🎁', 14); renderAll(); toast('好好享受！這是你自己努力換來的 💗'); },
+  rwDel(b) { const id = b.dataset.id; if (pendingRw !== id) { pendingRw = id; renderAll(); return; } S.profile.rewards = (S.profile.rewards || []).filter(x => x.id !== id); pendingRw = null; save(); renderAll(); },
   move(b) {
     const t = today(), m = MOVES.find(x => x.id === b.dataset.id);
     const has = S.moves.find(x => x.date === t && x.mid === m.id);
@@ -4276,12 +4485,20 @@ const ACT = {
     S.meals.push({ id: uid(), date: t, rid: b.dataset.id, name: b.dataset.n.replace(/^(早餐|午餐|晚餐)：/, ''), e: b.dataset.e, p: +b.dataset.p || 0 });
     save(); renderAll(); toast('記好了，蛋白質也幫你算進去 💪');
   },
-  sosWin(b) { clearInterval(sosT); S.sosWins = (S.sosWins || 0) + 1; save(); closeModal(); burst(b, '💪', 12); toast(`你好強！這是第 ${S.sosWins} 次打敗爆食怪 🏆`); },
+  sosTag(b) {
+    const x = sosEntry(), g = b.dataset.g, v = b.dataset.v, a = x[g];
+    const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1);
+    b.classList.toggle('on', i < 0); save();
+  },
+  sosDel(b) { if (pendingRw !== 'sos' + b.dataset.id) { pendingRw = 'sos' + b.dataset.id; b.textContent = '再點一次'; return; } S.sos = S.sos.filter(x => x.id !== b.dataset.id); pendingRw = null; save(); renderAll(); },
+  sosWin(b) { clearInterval(sosT); S.sosWins = (S.sosWins || 0) + 1; sosEntry().result = 'win'; sosCur = null; save(); closeModal(); burst(b, '💪', 12); toast(`你好強！這是第 ${S.sosWins} 次打敗爆食怪 🏆`); },
   sosAte() {
-    clearInterval(sosT);
+    clearInterval(sosT); const se = sosEntry(); se.result = 'ate'; sosCur = null; save();
+    const tip = SOS_TIPS[se.feel[0]] || SOS_TIPS[se.why[0]] || '';
     modal(`<div style="text-align:center"><div style="font-size:48px">🫂</div><h2>好，吃了就吃了</h2>
       <p style="margin-top:8px">現在<b>坐下來、慢慢吃、好好享受</b>，不要邊罵自己邊吃。<br>一餐不會讓你胖，「反正都破功了」才會。</p>
       <p style="margin-top:8px">明天早上照常喝水、照常吃早餐，<b>不要餓自己來補償</b>，那只會讓下一次更想爆吃。</p>
+      ${tip ? `<p style="margin-top:8px;font-size:14px;background:#FFF8F0;border-radius:12px;padding:8px 10px;text-align:left">💡 下次可以試試：${tip}</p>` : ''}
       <button class="btn pink" data-act="close" style="margin-top:14px">好，明天照常 💗</button></div>`);
   },
   recap() { recapModal(); },
@@ -4855,6 +5072,7 @@ function dayBodies() {
   for (const x of S.inbody) { const { date, ...r } = x; (g(date).inbody ??= []).push(r); }
   for (const x of S.sleep) { const { date, ...r } = x; g(date).sleep = r; }
   for (const x of S.meas || []) { const { date, ...r } = x; g(date).meas = r; }
+  for (const x of S.sos || []) { const { date, ...r } = x; (g(date).sos ??= []).push(r); }
   for (const x of S.periods) (g(x.start).periods ??= []).push({ id: x.id, end: x.end || null, ...(x.auto ? { auto: true } : {}) });
   for (const d in S.psym) if (S.psym[d]?.length) g(d).psym = [...S.psym[d]];
   return out;
@@ -4872,6 +5090,7 @@ function applyDay(d, b) {
   S.inbody = S.inbody.filter(x => x.date !== d);
   S.sleep = S.sleep.filter(x => x.date !== d);
   S.meas = (S.meas || []).filter(x => x.date !== d);
+  S.sos = (S.sos || []).filter(x => x.date !== d);
   S.periods = S.periods.filter(x => x.start !== d);
   delete S.psym[d];
   S.waist = S.waist.filter(x => x.demo || x.date !== d);
@@ -4888,6 +5107,7 @@ function applyDay(d, b) {
   (b.inbody || []).forEach(x => S.inbody.push({ ...x, date: d }));
   if (b.sleep) S.sleep.push({ ...b.sleep, date: d });
   if (b.meas) S.meas.push({ ...b.meas, date: d });
+  (b.sos || []).forEach(x => S.sos.push({ ...x, date: d }));
   (b.periods || []).forEach(x => S.periods.push({ ...x, start: d }));
   if (b.psym?.length) S.psym[d] = [...b.psym];
   if (b.waist) S.waist.push({ date: d, cm: b.waist });
@@ -4907,6 +5127,7 @@ function mergeBody(c, l) {
   const ib = byId(c.inbody || [], l.inbody || []); if (ib.length) m.inbody = ib;
   if (!m.sleep && l.sleep) m.sleep = l.sleep;
   if (!m.meas && l.meas) m.meas = l.meas;
+  const so = byId(c.sos || [], l.sos || []); if (so.length) m.sos = so;
   const pr = byId(c.periods || [], l.periods || []); if (pr.length) m.periods = pr;
   const ps = [...new Set([...(c.psym || []), ...(l.psym || [])])]; if (ps.length) m.psym = ps;
   if (!m.waist && l.waist) m.waist = l.waist;
