@@ -2866,6 +2866,62 @@ const ING = {
   q7: ['雞肉咖哩調理包', '冷凍花椰菜米', '即食雞胸'], q8: ['冬粉', '高麗菜絲', '即食雞胸', '味噌'],
   q9: ['雞蛋', '蔥'], q10: ['燕麥片', '無糖豆漿', '香蕉']
 };
+// 🧊 一個人住的冰箱常備清單：[名稱, 一次買多少, 怎麼用／放多久]
+const STAPLES = [
+  { id: 'fr', t: '🥚 冷藏（一週買一次）', items: [
+    ['雞蛋', '1 盒 10 顆', '每天 1～2 顆，電鍋蒸、微波都行；冷藏放 3 週'],
+    ['即食雞胸肉', '5～7 包', '撕開就能吃的蛋白質救星，看包裝期限'],
+    ['板豆腐或嫩豆腐', '2 盒', '便宜又有蛋白質，開了 2 天內吃完'],
+    ['無糖豆漿', '2 瓶', '早餐、宵夜、豆漿鍋湯底；開了 3 天內喝完'],
+    ['無糖優格', '2～3 盒', '早餐或做甜點，放 1 週'],
+    ['泡菜', '1 罐', '超耐放，一罐可以吃 2～4 週，煮什麼都好吃'],
+    ['高麗菜', '半顆', '整顆比切好的耐放；用剩的包保鮮膜，放 1 週'],
+    ['菇類（鴻喜菇、金針菇）', '2 包', '火鍋、電鍋都能放，3～5 天內用完'],
+    ['小黃瓜', '2～3 條', '洗好切條冰著，嘴饞直接拿'],
+    ['番茄或小番茄', '1 盒', '當水果、煮湯都可以'],
+    ['豆干', '1 包', '滷、涼拌、直接當點心，放 5 天'],
+    ['生菜沙拉', '1 包', '配即食雞胸就是一餐，2～3 天內吃完']
+  ] },
+  { id: 'fz', t: '❄️ 冷凍（兩週買一次）', items: [
+    ['雞胸或去皮雞腿肉', '1 大包', '買回來馬上分成一餐一袋、壓平冷凍，前一晚移到冷藏退冰'],
+    ['豬里肌火鍋肉片', '1 盒', '一樣分裝，直接丟進電鍋或快煮鍋就熟'],
+    ['冷凍綜合蔬菜或花椰菜', '2 包', '沒空洗菜的救星，抓一把就能煮'],
+    ['冷凍花椰菜米', '1 包', '跟白飯一半一半，份量不變熱量少一半'],
+    ['冷凍毛豆仁', '1 包', '微波就能吃，蛋白質很高'],
+    ['冷凍地瓜', '1 包', '微波 3 分鐘就是一份好澱粉'],
+    ['白飯分裝', '一次煮 5 份', '電鍋一次煮好，一碗一碗包起來冷凍，吃的時候微波 2 分鐘'],
+    ['冷凍莓果', '1 包', '配優格、做低脂甜點']
+  ] },
+  { id: 'rt', t: '🧺 常溫（一個月補一次）', items: [
+    ['燕麥片', '1 包', '早餐、隔夜燕麥、鹹粥都靠它'],
+    ['冬粉', '1 包', '想吃麵的時候用它，一小把就很飽'],
+    ['洋蔥', '2～3 顆', '放陰涼處，可以放 2 週'],
+    ['香蕉', '一串', '早餐或運動前吃'],
+    ['咖哩塊', '1 盒', '一次只放半塊就夠味'],
+    ['雞肉咖哩調理包', '2～3 包', '真的很累的時候，配花椰菜米'],
+    ['小包裝堅果', '1 盒', '一天一小包就好'],
+    ['小包海苔', '1 袋', '嘴饞時的鹹零食'],
+    ['無糖茶或氣泡水', '一箱', '想喝飲料時先喝這個']
+  ] },
+  { id: 'sz', t: '🧂 調味料（買一次用很久）', items: [
+    ['醬油', '1 小瓶', '買小瓶就好'], ['黑胡椒', '1 罐', ''], ['咖哩粉', '1 罐', '比咖哩塊油脂少很多'],
+    ['味噌', '1 盒', '味噌湯、味噌鍋'], ['蒜泥或蒜頭', '1 罐', '買現成蒜泥最方便'],
+    ['檸檬汁', '1 小瓶', '涼拌、泰式醬汁'], ['代糖（赤藻糖醇）', '1 包', '做甜點用'], ['和風醬或油醋醬', '1 小瓶', '沙拉用，倒一點點就好']
+  ] }
+];
+const STAPLE_TIPS = ['🗓️ 固定一天採買（例如週日），回家馬上分裝，接下來一週都不用想', '🧊 小冰箱的話：冷藏放「這週要吃的」，肉一律冷凍分裝', '🍚 電鍋一次煮飯、蒸 6 顆蛋、蒸地瓜，冰起來每天拿', '🛒 全聯、家樂福的即食雞胸和冷凍蔬菜常常有特價，可以一次多買'];
+let stapleOpen = false;
+function stapleCard() {
+  return `<details class="card mt shop" id="stapleBox" ${stapleOpen ? 'open' : ''}>
+    <summary class="hrow"><h2 style="display:inline">🧊 冰箱常備清單</h2><span class="muted">一個人住版</span></summary>
+    <p class="muted" style="margin-top:6px">家裡有這些，大部分食譜都做得出來，也不怕臨時沒東西吃。不吃的東西已經幫你拿掉了。按「＋」就會放進上面的購物清單。</p>
+    ${STAPLES.map(c => { const its = c.items.filter(([t, , w]) => foodOK({ n: t, how: w })); return `
+      <div class="row sp" style="margin-top:14px"><b>${c.t}</b><button class="btn sm ghost" data-act="stapleCat" data-id="${c.id}">整區加入</button></div>
+      <ul>${its.map(([t, q, w]) => `<li><span><b style="font-weight:600">${t}</b> <small class="muted">${q}</small>${w ? `<br><small class="muted">${w}</small>` : ''}</span><button class="btn sm ghost" data-act="stapleAdd" data-v="${t}" aria-label="把${t}加入購物清單">＋</button></li>`).join('')}</ul>`; }).join('')}
+    <p style="margin-top:12px"><b>💡 採買小撇步</b></p>
+    <ul style="list-style:none;padding:0;margin-top:4px;font-size:14px">${STAPLE_TIPS.map(t => `<li style="border:0;padding:3px 0">${t}</li>`).join('')}</ul>
+  </details>`;
+}
 // 🔌 小家電：沒有廚房、一次只能插一台
 const nk = () => !!S.profile.noKitchen;
 const TOOLS = { rice: '🍚 電鍋', pc: '⏲️ 壓力鍋', af: '🔥 氣炸烤箱', mw: '📡 微波爐', pot: '🍲 快煮鍋', none: '🙌 不用加熱' };
@@ -2988,6 +3044,7 @@ function rFood() {
     </div>
     <div class="seg" role="tablist">${SCENES.map(s => `<button class="${s.id === scene ? 'on' : ''}" data-act="scene" data-id="${s.id}" role="tab" aria-selected="${s.id === scene}">${s.t}</button>`).join('')}</div>
     ${shopCard()}
+    ${stapleCard()}
     <div class="mt"></div>
     <div class="row" style="margin:14px 0"><button class="chip ${favOnly ? 'on' : ''}" data-act="favOnly">♥ 我的收藏${favs().length ? ` ${favs().filter(id => RECIPES.some(r => r.id === id)).length}` : ''}</button>${favOnly ? '' : FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
     ${toolScene ? `<div class="card" style="background:#E8F4FF;margin-bottom:12px"><b>🔌 今天插哪一台？</b>
@@ -4260,6 +4317,11 @@ const ACT = {
   scene(b) { scene = b.dataset.id; renderAll(); },
   flavor(b) { flavor = b.dataset.id; renderAll(); },
   favOnly() { favOnly = !favOnly; renderAll(); },
+  stapleAdd(b) { const n = shopAddList('', [b.dataset.v]); stapleOpen = true; save(); renderAll(); toast(n ? `🛒 ${b.dataset.v} 加進購物清單了` : '已經在清單裡了 👍'); },
+  stapleCat(b) {
+    const c = STAPLES.find(x => x.id === b.dataset.id), n = shopAddList('', c.items.filter(([t, , w]) => foodOK({ n: t, how: w })).map(x => x[0]));
+    stapleOpen = true; save(); renderAll(); toast(n ? `🛒 放了 ${n} 樣進購物清單` : '都已經在清單裡了 👍');
+  },
   kitchen(b) { S.profile.noKitchen = b.dataset.v === '1'; toolSel = 'all'; save(); renderAll(); toast(nk() ? '改好了！食譜都換成小家電一台搞定 🔌' : '改回有廚房的做法 🍳'); },
   toolSel(b) { toolSel = b.dataset.v; renderAll(); },
   pickOpen() { pickInModal = true; pickMode = 'roll'; pickRid = null; modal('<div></div>'); pickRoll(); pickRefresh(); },
