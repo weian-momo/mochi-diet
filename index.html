@@ -1528,6 +1528,25 @@ function streak() {
 const totalStars = () => S.moves.reduce((a, b) => a + (b.stars || 0), 0);
 // 🙈 不想看數字模式：K() 把公斤數換成 •••
 const hid = () => !!S.profile.hideNum;
+// 🎛️ 功能開關：用不到的卡片可以關掉，資料都還在，想用再打開
+const FEATS = [
+  ['記錄', [['period', '🩸 生理期紀錄＋溫柔週'], ['sleep', '😴 睡眠紀錄'], ['waist', '📏 腰圍'], ['meas', '📐 全身尺寸'], ['inbody', '📊 InBody'], ['protein', '💪 蛋白質計算']]],
+  ['吃', [['pick', '🤔 不知道吃什麼'], ['dessert', '🍮 低脂甜點教室'], ['supp', '💊 保健食品'], ['shop', '🛒 購物清單'], ['prep', '🍱 週日備餐計畫'], ['staple', '🧊 冰箱常備清單'], ['drink', '🧋 手搖飲小抄']]],
+  ['動', [['gym', '🏋️ 運動計畫卡'], ['sweat', '💦 爆汗美照']]],
+  ['心情和獎勵', [['wardrobe', '🎀 麻糬衣櫃'], ['rewards', '🎁 我的獎勵'], ['joy', '🫙 好事罐'], ['sosi', '😤 爆食怪觀察日記']]]
+];
+const on = k => !(S.profile.off || []).includes(k);
+function featCard() {
+  const off = S.profile.off || [];
+  return `<details class="card mt" id="featBox" ${featOpen ? 'open' : ''}>
+    <summary class="hrow" style="cursor:pointer"><h2 style="display:inline">🎛️ 功能開關</h2><span class="muted">${off.length ? `關了 ${off.length} 個` : '全部開著'}</span></summary>
+    <p class="muted" style="margin-top:6px">用不到的就關掉，畫面會變清爽。<b>資料不會刪掉</b>，想用的時候再打開就回來了。</p>
+    ${FEATS.map(([g, list]) => `<p style="margin-top:12px"><b>${g}</b></p>
+      <div class="row" style="gap:6px;margin-top:6px">${list.map(([k, t]) => `<button class="chip ${on(k) ? 'on' : ''}" data-act="feat" data-id="${k}" aria-pressed="${on(k)}">${on(k) ? '' : '🚫 '}${t}</button>`).join('')}</div>`).join('')}
+    <p class="muted" style="font-size:13px;margin-top:10px">💡 先用兩週，看看哪些從來沒點開過，再來這裡關掉就好。</p>
+  </details>`;
+}
+let featOpen = false;
 const K = v => hid() ? '•••' : fmt(v);
 // 目前關卡完成百分比
 function levelPct() {
@@ -1980,7 +1999,7 @@ function pcalSelHtml(d, r) {
 function pcalShow() { const sc = $('#modalBox').scrollTop, on = $('#modal').classList.contains('on'); modal(pcalHtml()); if (on) $('#modalBox').scrollTop = sc; }
 // 🌙 經期溫柔週：預計來的前 7 天＋經期前 2 天 → 比較容易餓、體重會多一點水
 function pmsMode() {
-  const c = cycleInfo(); if (!c) return null;
+  const c = on('period') ? cycleInfo() : null; if (!c) return null;
   if (c.on && c.day <= 2) return { k: 'on', c };
   if (!c.on && c.until >= 0 && c.until <= 7) return { k: 'pre', c };
   return null;
@@ -2580,7 +2599,7 @@ function todayThree() {
   return `<div class="card three">
     <div class="hrow"><h2>☀️ 今天只要做這 3 件事</h2><span class="tcount">${n} / 3</span></div>
     <div class="tstep"><span class="no">1</span><div><b>⚖️ ${S.profile.weighFreq === 'weekly' ? '這週量一次體重' : '量體重'}</b>${w}</div></div>
-    <div class="tstep"><span class="no">2</span><div><b>🍱 照菜單吃，吃完按一下</b>${mealHtml}<div style="margin-top:4px;font-size:13px"><button class="linkbtn" data-act="pickOpen">🤔 不想吃這個？幫我抽一個</button>・<a class="linkbtn" href="#food">看做法、想吃甜的 →</a></div></div></div>
+    <div class="tstep"><span class="no">2</span><div><b>🍱 照菜單吃，吃完按一下</b>${mealHtml}<div style="margin-top:4px;font-size:13px">${on('pick') ? '<button class="linkbtn" data-act="pickOpen">🤔 不想吃這個？幫我抽一個</button>・' : ''}<a class="linkbtn" href="#food">看做法、想吃甜的 →</a></div></div></div>
     <div class="tstep"><span class="no">3</span><div><b>${g ? gph.e + ' 運動計畫' : '🚶‍♀️ 動一動（可選）'}</b>${mv}</div></div>
     ${n >= 3 ? '<p class="tall">🎉 今天都做到了！剩下的時間好好過生活就好。</p>' : ''}
   </div>`;
@@ -2605,13 +2624,13 @@ function rDashSimple() {
   $('#v-dash').innerHTML = `
     ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
-    ${periodDashCard()}
+    ${on('period') ? periodDashCard() : ''}
     ${eatFirstCard()}
     ${backupNudge()}
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
     ${plateauCard()}
     ${todayThree()}
-    ${(() => { const l = [...(S.meas || [])].sort((a, b) => a.date.localeCompare(b.date)).at(-1); return l && l.date <= addDays(today(), -30) && S.measHide !== today() ? `<p class="soft mt" style="font-size:13px">📐 上次量全身尺寸是 ${pdate(l.date)}，有空的時候再量一次？ <a class="linkbtn" href="#weight">去量 →</a> <button class="linkbtn" data-act="measLater">之後再說</button></p>` : ''; })()}
+    ${(() => { const l = [...(S.meas || [])].sort((a, b) => a.date.localeCompare(b.date)).at(-1); return on('meas') && l && l.date <= addDays(today(), -30) && S.measHide !== today() ? `<p class="soft mt" style="font-size:13px">📐 上次量全身尺寸是 ${pdate(l.date)}，有空的時候再量一次？ <a class="linkbtn" href="#weight">去量 →</a> <button class="linkbtn" data-act="measLater">之後再說</button></p>` : ''; })()}
     ${miniProgress()}
     <details class="card more mt" ${dashMoreOpen ? 'open' : ''}><summary>📂 更多（關卡、畢業倒數、今日一課、蛋白質、徽章…）</summary>
       <div class="morein">${full}</div>
@@ -2635,7 +2654,7 @@ function rDashFull() {
   $('#v-dash').innerHTML = `
     ${dashInMore ? gradCard() : `${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
-    ${periodDashCard()}
+    ${on('period') ? periodDashCard() : ''}
     ${gradCard()}
     ${eatFirstCard()}
     ${backupNudge()}`}
@@ -2694,7 +2713,7 @@ function rDashFull() {
 
     ${dashInMore ? '' : plateauCard()}
     ${learnDashCard()}
-    ${proteinCard(true)}
+    ${on('protein') ? proteinCard(true) : ''}
 
     <button class="btn ghost mt" data-act="recap" style="width:100%">📈 看看我這週的變化</button>
     <div class="stats mt">
@@ -2756,7 +2775,7 @@ function rWeight() {
       </div>
     </div>
     ${bodyStatCard()}
-    ${inbodyCard()}
+    ${on('inbody') ? inbodyCard() : ''}
     <div class="card mt">
       <div class="hrow"><h2>趨勢圖</h2><div class="seg sm" role="tablist">${CHART_MODES.map(([v, t]) => `<button class="${chartMode === v ? 'on' : ''}" data-act="chartMode" data-v="${v}" role="tab" aria-selected="${chartMode === v}">${t}</button>`).join('')}</div></div>
       <p class="muted" style="font-size:13px;margin:4px 0 6px">${chartMode === 'd' ? `最近 30 天・粉色虛線＝7 日平均${S.weights.some(isPeriod) ? '・🩸 實心粉點＝生理期' : ''}` : chartMode === 'w' ? '最近 12 週，每一點是那一週的平均' : chartMode === 'm' ? '最近 12 個月，每一點是那個月的平均' : '每一點是那一年的平均'}</p>
@@ -2764,8 +2783,8 @@ function rWeight() {
       <div class="tip ${tip === WATER_TIP || tip === PERIOD_TIP ? 'water' : ''}" style="margin-top:14px">${tip}</div>
     </div>
     ${plateauCard()}
-    ${waistCard()}
-    ${measCard()}
+    ${on('waist') ? waistCard() : ''}
+    ${on('meas') ? measCard() : ''}
     ${nsvCard()}
     <div class="card mt">
       <h2>紀錄</h2>
@@ -3126,20 +3145,20 @@ function rFood() {
   const shown = favOnly ? RECIPES.filter(r => isFav(r.id) && foodOK(r)) : RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor) && foodOK(r) && (!toolScene || toolSel === 'all' || TOOL_OF[r.id] === toolSel));
   $('#v-food').innerHTML = `
     ${tasteCard()}
-    ${pickCard()}
+    ${on('pick') ? pickCard() : ''}
     ${menuCard(true)}
-    ${dessertCard()}
-    ${suppCard()}
+    ${on('dessert') ? dessertCard() : ''}
+    ${on('supp') ? suppCard() : ''}
     <div class="mt"></div>
-    ${proteinCard(false)}
+    ${on('protein') ? proteinCard(false) : ''}
     <div class="card mt" style="margin-bottom:16px">
       <div class="hrow"><h2>今日餐點紀錄</h2><span class="muted">80% 靠吃，選對就贏一半</span></div>
       <div class="meals">${meals.map(m => `<span class="meal">${m.e} ${esc(m.name)} <b class="muted">${mealP(m)}g</b><button class="x" data-act="delMeal" data-id="${m.id}" aria-label="移除 ${esc(m.name)}"><i data-lucide="x"></i></button></span>`).join('') || '<span class="muted">還沒加任何餐，下面挑一道按「一鍵加入今日紀錄」</span>'}</div>
     </div>
     <div class="seg" role="tablist">${SCENES.map(s => `<button class="${s.id === scene ? 'on' : ''}" data-act="scene" data-id="${s.id}" role="tab" aria-selected="${s.id === scene}">${s.t}</button>`).join('')}</div>
-    ${shopCard()}
-    ${prepCard()}
-    ${stapleCard()}
+    ${on('shop') ? shopCard() : ''}
+    ${on('prep') ? prepCard() : ''}
+    ${on('staple') ? stapleCard() : ''}
     <div class="mt"></div>
     <div class="row" style="margin:14px 0"><button class="chip ${favOnly ? 'on' : ''}" data-act="favOnly">♥ 我的收藏${favs().length ? ` ${favs().filter(id => RECIPES.some(r => r.id === id)).length}` : ''}</button>${favOnly ? '' : FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
     ${toolScene ? `<div class="card" style="background:#E8F4FF;margin-bottom:12px"><b>🔌 今天插哪一台？</b>
@@ -3157,12 +3176,12 @@ function rFood() {
       </article>`; }).join('') || (favOnly ? '<p class="muted">還沒收藏任何食譜。看到喜歡的，按右上角的 ♡ 就會收在這裡～</p>' : '<p class="muted">這個組合還沒有食譜，換個口味看看～</p>')}</div>
     <p class="muted" style="margin-top:12px">🚫 已自動排除：牡蠣、芋頭。</p>
 
-    <div class="card drink mt">
+    ${on('drink') ? `<div class="card drink mt">
       <h2>🧋 手搖飲減糖小抄</h2>
       <p class="muted" style="margin-top:4px">一次降一格就好，舌頭 2～3 週就會習慣。</p>
       <div class="ladder">${SUGAR_LADDER.map((x, i) => `<div style="background:${x.c}">${x.t}${i < SUGAR_LADDER.length - 1 ? ' →' : ' 🎉'}<small>${x.s}</small></div>`).join('')}</div>
       <div class="swaps">${DRINK_SWAPS.map(([a, b]) => `<div class="swap"><s>${a}</s> → <b>${b}</b></div>`).join('')}</div>
-    </div>`;
+    </div>` : ''}`;
 }
 
 function rMove() {
@@ -3182,8 +3201,8 @@ function rMove() {
       </div>
       <p style="margin-top:6px">${S.profile.eatFirst ? '🍽️ <b>先專心吃模式中</b>：運動現在不用做，想動的時候再來就好，沒有壓力。' : '零裝備、不流大汗也算數。做完按一下就拿星星，其他類別也都可以做。'}</p>
     </div>
-    ${gymCard()}
-    ${sweatCard()}
+    ${on('gym') ? gymCard() : ''}
+    ${on('sweat') ? sweatCard() : ''}
     <div class="knee ${knee ? 'on' : ''}">
       <div><b>🦵 ${knee ? '護膝模式開啟中' : '今天膝蓋不舒服？'}</b><br><span class="muted">${knee ? '只顯示不傷膝蓋的動作，明天會自動關掉。痛超過幾天請看醫師。' : '開啟後只顯示坐著、躺著、水中這類不傷膝蓋的動作。'}</span></div>
       <button class="btn sm ${knee ? 'ghost' : ''}" data-act="knee">${knee ? '關掉護膝模式' : '開啟護膝模式'}</button>
@@ -3765,7 +3784,7 @@ function rDiary() {
       </div>`; }).join('')}</div>
     <button class="btn pink mt" data-act="rateDay" style="width:100%">🍡 請麻糬營養師幫${d === t ? '今天' : '這天'}打分數</button>
     ${diaryExtras(d, e)}
-    <div class="extra mt">${sleepCard(d)}${periodCard(d)}</div>
+    <div class="extra mt">${on('sleep') ? sleepCard(d) : ''}${on('period') ? periodCard(d) : ''}</div>
     <p class="muted mt">${Sync.ready ? '☁️ 文字和照片會同步到你的 Claude 帳號，手機和電腦打開都看得到。' : '📦 目前存在這個瀏覽器裡；連上 Claude 帳號後會自動同步到其他裝置。'}</p>`;
   fillPhotos();
 }
@@ -3922,10 +3941,10 @@ function rKeep() {
   });
 
   $('#v-keep').innerHTML = `
-    ${wardrobeCard()}
-    ${rewardCard()}
-    ${joyCard()}
-    ${sosInsightCard()}
+    ${on('wardrobe') ? wardrobeCard() : ''}
+    ${on('rewards') ? rewardCard() : ''}
+    ${on('joy') ? joyCard() : ''}
+    ${on('sosi') ? sosInsightCard() : ''}
     <div class="grid g2 mt">
       <div class="card">
         <div class="hrow"><h2>${fd.getMonth() + 1} 月打卡月曆</h2><span class="num" style="font-size:20px">🔥 連續 ${streak()} 天</span></div>
@@ -3980,6 +3999,7 @@ function rKeep() {
         <button class="btn ghost" data-act="askReset">全部重來</button>
       </div>
     </div>
+    ${featCard()}
     <div class="card mt" id="backup">
       <h2>💾 備份／還原</h2>
       <p class="muted" style="margin:4px 0 10px">把所有紀錄（體重、日記文字、腰圍、勾選、學堂進度、設定）變成一段文字。貼到「備忘錄」存起來，換手機、換版本都能還原。${IS_ARTIFACT ? '<b>照片不會包在裡面</b>，喜歡的照片請另外存到相簿。' : '<b>複製的文字不含照片</b>；想連照片一起留下來，用「完整備份（含照片）」存成檔案。'}</p>
@@ -4650,6 +4670,11 @@ const ACT = {
     pendingDel = null;
   },
   // 🙈 數字、頻率、體態照收起
+  feat(b) {
+    const k = b.dataset.id, off = S.profile.off || [];
+    S.profile.off = off.includes(k) ? off.filter(x => x !== k) : [...off, k];
+    featOpen = true; save(); renderAll(); toast(on(k) ? '打開了，資料都還在 ✨' : '關掉了，想用隨時再打開 👌');
+  },
   toggleHide() { S.profile = { ...S.profile, hideNum: !S.profile.hideNum }; save(); renderAll(); toast(S.profile.hideNum ? '🙈 數字藏起來了，只看趨勢就好' : '👀 數字回來了'); },
   wfreq(b) { S.profile = { ...S.profile, weighFreq: b.dataset.v }; save(); renderAll(); },
   toggleBody() { S.profile = { ...S.profile, hideBody: !S.profile.hideBody }; bodyPeek = false; save(); renderAll(); },
