@@ -604,6 +604,9 @@ section.view.on{display:block;animation:pop .35s ease}
 .prep li{align-items:flex-start}
 .prep .ptool{display:inline-block;background:#E8F4FF;border-radius:999px;padding:1px 8px;font-size:12px;margin-right:4px}
 .pms{background:#F3EEFF;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px}
+.wmood{margin-top:6px;font-size:14px;line-height:1.55;background:#F1FAF4;border-radius:12px;padding:8px 10px}
+.wmood.up{background:#FFF6E8}
+.wmood.warn{background:#FFF1D6;border:2px dashed #F2C76E}
 </style>
 </head>
 <body>
@@ -1984,6 +1987,33 @@ function pmsMode() {
 }
 const PMS_SNACK = [['🍫', '黑巧克力 2 小塊＋無糖豆漿', 6], ['🍠', '小烤地瓜一條', 2], ['🫛', '鹽味毛豆一小碗', 11], ['☕', '熱的無糖可可豆漿', 8], ['🍌', '半根香蕉＋一小匙花生醬', 3], ['🥣', '無糖優格＋莓果', 10]];
 const pmsSnack = () => { const a = PMS_SNACK.filter(x => foodOK({ n: x[1] })); return a[Math.round(toDate(today()) / 864e5) % a.length]; };
+function wMood(d = today()) {
+  const W = [...S.weights].filter(w => !w.demo).sort((a, b) => a.date.localeCompare(b.date));
+  const cur = W.find(w => w.date === d), prev = W.filter(w => w.date < d).at(-1);
+  if (!cur || !prev) return null;
+  const diff = Math.round((cur.kg - prev.kg) * 100) / 100, ad = Math.abs(diff), H = hid(), pick = a => a[Math.round(toDate(d) / 864e5) % a.length];
+  const n = v => H ? '' : ` ${v < 0.1 ? v.toFixed(2) : fmt(v)} kg`;
+  // 一週平均 vs 前兩週平均：真的上升才提醒
+  const avg = (a, b) => { const x = W.filter(w => w.date >= addDays(d, a) && w.date <= addDays(d, b)); return x.length >= 3 ? x.reduce((s, w) => s + w.kg, 0) / x.length : null; };
+  const now7 = avg(-6, 0), before = avg(-20, -7), pm = pmsMode();
+  if (!pm && now7 != null && before != null && now7 - before >= 1) {
+    return { c: 'warn', t: `🔔 小提醒：最近一週的平均，比前兩週多了${n(now7 - before) || '一些'}。不是罵你喔，單天的起伏都不用怕，但一整週都偏高，可以回頭看看：最近外食、飲料或宵夜是不是變多了？只要挑<b>一件</b>改回來就好，不用全部重來 💪` };
+  }
+  // 昨天的線索：鹹的、運動、忍住爆食怪
+  const y = addDays(d, -1), ym = onDay(S.meals, y).map(m => m.name).join('');
+  const salty = /火鍋|鍋|泡菜|滷|咖哩|麻辣|拉麵|鹹|外送|部隊/.test(ym), gymY = gymOn(y);
+  const resisted = (S.sos || []).some(x => x.date === y && x.result === 'win');
+  const effort = resisted ? '你昨天還打敗了爆食怪，' : onDay(S.meals, y).length ? '你昨天有好好照計畫吃，' : '';
+  if (diff <= -0.05) return { c: '', t: pick([`📉 比上次輕了${n(ad)}！是你這幾天努力的成果 💗 明天如果小回彈也很正常，看趨勢就好。`, `📉 往下了${n(ad)}，麻糬幫你拍手 👏 繼續照現在這樣就好，不用更拼。`, `📉 少了${n(ad)}！不過別因為這樣就少吃，穩穩的最快。`]) };
+  if (ad < 0.05) return { c: '', t: pick(['➖ 跟上次一樣。身體可能正在默默調整，一般會先停一下才往下掉。', '➖ 持平也是好事，代表你穩住了。繼續照常就好。']) };
+  const like = ad <= 0.1 ? '一口水' : ad <= 0.3 ? '一杯水' : ad <= 0.6 ? '一瓶水' : ad <= 1.2 ? '一餐飯加上水還沒消化' : '好幾瓶水';
+  const why = pm ? '而且快到生理期了，荷爾蒙會讓身體留水，過幾天就會退。'
+    : salty ? '昨天吃得比較鹹（火鍋、泡菜、滷味都算），身體會先留住水，喝多一點水 1～3 天就會退。'
+    : gymY ? '昨天有運動，肌肉在修復時會留水，這是變強的訊號，不是變胖。'
+    : pick(['可能只是還沒上廁所，或是量的時間不太一樣。', '可能是昨天澱粉多一點，身體每存 1 克醣會一起存 3 克水，很快就會用掉。', '睡不好或壓力大也會讓身體留水，不是脂肪。']);
+  const big = ad > 1.5 ? '一天多這麼多一定是水，因為要真的胖 1 公斤得多吃 7,700 大卡。先觀察 3 天就好。' : '';
+  return { c: 'up', t: `🫧 比上次多了${n(ad) || '一點點'}，${H ? '' : `大概就是「${like}」的重量。`}${why}${big}${effort ? `<br>💗 ${effort}效果要 3～7 天後才會出現在體重上，你今天沒有白費。` : '<br>💗 一天的數字不代表你的努力，看「體重」頁的趨勢線就好。'}` };
+}
 function periodDashCard() {
   const c = cycleInfo(); if (!c) return '';
   const pm = pmsMode();
@@ -2531,9 +2561,10 @@ function todayThree() {
   const g = S.profile.gym, gph = g ? GYM_PHASES[g.phase] : null, dow = toDate(t).getDay(), gymDone = gymOn(t);
   const walked = onDay(S.moves, t).some(x => x.mid === 'walk');
   // ① 體重
-  const w = tw ? `<span class="tdone">✓ 記好了${hid() ? '' : `：${fmt(tw.kg)} kg`}</span>`
+  const wm = tw ? wMood(t) : null;
+  const w = tw ? `<span class="tdone">✓ 記好了${hid() ? '' : `：${fmt(tw.kg)} kg`}</span>${wm ? `<p class="wmood ${wm.c}">${wm.t}</p>` : ''}`
     : nextWeighDay() ? `<span class="tdone">✓ 這週量過了，${md(nextWeighDay())} 再量</span>`
-    : `<div class="row" style="gap:6px;margin-top:6px"><input id="dW" class="txt" style="flex:1 1 90px;font:600 18px Fredoka,sans-serif;text-align:center;padding:8px" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重"><button class="btn sm pink" data-act="saveW" data-src="d">記下來</button></div>`;
+    : `<div class="row" style="gap:6px;margin-top:6px"><input id="dW" class="txt" style="flex:1 1 90px;font:600 18px Fredoka,sans-serif;text-align:center;padding:8px" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重"><button class="btn sm pink" data-act="saveW" data-src="d">記下來</button></div>`;
   // ② 吃
   const meals = [['mb', '早', m.br.e, m.br.n, m.br.p], ['m1', '午', m.box.e, m.box.n + '（吃一半）', 18], ['m2', '晚', { stir: '🍳', pot: '🍲', curry: '🍛', kimchi: '🥬' }[m.style], MENU_STYLES[m.style].t(m.veg, m.prot.n), 18 + m.prot.p]];
   if (pmsMode()) { const sn = pmsSnack(); if (sn) meals.push(['mp', '點心', sn[0], sn[1] + '（溫柔週加碼）', sn[2]]); }
@@ -2655,7 +2686,7 @@ function rDashFull() {
               <span class="box">${on ? '✓' : r.e}</span><b>${r.t}</b><small>${r.s}</small></button>`; }).join('')}
         </div>
         ${dashInMore ? '' : nextWeighDay() ? `<p class="soft mt">⚖️ 這週量過了，下次 ${md(nextWeighDay())} 再量就好～</p>` : `<div class="row mt">
-          <input id="dW" class="txt" style="flex:1 1 110px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重">
+          <input id="dW" class="txt" style="flex:1 1 110px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重">
           <button class="btn pink" data-act="saveW" data-src="d">⚖️ 記${S.profile.weighFreq === 'weekly' ? '本週' : '今天'}體重</button>
         </div>`}
       </div>
@@ -2705,7 +2736,7 @@ function rWeight() {
         <div class="row" style="margin:12px 0 14px">
           <div class="wbox">
             ${hid() ? '' : '<button class="step" data-act="wstep" data-d="-0.1" aria-label="減 0.1">−</button>'}
-            <input id="wW" type="number" step="0.1" inputmode="decimal" value="${hid() ? '' : fmt(todayW?.kg ?? currentKg())}" placeholder="${hid() ? '•••' : ''}" aria-label="體重 kg">
+            <input id="wW" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmt(todayW?.kg ?? currentKg())}" placeholder="${hid() ? '•••' : ''}" aria-label="體重 kg">
             ${hid() ? '' : '<button class="step" data-act="wstep" data-d="0.1" aria-label="加 0.1">＋</button>'}
           </div>
           <span class="muted">kg</span>
@@ -4342,7 +4373,7 @@ function saveWeight(kg, note) {
   const t = today(), beforeLv = levelIndex();
   const old = onDay(S.weights, t)[0];
   S.weights = S.weights.filter(w => w.date !== t);
-  S.weights.push({ date: t, kg: Math.round(kg * 10) / 10, note: note ?? old?.note ?? '' });
+  S.weights.push({ date: t, kg: Math.round(kg * 100) / 100, note: note ?? old?.note ?? '' });
   save();
   // 過關慶祝
   const afterLv = levelIndex();
@@ -4358,8 +4389,12 @@ const ACT = {
     const prevW = [...S.weights].filter(w => w.date < today()).sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.kg;
     if (!saveWeight(kg, fromDash ? undefined : wTag)) return;
     renderAll();
-    if (pmsMode() && prevW && kg > prevW) { toast('經期前後多出來的是水，不算退步 💜 過幾天就會掉回來'); return; }
-    toast(fromDash ? '記好了！麻糬收到愛心 ❤️' : '記好了！看趨勢線就好 📈');
+    const wm = wMood();
+    if (wm?.c === 'warn') toast('記好了 🔔 首頁有一個小提醒，不是壞消息，看一下就好');
+    else if (pmsMode() && prevW && kg > prevW) { toast('經期前後多出來的是水，不算退步 💜 過幾天就會掉回來'); return; }
+    else if (wm?.c === 'up') { toast('多一點點是水，不是你不夠努力 🫧 看趨勢就好'); }
+    else toast(fromDash ? '記好了！麻糬收到愛心 ❤️' : '記好了！看趨勢線就好 📈');
+    if (!fromDash && wm) setTimeout(() => modal(`<div style="text-align:left"><h2>${wm.c === 'warn' ? '🔔 溫柔小提醒' : wm.c === 'up' ? '🫧 不用怕' : '💗 記好了'}</h2><p class="wmood ${wm.c}" style="font-size:15px">${wm.t}</p><button class="btn pink" data-act="close" style="margin-top:12px;width:100%">好</button></div>`), 300);
     burst($('#mochiBox') || b, '❤️');
   },
   wstep(b) { const i = $('#wW'); i.value = fmt((parseFloat(i.value) || currentKg()) + parseFloat(b.dataset.d)); },
