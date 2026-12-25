@@ -1533,7 +1533,7 @@ const hid = () => !!S.profile.hideNum;
 // 🎛️ 功能開關：用不到的卡片可以關掉，資料都還在，想用再打開
 const FEATS = [
   ['記錄', [['period', '🩸 生理期紀錄＋溫柔週'], ['sleep', '😴 睡眠紀錄'], ['waist', '📏 腰圍'], ['meas', '📐 全身尺寸'], ['inbody', '📊 InBody'], ['protein', '💪 蛋白質計算']]],
-  ['吃', [['pick', '🤔 不知道吃什麼'], ['dessert', '🍮 低脂甜點教室'], ['supp', '💊 保健食品'], ['shop', '🛒 購物清單'], ['prep', '🍱 週日備餐計畫'], ['staple', '🧊 冰箱常備清單'], ['drink', '🧋 手搖飲小抄']]],
+  ['吃', [['pick', '🤔 不知道吃什麼'], ['eatout', '👨‍👩‍👧 跟家人外食怎麼點'], ['dessert', '🍮 低脂甜點教室'], ['supp', '💊 保健食品'], ['shop', '🛒 購物清單'], ['prep', '🍱 週日備餐計畫'], ['staple', '🧊 冰箱常備清單'], ['drink', '🧋 手搖飲小抄']]],
   ['動', [['gym', '🏋️ 運動計畫卡'], ['sweat', '💦 爆汗美照']]],
   ['心情和獎勵', [['wardrobe', '🎀 麻糬衣櫃'], ['rewards', '🎁 我的獎勵'], ['joy', '🫙 好事罐'], ['sosi', '😤 爆食怪觀察日記']]]
 ];
@@ -3037,6 +3037,44 @@ function stapleCard() {
     <ul style="list-style:none;padding:0;margin-top:4px;font-size:14px">${STAPLE_TIPS.map(t => `<li style="border:0;padding:3px 0">${t}</li>`).join('')}</ul>
   </details>`;
 }
+// 👨‍👩‍👧 跟家人外食：家人想吃什麼就去，你只要知道在那家店怎麼點、怎麼夾
+const EATOUT = [
+  { id: 'pot', e: '🍲', t: '火鍋', star: true, good: ['昆布、番茄或壽喜燒湯底', '雞肉盤、豬里肌、瘦牛肉', '菜盤（多拿）', '豆腐、菇類、雞蛋', '冬粉一小份'], less: ['麻辣、沙茶、牛奶湯底', '丸子、餃類、王子麵', '芋頭、炸豆皮', '沙茶醬'], tip: ['沾醬用醬油＋蔥蒜辣椒＋一點醋', '湯喝一碗就好，最後的湯最鹹', '最推薦！火鍋是外食裡最好控制的'] },
+  { id: 'jp', e: '🍣', t: '日式／壽司', good: ['茶碗蒸、味噌湯', '沙拉、燙青菜', '烤雞串（鹽味）', '玉子燒', '壽司 4～6 貫就好'], less: ['炸物、天婦羅', '美乃滋多的手捲', '炙燒起司系列'], tip: ['先點湯和茶碗蒸墊肚子，再吃壽司', '醋飯有加糖，飯量控制在平常一碗內'] },
+  { id: 'bbq', e: '🥩', t: '燒肉', good: ['雞腿肉、豬里肌', '牛舌、牛肩等瘦肉', '杏鮑菇、高麗菜、菜盤', '生菜包肉', '白飯半碗'], less: ['五花、培根', '起司、奶油類', '甜的醃醬'], tip: ['多拿生菜包著吃，很有飽足感', '烤焦的部分剪掉'] },
+  { id: 'wok', e: '🥢', t: '熱炒／合菜', good: ['燙青菜、炒青菜', '蒸蛋、白斬雞', '蔥爆牛肉、三杯雞（少吃醬汁）', '清蒸類、滷豆腐', '清湯'], less: ['鹽酥、炸排骨', '勾芡的菜', '糖醋、宮保', '炒飯炒麵'], tip: ['飯吃半碗，菜和肉先夾', '醬汁很多的菜，夾起來先滴一下再吃'] },
+  { id: 'dim', e: '🥟', t: '港式飲茶', good: ['燒賣、蒸排骨', '豉汁蒸雞、蒸豆腐', '燙青菜（醬另外放）', '白粥、皮蛋瘦肉粥'], less: ['炸春捲、炸物', '蘿蔔糕、腸粉醬汁', '流沙包、甜點'], tip: ['蒸的比炸的好很多', '甜點跟家人分一個'] },
+  { id: 'west', e: '🍝', t: '義大利麵／西餐', good: ['紅醬或清炒義大利麵', '烤雞腿排、牛排', '生菜沙拉（醬另外放）', '清湯'], less: ['白醬、焗烤', '濃湯', '炸薯條、蒜香麵包'], tip: ['麵吃到 7 分就好，剩下的打包', '套餐的濃湯換成沙拉或清湯'] },
+  { id: 'kr', e: '🇰🇷', t: '韓式', good: ['豆腐鍋、大醬湯', '雞肉拌飯（飯吃一半）', '烤肉配生菜', '泡菜和小菜（多吃）'], less: ['韓式炸雞', '起司年糕、部隊鍋的泡麵', '甜辣醬'], tip: ['小菜很多都是蔬菜，可以多吃', '拌飯的辣醬放一半'] },
+  { id: 'thai', e: '🌶️', t: '泰式', good: ['打拋雞（飯吃一半）', '涼拌雞絲、青木瓜沙拉', '泰式酸辣湯（清的）', '燙青菜'], less: ['月亮蝦餅、炸物', '椰奶咖哩、綠咖哩', '泰式奶茶'], tip: ['涼拌類又開胃又低卡', '飲料選無糖檸檬水'] },
+  { id: 'tw', e: '🍚', t: '台式小吃店', good: ['燙青菜（不加肉燥）', '滷蛋、豆干、海帶', '雞肉飯小碗', '清湯（蛋花湯、香菇雞湯）'], less: ['滷肉飯（肥肉多）', '炸的、肉燥多的', '羹湯（勾芡）'], tip: ['點一小碗飯＋兩樣小菜＋一碗清湯就很飽'] },
+  { id: 'buf', e: '🍽️', t: '吃到飽／Buffet', good: ['沙拉吧', '烤雞、烤肉、牛排', '蒸的、燉的', '水果'], less: ['炸物、焗烤', '甜點一次拿太多', '含糖飲料'], tip: ['先繞一圈看完再拿', '第一盤只拿菜和肉', '甜點挑 1～2 樣最想吃的，拿小份'] },
+  { id: 'fast', e: '🍔', t: '速食', good: ['烤雞腿堡', '生菜沙拉', '雞塊 4～6 塊', '零卡可樂、無糖茶'], less: ['炸雞、薯條', '全糖飲料', '套餐加大'], tip: ['不點套餐，單點主餐＋沙拉就好'] },
+  { id: 'night', e: '🏮', t: '夜市', good: ['烤玉米（不刷醬）', '滷味（多菜少加工品）', '烤雞腿、鹽水雞（多菜）', '水果'], less: ['炸雞排、鹽酥雞', '大腸包小腸', '珍奶、全糖飲料'], tip: ['跟家人分著吃，每樣吃幾口就好', '想吃炸的就選一樣，好好享受'] }
+];
+let eatoutSel = 'pot', eatoutOpen = false;
+function eatoutCard() {
+  const r = EATOUT.find(x => x.id === eatoutSel) || EATOUT[0], ok = t => foodOK({ n: t });
+  return `<details class="card mt shop" id="eatoutBox" ${eatoutOpen ? 'open' : ''}>
+    <summary class="hrow"><h2 style="display:inline">👨‍👩‍👧 跟家人外食怎麼點</h2><span class="muted">${EATOUT.length} 種餐廳</span></summary>
+    <p class="muted" style="margin-top:6px">家人想吃什麼就去，不用另外找餐廳。選要去的店，看看在那裡怎麼點、怎麼夾就好。</p>
+    <div class="row" style="gap:6px;margin-top:8px">${EATOUT.map(x => `<button class="chip ${x.id === r.id ? 'on' : ''}" data-act="eatout" data-v="${x.id}">${x.e} ${x.t}</button>`).join('')}</div>
+    <div class="rw" style="background:#F1FAF4;margin-top:12px"><b>✅ 可以多吃、先夾這些</b><ul style="margin:4px 0 0 18px;list-style:disc;font-size:14px">${r.good.filter(ok).map(t => `<li style="border:0;padding:2px 0;display:list-item">${t}</li>`).join('')}</ul></div>
+    <div class="rw" style="background:#FFF6E8"><b>🤏 這些少一點（想吃就吃一點點）</b><ul style="margin:4px 0 0 18px;list-style:disc;font-size:14px">${r.less.map(t => `<li style="border:0;padding:2px 0;display:list-item">${t}</li>`).join('')}</ul></div>
+    <div class="rw"><b>💡 小撇步</b><ul style="margin:4px 0 0 18px;list-style:disc;font-size:14px">${r.tip.map(t => `<li style="border:0;padding:2px 0;display:list-item">${t}</li>`).join('')}</ul></div>
+    <p style="margin-top:14px"><b>🌟 不管去哪裡都通用</b></p>
+    <ul style="margin:4px 0 0 18px;list-style:disc;font-size:14px">
+      <li style="border:0;padding:2px 0;display:list-item">出門前吃一顆茶葉蛋或喝杯無糖豆漿，到餐廳就不會餓過頭</li>
+      <li style="border:0;padding:2px 0;display:list-item">先吃菜和肉，飯、麵、甜點放最後</li>
+      <li style="border:0;padding:2px 0;display:list-item">飯麵吃一半，或跟家人分</li>
+      <li style="border:0;padding:2px 0;display:list-item">盤子留一點點，家人就比較不會一直夾給你</li>
+      <li style="border:0;padding:2px 0;display:list-item">最想吃的那一樣就好好吃，其他少一點</li>
+      <li style="border:0;padding:2px 0;display:list-item">生日、過年那種大餐，用一張請假券安心吃，隔天照常就好，不用餓自己</li>
+    </ul>
+    <p style="margin-top:12px"><b>💬 不想解釋的時候可以說</b></p>
+    <p class="muted" style="font-size:14px;margin-top:4px">「我剛剛有吃一點，現在還好飽」・「我最近胃比較小」・「這個我吃一口就好，好好吃喔」</p>
+  </details>`;
+}
 // 🔌 小家電：沒有廚房、一次只能插一台
 const nk = () => !!S.profile.noKitchen;
 const TOOLS = { rice: '🍚 電鍋', pc: '⏲️ 壓力鍋', af: '🔥 氣炸烤箱', mw: '📡 微波爐', pot: '🍲 快煮鍋', none: '🙌 不用加熱' };
@@ -3148,6 +3186,7 @@ function rFood() {
   $('#v-food').innerHTML = `
     ${tasteCard()}
     ${on('pick') ? pickCard() : ''}
+    ${on('eatout') ? eatoutCard() : ''}
     ${menuCard(true)}
     ${on('dessert') ? dessertCard() : ''}
     ${on('supp') ? suppCard() : ''}
@@ -4457,6 +4496,7 @@ const ACT = {
   scene(b) { scene = b.dataset.id; renderAll(); },
   flavor(b) { flavor = b.dataset.id; renderAll(); },
   favOnly() { favOnly = !favOnly; renderAll(); },
+  eatout(b) { eatoutSel = b.dataset.v; eatoutOpen = true; renderAll(); },
   prepPick(b) {
     const pr = S.profile.prep ??= { sel: [], done: {} }, id = b.dataset.id;
     if (pr.sel.includes(id)) pr.sel = pr.sel.filter(x => x !== id);
