@@ -1399,6 +1399,8 @@ const addDays = (k, n) => { const d = toDate(k); d.setDate(d.getDate() + n); ret
 const today = () => ymd(new Date());
 const uid = () => Math.random().toString(36).slice(2, 9);
 const fmt = n => (Math.round(n * 10) / 10).toFixed(1);
+// 體重本身：有記到小數點後兩位就照兩位顯示（例如 94.55）
+const fmtW = n => Math.round(n * 100) % 10 ? (Math.round(n * 100) / 100).toFixed(2) : fmt(n);
 const md = k => { const d = toDate(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
 // 照片日期：不是今年就加上年份，例如 2023/8/1
 const pdate = k => k.slice(0, 4) === today().slice(0, 4) ? md(k) : `${+k.slice(0, 4)}/${md(k)}`;
@@ -1547,7 +1549,7 @@ function featCard() {
   </details>`;
 }
 let featOpen = false;
-const K = v => hid() ? '•••' : fmt(v);
+const K = v => hid() ? '•••' : fmtW(v);
 // 目前關卡完成百分比
 function levelPct() {
   const li = levelIndex(); if (li >= LEVELS.length) return 100;
@@ -2581,9 +2583,9 @@ function todayThree() {
   const walked = onDay(S.moves, t).some(x => x.mid === 'walk');
   // ① 體重
   const wm = tw ? wMood(t) : null;
-  const w = tw ? `<span class="tdone">✓ 記好了${hid() ? '' : `：${fmt(tw.kg)} kg`}</span>${wm ? `<p class="wmood ${wm.c}">${wm.t}</p>` : ''}`
+  const w = tw ? `<span class="tdone">✓ 記好了${hid() ? '' : `：${fmtW(tw.kg)} kg`}</span>${wm ? `<p class="wmood ${wm.c}">${wm.t}</p>` : ''}`
     : nextWeighDay() ? `<span class="tdone">✓ 這週量過了，${md(nextWeighDay())} 再量</span>`
-    : `<div class="row" style="gap:6px;margin-top:6px"><input id="dW" class="txt" style="flex:1 1 90px;font:600 18px Fredoka,sans-serif;text-align:center;padding:8px" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重"><button class="btn sm pink" data-act="saveW" data-src="d">記下來</button></div>`;
+    : `<div class="row" style="gap:6px;margin-top:6px"><input id="dW" class="txt" style="flex:1 1 90px;font:600 18px Fredoka,sans-serif;text-align:center;padding:8px" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmtW(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重"><button class="btn sm pink" data-act="saveW" data-src="d">記下來</button></div>`;
   // ② 吃
   const meals = [['mb', '早', m.br.e, m.br.n, m.br.p], ['m1', '午', m.box.e, m.box.n + '（吃一半）', 18], ['m2', '晚', { stir: '🍳', pot: '🍲', curry: '🍛', kimchi: '🥬' }[m.style], MENU_STYLES[m.style].t(m.veg, m.prot.n), 18 + m.prot.p]];
   if (pmsMode()) { const sn = pmsSnack(); if (sn) meals.push(['mp', '點心', sn[0], sn[1] + '（溫柔週加碼）', sn[2]]); }
@@ -2705,7 +2707,7 @@ function rDashFull() {
               <span class="box">${on ? '✓' : r.e}</span><b>${r.t}</b><small>${r.s}</small></button>`; }).join('')}
         </div>
         ${dashInMore ? '' : nextWeighDay() ? `<p class="soft mt">⚖️ 這週量過了，下次 ${md(nextWeighDay())} 再量就好～</p>` : `<div class="row mt">
-          <input id="dW" class="txt" style="flex:1 1 110px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmt(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重">
+          <input id="dW" class="txt" style="flex:1 1 110px;font:600 20px Fredoka,sans-serif;text-align:center" type="number" step="0.01" inputmode="decimal" value="${hid() ? '' : fmtW(kg)}" placeholder="${hid() ? '輸入後會藏起來' : ''}" aria-label="今日體重">
           <button class="btn pink" data-act="saveW" data-src="d">⚖️ 記${S.profile.weighFreq === 'weekly' ? '本週' : '今天'}體重</button>
         </div>`}
       </div>
@@ -2891,7 +2893,7 @@ function drawChart(all) {
       maintainAspectRatio: false,
       animation: { duration: 700, easing: 'easeOutBack' },
       plugins: { legend: { labels: { usePointStyle: true, font: { family: 'Noto Sans TC', size: 13 } } },
-        tooltip: { callbacks: { label: c => hid() ? c.dataset.label : `${c.dataset.label}：${fmt(c.parsed.y)} kg`, afterLabel: c => c.datasetIndex === 0 && list[c.dataIndex]?.note ? list[c.dataIndex].note : '' } } },
+        tooltip: { callbacks: { label: c => hid() ? c.dataset.label : `${c.dataset.label}：${fmtW(c.parsed.y)} kg`, afterLabel: c => c.datasetIndex === 0 && list[c.dataIndex]?.note ? list[c.dataIndex].note : '' } } },
       scales: { y: { min: Math.floor(Math.min(...vals) - 1.5), max: Math.ceil(Math.max(...vals) + 1), grid: { color: '#F5EADF' }, ticks: { display: !hid(), font: { family: 'Fredoka' } } },
         x: { grid: { display: false }, ticks: { font: { family: 'Fredoka' } } } }
     }
@@ -4643,7 +4645,7 @@ const ACT = {
       <p class="muted">「第幾天」和體重會跟著這個日期重新算。</p>
       <input type="date" id="bdDate" class="txt" value="${x.date}" max="${today()}" style="margin-top:12px;font-size:16px">
       ${hid() ? '' : `<span class="lbl" style="display:block;margin-top:12px">那天的體重（記得才填，可留空）</span>
-      <input type="number" id="bdKg" class="txt" inputmode="decimal" step="0.1" min="30" max="250" value="${x.kg ? fmt(x.kg) : ''}" placeholder="例如 88.5" style="margin-top:6px;font-size:16px">`}
+      <input type="number" id="bdKg" class="txt" inputmode="decimal" step="0.01" min="30" max="250" value="${x.kg ? fmtW(x.kg) : ''}" placeholder="例如 88.5" style="margin-top:6px;font-size:16px">`}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="close">取消</button><button class="btn pink" data-act="bodyDateSave" data-id="${esc(x.id)}">儲存</button></div>`);
   },
   bodyDateSave(b) {
@@ -4658,7 +4660,7 @@ const ACT = {
     const kEl = $('#bdKg'), kv = kEl?.value.trim(), kn = parseFloat(kv);
     if (kv && !(kn >= 30 && kn <= 250)) { toast('體重怪怪的，再檢查一下 🙏'); return; }
     // 藏數字模式沒有體重欄：日期改了就自動重算
-    x.kg = kEl ? (kv ? Math.round(kn * 10) / 10 : null) : v !== x.date ? kgOn(v) : x.kg;
+    x.kg = kEl ? (kv ? Math.round(kn * 100) / 100 : null) : v !== x.date ? kgOn(v) : x.kg;
     x.date = v;
     save(); closeModal(); renderAll(); toast(`改好了，記在 ${pdate(v)} 📅`);
   },
@@ -5022,7 +5024,7 @@ const ACT = {
     if (!(g > 30 && st - g >= 3)) { toast('目標體重要比現在少 3 kg 以上喔'); return; }
     S.profile = { ...S.profile, height: h, start: st, levelTo: splitLevels(st, g), protein: clamp(Math.round(g * 1.3), 50, 120) };
     S.weights = S.weights.filter(w => w.date !== today());
-    S.weights.push({ date: today(), kg: Math.round(st * 10) / 10, note: '' });
+    S.weights.push({ date: today(), kg: Math.round(st * 100) / 100, note: '' });
     applyLevels(); save(); location.hash = 'learn'; learnTab = 'howto'; go(); toast('冒險開始！先看看每天怎麼用 🌱');
   },
   cmpSwap() { const a = $('[data-cmp=a]')?.value, b = $('[data-cmp=b]')?.value; cmpA = b; cmpB = a; renderAll(); },
@@ -5116,7 +5118,7 @@ document.addEventListener('change', e => {
     return;
   }
   // 改了拍攝日期 → 體重欄跟著換成那天的紀錄（沒有就留空）
-  if (e.target.id === 'bdDate' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { const k = kgOn(e.target.value), el = $('#bdKg'); if (el) el.value = k ? fmt(k) : ''; }
+  if (e.target.id === 'bdDate' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { const k = kgOn(e.target.value), el = $('#bdKg'); if (el) el.value = k ? fmtW(k) : ''; }
   const sel = e.target.closest?.('select[data-cmp]');
   if (sel) { if (sel.dataset.cmp === 'a') cmpA = sel.value; else cmpB = sel.value; renderAll(); }
 });
@@ -5301,7 +5303,7 @@ async function bodyCollage() {
     g.restore();
     const lab = x0.date < day1 ? '開始前' : `第 ${Math.round((toDate(x0.date) - toDate(day1)) / 864e5) + 1} 天`;
     g.fillStyle = '#4B3A33'; g.font = `700 30px ${F}`; g.fillText(lab, x + 6, y + ch + 38);
-    g.fillStyle = '#8A7F78'; g.font = `500 24px ${F}`; g.fillText(`${pdate(x0.date)}${x0.kg && !hid() ? `・${fmt(x0.kg)} kg` : ''}`, x + 6, y + ch + 72);
+    g.fillStyle = '#8A7F78'; g.font = `500 24px ${F}`; g.fillText(`${pdate(x0.date)}${x0.kg && !hid() ? `・${fmtW(x0.kg)} kg` : ''}`, x + 6, y + ch + 72);
   }
   g.fillStyle = '#B8A9A0'; g.font = `500 24px ${F}`; g.fillText('🍡 麻糬減脂小日記', pad + 8, cv.height - 20);
   previewCollage(cv, `體態對比_${list.at(-1).date}.jpg`, alignOn() ? '照片已經自動對齊成一樣大小。' : '目前是原本的照片（自動對齊關著）。');
