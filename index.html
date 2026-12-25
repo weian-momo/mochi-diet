@@ -3876,7 +3876,7 @@ function rBody() {
             <button class="chip" data-act="cmpQuick" data-v="firstlast">第一張 vs 最新</button>
             <button class="chip" data-act="cmpQuick" data-v="last2">最近兩張</button>
             <button class="chip" data-act="cmpQuick" data-v="month">約一個月前 vs 最新</button>
-          </div>`
+          </div>${cmpMeasHtml(first.date, last.date)}`
           : `<p class="soft">${pool.length ? '再拍一張，就能看到前後對比 ✨' : '還沒有照片。拍下第一張當作「起點」，之後會很感動的 🌱'}</p>`}
       </div>
     </div>
@@ -3893,6 +3893,22 @@ function rBody() {
   fillPhotos();
 }
 
+// 📐 照片對比時，順便用「拍照那幾天量的尺寸」告訴你哪裡變小了（照片本身沒辦法準確量）
+function cmpMeasHtml(d1, d2) {
+  if (!on('meas')) return '';
+  if (d1 > d2) [d1, d2] = [d2, d1];
+  const L = [...(S.meas || [])], near = d => L.filter(x => Math.abs(toDate(x.date) - toDate(d)) <= 10 * 864e5).sort((a, b) => Math.abs(toDate(a.date) - toDate(d)) - Math.abs(toDate(b.date) - toDate(d)))[0];
+  const a = near(d1), b = near(d2);
+  if (!a || !b || a === b) return `<p class="soft" style="margin-top:10px;font-size:13px">📐 想知道<b>哪裡</b>變瘦了？照片會受光線和角度影響，用皮尺量最準。拍照那天順便量一下尺寸（2 分鐘），下次對比就會自動告訴你哪裡變小 <a class="linkbtn" href="#weight">去量 →</a></p>`;
+  const rows = MEAS.filter(m => a[m.id] > 0 && b[m.id] > 0).map(m => ({ m, d: Math.round((b[m.id] - a[m.id]) * 10) / 10 }));
+  if (!rows.length) return '';
+  const down = rows.filter(r => r.d <= -0.5).sort((x, y) => x.d - y.d), tot = rows.reduce((s, r) => s + Math.min(0, r.d), 0);
+  return `<div class="soft" style="margin-top:10px;text-align:left">
+    <b>📐 對照這兩次的尺寸</b> <small class="muted">（${md(a.date)} → ${md(b.date)}）</small>
+    ${down.length ? `<p style="margin-top:4px">🎉 變小最多的是 <b>${down[0].m.e} ${down[0].m.n}</b>（${fmt(down[0].d)} cm）${down.length > 1 ? `，一共有 ${down.length} 個地方變小，加起來少了 ${fmt(-tot)} cm` : ''}！</p>` : '<p style="margin-top:4px">這段時間尺寸還差不多。身體通常會先變緊實，再慢慢變小，繼續下去就會看到 💗</p>'}
+    <ul style="margin:6px 0 0 18px;font-size:14px">${rows.map(r => `<li>${r.m.e} ${r.m.n}：${r.d <= -0.5 ? `<b style="color:var(--mintd)">${fmt(r.d)} cm</b>` : r.d >= 0.5 ? `+${fmt(r.d)} cm <small class="muted">（量的位置差一點就會這樣）</small>` : '差不多'}</li>`).join('')}</ul>
+  </div>`;
+}
 let cmpA = '', cmpB = '';   // 前後對比：左邊、右邊選的體態照 id
 let reviewPick = '';
 let lookCat = 'c', lookTry = null, fitPts = [], fitFor = null;
