@@ -607,6 +607,9 @@ section.view.on{display:block;animation:pop .35s ease}
 .wmood{margin-top:6px;font-size:14px;line-height:1.55;background:#F1FAF4;border-radius:12px;padding:8px 10px}
 .wmood.up{background:#FFF6E8}
 .wmood.warn{background:#FFF1D6;border:2px dashed #F2C76E}
+.evchip{background:#FFF3C9}
+.evrow{display:flex;align-items:center;gap:10px;background:#FFF8F0;border-radius:14px;padding:10px 12px;margin-top:8px}
+.evrow .big{font:700 26px Fredoka,sans-serif;color:var(--ink);min-width:2.2em;text-align:center}
 </style>
 </head>
 <body>
@@ -1535,7 +1538,7 @@ const FEATS = [
   ['記錄', [['period', '🩸 生理期紀錄＋溫柔週'], ['sleep', '😴 睡眠紀錄'], ['waist', '📏 腰圍'], ['meas', '📐 全身尺寸'], ['inbody', '📊 InBody'], ['protein', '💪 蛋白質計算']]],
   ['吃', [['pick', '🤔 不知道吃什麼'], ['eatout', '👨‍👩‍👧 跟家人外食怎麼點'], ['dessert', '🍮 低脂甜點教室'], ['supp', '💊 保健食品'], ['shop', '🛒 購物清單'], ['prep', '🍱 週日備餐計畫'], ['staple', '🧊 冰箱常備清單'], ['drink', '🧋 手搖飲小抄']]],
   ['動', [['gym', '🏋️ 運動計畫卡'], ['sweat', '💦 爆汗美照']]],
-  ['心情和獎勵', [['wardrobe', '🎀 麻糬衣櫃'], ['rewards', '🎁 我的獎勵'], ['joy', '🫙 好事罐'], ['sosi', '😤 爆食怪觀察日記']]]
+  ['心情和獎勵', [['events', '📅 大日子倒數'], ['wardrobe', '🎀 麻糬衣櫃'], ['rewards', '🎁 我的獎勵'], ['joy', '🫙 好事罐'], ['sosi', '😤 爆食怪觀察日記']]]
 ];
 const on = k => !(S.profile.off || []).includes(k);
 function featCard() {
@@ -2035,6 +2038,36 @@ function wMood(d = today()) {
   const big = ad > 1.5 ? '一天多這麼多一定是水，因為要真的胖 1 公斤得多吃 7,700 大卡。先觀察 3 天就好。' : '';
   return { c: 'up', t: `🫧 比上次多了${n(ad) || '一點點'}，${H ? '' : `大概就是「${like}」的重量。`}${why}${big}${effort ? `<br>💗 ${effort}效果要 3～7 天後才會出現在體重上，你今天沒有白費。` : '<br>💗 一天的數字不代表你的努力，看「體重」頁的趨勢線就好。'}` };
 }
+// 📅 大日子倒數：畢業照、生日、旅行…首頁會出現倒數，越接近越告訴你該怎麼準備
+const EV_PRESETS = [['🎓', '畢業照'], ['🎂', '生日'], ['✈️', '旅行'], ['💒', '婚禮'], ['📸', '拍照'], ['🎉', '聚會']];
+const evDays = d => Math.round((toDate(d) - toDate(today())) / 864e5);
+const evList = () => [...(S.profile.events || [])].filter(x => evDays(x.d) >= 0).sort((a, b) => a.d.localeCompare(b.d));
+function evTip(n) {
+  if (n === 0) return '就是今天！早餐吃清淡一點，拍完好好吃一頓慶祝 🎉';
+  if (n <= 3) return '消水腫時間：少吃鹹的、多喝水、晚餐澱粉減半、早點睡';
+  return '照常吃三餐就好，穩穩來最好看 💪';
+}
+function evChip() {
+  const x = evList().find(e => evDays(e.d) <= 60); if (!x) return '';
+  const n = evDays(x.d);
+  return `<div class="pchip evchip" data-act="evPlan" data-id="${x.id}" role="button">${x.e} ${esc(x.n)}${n ? `倒數 <b>${n}</b> 天` : ' 就是今天！'}・${evTip(n)} <span class="muted">→</span></div>`;
+}
+function evCard() {
+  const L = evList();
+  return `<div class="card mt" id="evBox">
+    <div class="hrow"><h2>📅 大日子倒數</h2><span class="muted">${L.length ? `${L.length} 個` : ''}</span></div>
+    <p class="muted" style="margin-top:4px">畢業照、生日、旅行都可以加。60 天內的會出現在首頁，越接近越告訴你該怎麼準備。</p>
+    ${L.map(x => `<div class="evrow"><span class="big">${evDays(x.d) || '🎉'}</span><span style="flex:1;min-width:0"><b>${x.e} ${esc(x.n)}</b><br><small class="muted">${pdate(x.d)}・${evDays(x.d) ? `還有 ${evDays(x.d)} 天` : '就是今天'}</small></span>
+      <button class="btn sm ghost" data-act="evPlan" data-id="${x.id}">準備計畫</button><button class="linkbtn muted" data-act="evDel" data-id="${x.id}">${pendingRw === 'ev' + x.id ? '再點一次' : '刪'}</button></div>`).join('')}
+    <div class="rwform" style="margin-top:10px">
+      <div class="row" style="gap:6px">${EV_PRESETS.map(([e, n]) => `<button class="chip ${evPick === e ? 'on' : ''}" data-act="evPreset" data-e="${e}" data-n="${n}">${e} ${n}</button>`).join('')}</div>
+      <input id="evName" maxlength="20" placeholder="名稱，例如：畢業照">
+      <input id="evDate" type="date" min="${today()}">
+      <button class="btn pink" data-act="evAdd">＋ 加入倒數</button>
+    </div>
+  </div>`;
+}
+let evPick = '🎓';
 function periodDashCard() {
   const c = cycleInfo(); if (!c) return '';
   const pm = pmsMode();
@@ -2627,6 +2660,7 @@ function rDashSimple() {
     ${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
     ${on('period') ? periodDashCard() : ''}
+    ${on('events') ? evChip() : ''}
     ${eatFirstCard()}
     ${backupNudge()}
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
@@ -2657,6 +2691,7 @@ function rDashFull() {
     ${dashInMore ? gradCard() : `${!(S.learn?.why) ? `<a class="howbar" href="#learn" data-act="ltab" data-v="howto">🌱 第一次用？點這裡看「每天怎麼用」，3 分鐘就上手 →</a>` : ''}
     ${welcomeCard()}
     ${on('period') ? periodDashCard() : ''}
+    ${on('events') ? evChip() : ''}
     ${gradCard()}
     ${eatFirstCard()}
     ${backupNudge()}`}
@@ -3999,6 +4034,7 @@ function rKeep() {
 
   $('#v-keep').innerHTML = `
     ${on('wardrobe') ? wardrobeCard() : ''}
+    ${on('events') ? evCard() : ''}
     ${on('rewards') ? rewardCard() : ''}
     ${on('joy') ? joyCard() : ''}
     ${on('sosi') ? sosInsightCard() : ''}
@@ -4496,6 +4532,26 @@ const ACT = {
   scene(b) { scene = b.dataset.id; renderAll(); },
   flavor(b) { flavor = b.dataset.id; renderAll(); },
   favOnly() { favOnly = !favOnly; renderAll(); },
+  evPreset(b) { evPick = b.dataset.e; document.querySelectorAll('[data-act=evPreset]').forEach(c => c.classList.toggle('on', c === b)); const i = $('#evName'); if (i && (!i.value || EV_PRESETS.some(p => p[1] === i.value))) i.value = b.dataset.n; },
+  evAdd() {
+    const n = ($('#evName')?.value || '').trim(), d = $('#evDate')?.value;
+    if (!n) { toast('取個名字吧，例如：畢業照'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) { toast('選一下日期喔 📅'); return; }
+    if (d < today()) { toast('要選今天以後的日子喔'); return; }
+    S.profile.events = [...(S.profile.events || []), { id: uid(), n, d, e: evPick }]; save(); renderAll();
+    toast(`加好了！${evPick} ${n} 還有 ${evDays(d)} 天，首頁會幫你倒數`);
+  },
+  evDel(b) { const k = 'ev' + b.dataset.id; if (pendingRw !== k) { pendingRw = k; renderAll(); return; } S.profile.events = (S.profile.events || []).filter(x => x.id !== b.dataset.id); pendingRw = null; save(); renderAll(); },
+  evPlan(b) {
+    const x = (S.profile.events || []).find(e => e.id === b.dataset.id); if (!x) return;
+    const n = evDays(x.d), li = (t, on) => `<li style="margin:4px 0;${on ? 'font-weight:700' : 'opacity:.75'}">${t}</li>`;
+    modal(`<div class="gmod"><div style="font-size:44px;text-align:center">${x.e}</div><h2 style="text-align:center">${esc(x.n)}${n ? `還有 ${n} 天` : '就是今天！'}</h2>
+      <p class="muted" style="text-align:center">${pdate(x.d)}</p>
+      <p style="margin-top:12px"><b>📅 到前 4 天：照常吃三餐</b></p><ul style="margin:4px 0 0 18px">${li('照菜單吃，一週穩穩掉 0.5～1 kg 最好看', n > 3)}${li('<b>不要餓肚子</b>：吃太少會沒氣色、反而水腫', n > 3)}</ul>
+      <p style="margin-top:10px"><b>💧 前 3 天：消水腫</b></p><ul style="margin:4px 0 0 18px">${li('少吃鹹的：火鍋、泡菜、滷味、泡麵先暫停', n <= 3 && n > 0)}${li('多喝水，一天 2,000 c.c. 以上', n <= 3 && n > 0)}${li('晚餐澱粉減半，多吃菜和蛋白質；想吃甜吃香蕉', n <= 3 && n > 0)}${li('每天睡滿 7 小時，前一晚早點睡', n <= 3 && n > 0)}</ul>
+      <p style="margin-top:10px"><b>📸 當天</b></p><ul style="margin:4px 0 0 18px">${li('早餐吃清淡一點（茶葉蛋＋無糖豆漿），不要空腹，才有精神', n === 0)}${li('拍照時肩膀往後、下巴微微往前、身體稍微側一點', n === 0)}${li('結束後 <b>好好吃一頓大餐</b>，用一張請假券，不用有罪惡感 🎉', n === 0)}</ul>
+      <button class="btn pink" data-act="close" style="margin-top:14px;width:100%">好，我知道了 💪</button></div>`);
+  },
   eatout(b) { eatoutSel = b.dataset.v; eatoutOpen = true; renderAll(); },
   prepPick(b) {
     const pr = S.profile.prep ??= { sel: [], done: {} }, id = b.dataset.id;
