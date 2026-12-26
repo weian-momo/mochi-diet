@@ -739,6 +739,7 @@ const SCENES = [
   { id: 'out',   t: '🍜 小吃／早餐店／餐廳' },
   { id: 'cook',  t: '🍲 電鍋／壓力鍋 10 分鐘' },
   { id: 'quick', t: '🥪 不開火 5 分鐘' },
+  { id: 'lazy',  t: '😴 超懶丟著煮' },
   { id: 'deli',  t: '🛵 外送／火鍋店' },
   { id: 'night', t: '🌙 宵夜／嘴饞' }
 ];
@@ -817,6 +818,14 @@ const RECIPES = [
   { id:'q8', s:'quick', f:'pot', e:'🍜', n:'微波冬粉雞肉湯', how:'大碗放一小把冬粉、高麗菜絲、即食雞胸，加熱水和一小匙味噌，微波 3 分鐘。', pro:'雞胸 ≈ 22g', p:22 },
   { id:'q9', s:'quick', f:'light', e:'🥚', n:'微波蒸蛋', how:'2 顆蛋加等量的水和一點鹽，蓋盤子微波 2 分鐘（中火），撒蔥花。', pro:'蛋 ≈ 13g', p:13 },
   { id:'q10', s:'quick', f:'light', e:'🫙', n:'隔夜豆漿燕麥', how:'睡前燕麥 4 大匙泡無糖豆漿放冰箱，早上加半根香蕉直接吃。', pro:'豆漿 ≈ 12g', p:12 },
+  { id:'l1', s:'lazy', f:'light', e:'🍚', n:'電鍋一鍋炊飯', how:'洗好的米（平常的一半）＋雞腿肉丁＋高麗菜＋菇＋一點醬油，水照煮飯的量，外鍋 1 杯水按下去。跳起來拌一拌就是一餐，不用另外煮菜。', pro:'雞腿 ≈ 25g', p:25 },
+  { id:'l2', s:'lazy', f:'light', e:'🥚', n:'電鍋蒸三樣', how:'雞胸抹一點鹽、雞蛋、地瓜一起放進電鍋，外鍋 1.5 杯水。一次做兩天份，一半冰起來，明天微波就好。', pro:'雞胸＋蛋 ≈ 35g', p:35 },
+  { id:'l3', s:'lazy', f:'kimchi', e:'🥘', n:'電鍋泡菜雞肉鍋', how:'泡菜＋板豆腐＋雞肉片＋金針菇＋水全部丟進內鍋，外鍋 1 杯水，跳起來就能吃，直接用內鍋吃也可以。', pro:'雞肉＋豆腐 ≈ 30g', p:30 },
+  { id:'l4', s:'lazy', f:'light', e:'🍗', n:'氣炸一盤：雞腿排＋蔬菜', how:'雞腿排撒鹽和黑胡椒，旁邊丟花椰菜、櫛瓜、杏鮑菇（冷凍綜合蔬菜也行），200 度 18 分鐘，不用翻也可以。', pro:'雞腿排 ≈ 28g', p:28 },
+  { id:'l5', s:'lazy', f:'light', e:'🟨', n:'氣炸板豆腐', how:'板豆腐切大塊直接放，噴一點點油，200 度 15 分鐘，沾醬油膏，外酥內軟像鹹酥雞。', pro:'豆腐一盒 ≈ 20g', p:20 },
+  { id:'l6', s:'lazy', f:'light', e:'🍱', n:'零刀工雞胸蔬菜飯', how:'微波白飯半碗＋即食雞胸＋冷凍綜合蔬菜，蔬菜微波 3 分鐘倒在飯上，淋一點醬油。全程 5 分鐘，不用切任何東西。', pro:'即食雞胸 ≈ 25g', p:25 },
+  { id:'l7', s:'lazy', f:'light', e:'🥣', n:'微波蔬菜蛋花湯', how:'大碗裝熱水＋冷凍綜合蔬菜＋一點鹽，微波 3 分鐘，倒入打散的蛋再微波 1 分鐘。配茶葉蛋或豆腐就很飽。', pro:'蛋 2 顆 ≈ 13g', p:13 },
+  { id:'l8', s:'lazy', f:'light', e:'🍳', n:'電鍋一次滷兩天', how:'雞腿、水煮蛋、豆干放內鍋，加醬油和水 1:3 蓋過，外鍋 2 杯水。滷一次吃兩三天，配燙青菜和半碗飯。', pro:'雞腿＋蛋＋豆干 ≈ 40g', p:40 },
   // --- 外送／火鍋店／連鎖店 ---
   { id:'w1', s:'deli', f:'pot', e:'🍲', n:'個人小火鍋點法', how:'選昆布或番茄湯底，肉盤選雞肉或豬里肌，火鍋料換成菜盤＋豆腐＋蛋，沾醬用醬油＋蔥蒜辣椒。', pro:'肉盤 ≈ 25g', p:25 },
   { id:'w2', s:'deli', f:'kimchi', e:'🥘', n:'泡菜鍋外送', how:'選雞肉或豬里肌的泡菜鍋，不加泡麵和餃類，白飯只吃半碗，湯喝一碗就好。', pro:'肉片＋豆腐 ≈ 22g', p:22 },
@@ -2992,7 +3001,7 @@ const ING = {
   q3: ['微波白飯', '即食雞胸', '泡菜', '海苔', '茶葉蛋'], q4: ['無糖優格', '燕麥片', '香蕉', '堅果'],
   q5: ['高麗菜絲', '椒麻即食雞胸', '小番茄'], q6: ['冷凍地瓜', '茶葉蛋', '無糖豆漿'],
   q7: ['雞肉咖哩調理包', '冷凍花椰菜米', '即食雞胸'], q8: ['冬粉', '高麗菜絲', '即食雞胸', '味噌'],
-  q9: ['雞蛋', '蔥'], q10: ['燕麥片', '無糖豆漿', '香蕉']
+  q9: ['雞蛋', '蔥'], q10: ['燕麥片', '無糖豆漿', '香蕉'], l1: ['白米', '去皮雞腿肉', '高麗菜', '鴻喜菇', '醬油'], l2: ['雞胸肉', '雞蛋', '地瓜'], l3: ['泡菜', '板豆腐', '雞胸肉', '金針菇'], l4: ['去皮雞腿排', '花椰菜', '櫛瓜', '杏鮑菇', '黑胡椒'], l5: ['板豆腐', '醬油膏'], l6: ['微波白飯', '即食雞胸', '冷凍綜合蔬菜'], l7: ['冷凍綜合蔬菜', '雞蛋'], l8: ['雞腿', '雞蛋', '豆干', '醬油']
 };
 // 🧊 一個人住的冰箱常備清單：[名稱, 一次買多少, 怎麼用／放多久]
 const STAPLES = [
@@ -3124,7 +3133,7 @@ const TOOLS = { rice: '🍚 電鍋', pc: '⏲️ 壓力鍋', af: '🔥 氣炸烤
 const TOOL_OF = { k1:'rice', k2:'rice', k3:'pot', k4:'pot', k5:'pc', k6:'rice', k7:'pot', k8:'pc', k9:'pot', k10:'pot', k11:'rice', k12:'af', k13:'rice', k14:'af',
   k15:'rice', k16:'pot', k17:'rice', k18:'pot', k19:'pot', k20:'mw', k21:'pot', k22:'pot', k23:'pot', k24:'pot', k25:'mw', k26:'pot', k27:'pot', k28:'pot',
   k29:'pc', k30:'af', k31:'mw', k32:'af', k33:'pot', k34:'rice', k35:'rice', k36:'pot', k37:'af', k38:'pot', k39:'af', k40:'af', k41:'pot', k42:'rice', k43:'pot', k44:'rice', k45:'pot', k46:'pot', k47:'pot', k48:'af', k49:'rice', k50:'pot',
-  q1:'none', q2:'none', q3:'mw', q4:'none', q5:'none', q6:'mw', q7:'mw', q8:'mw', q9:'mw', q10:'none' };
+  q1:'none', q2:'none', q3:'mw', q4:'none', q5:'none', q6:'mw', q7:'mw', q8:'mw', q9:'mw', q10:'none', l1:'rice', l2:'rice', l3:'rice', l4:'af', l5:'af', l6:'mw', l7:'mw', l8:'rice', };
 const NK_HOW = {
   k4: '快煮鍋版：一點點油炒雞絞肉和蒜、辣椒，加醬油，關電後拌九層塔；花椰菜米最後也丟進去拌熱。',
   k8: '壓力鍋版：材料全部放進去加水蓋過，壓 8 分鐘，洩壓後放半塊咖哩塊攪到化開。',
@@ -3232,7 +3241,7 @@ function shopAddList(name, list) {
 }
 function rFood() {
   const t = today(), meals = onDay(S.meals, t);
-  const toolScene = nk() && (scene === 'cook' || scene === 'quick') && !favOnly;
+  const toolScene = nk() && (scene === 'cook' || scene === 'quick' || scene === 'lazy') && !favOnly;
   const shown = favOnly ? RECIPES.filter(r => isFav(r.id) && foodOK(r)) : RECIPES.filter(r => r.s === scene && (flavor === 'all' || r.f === flavor) && foodOK(r) && (!toolScene || toolSel === 'all' || TOOL_OF[r.id] === toolSel));
   $('#v-food').innerHTML = `
     ${tasteCard()}
@@ -3253,6 +3262,14 @@ function rFood() {
     ${on('staple') ? stapleCard() : ''}
     <div class="mt"></div>
     <div class="row" style="margin:14px 0"><button class="chip ${favOnly ? 'on' : ''}" data-act="favOnly">♥ 我的收藏${favs().length ? ` ${favs().filter(id => RECIPES.some(r => r.id === id)).length}` : ''}</button>${favOnly ? '' : FLAVORS.map(f => `<button class="chip ${f.id === flavor ? 'on' : ''}" data-act="flavor" data-id="${f.id}">${f.t}</button>`).join('')}</div>
+    ${scene === 'lazy' && !favOnly ? `<div class="card" style="background:#FFF6E8;margin-bottom:12px"><b>😴 懶人終極祕訣</b>
+      <ul style="margin:6px 0 0 18px;list-style:disc;font-size:14px">
+        <li style="border:0;padding:2px 0;display:list-item">丟進去、按下去、去躺著：電鍋 > 氣炸烤箱 > 微波爐，都不用顧鍋</li>
+        <li style="border:0;padding:2px 0;display:list-item">一次煮兩天的量，一半放冰箱，明天微波就好</li>
+        <li style="border:0;padding:2px 0;display:list-item">冷凍綜合蔬菜是好朋友：不會壞、不用洗、不用切</li>
+        <li style="border:0;padding:2px 0;display:list-item">全聯常備：即食雞胸、油雞胸、高麗菜絲、板豆腐、茶葉蛋、無糖豆漿、微波白飯</li>
+        <li style="border:0;padding:2px 0;display:list-item">懶得洗碗？直接用電鍋內鍋吃 😆</li>
+      </ul></div>` : ''}
     ${toolScene ? `<div class="card" style="background:#E8F4FF;margin-bottom:12px"><b>🔌 今天插哪一台？</b>
       <div class="row" style="gap:6px;margin-top:6px"><button class="chip ${toolSel === 'all' ? 'on' : ''}" data-act="toolSel" data-v="all">全部</button>${Object.entries(TOOLS).filter(([k]) => RECIPES.some(r => r.s === scene && TOOL_OF[r.id] === k)).map(([k, t]) => `<button class="chip ${toolSel === k ? 'on' : ''}" data-act="toolSel" data-v="${k}">${t}</button>`).join('')}</div>
       ${scene === 'cook' ? `<p class="muted" style="font-size:13px;margin-top:8px">💡 一次只插一台的小撇步：電鍋蒸主菜時，青菜或地瓜放上層一起蒸；快煮鍋就一鍋到底，先肉後菜；飯一次煮多一點分裝冷凍，要吃時微波。</p>` : ''}</div>` : ''}
