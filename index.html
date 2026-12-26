@@ -826,6 +826,10 @@ const RECIPES = [
   { id:'l6', s:'lazy', f:'light', e:'🍱', n:'零刀工雞胸蔬菜飯', how:'微波白飯半碗＋即食雞胸＋冷凍綜合蔬菜，蔬菜微波 3 分鐘倒在飯上，淋一點醬油。全程 5 分鐘，不用切任何東西。', pro:'即食雞胸 ≈ 25g', p:25 },
   { id:'l7', s:'lazy', f:'light', e:'🥣', n:'微波蔬菜蛋花湯', how:'大碗裝熱水＋冷凍綜合蔬菜＋一點鹽，微波 3 分鐘，倒入打散的蛋再微波 1 分鐘。配茶葉蛋或豆腐就很飽。', pro:'蛋 2 顆 ≈ 13g', p:13 },
   { id:'l8', s:'lazy', f:'light', e:'🍳', n:'電鍋一次滷兩天', how:'雞腿、水煮蛋、豆干放內鍋，加醬油和水 1:3 蓋過，外鍋 2 杯水。滷一次吃兩三天，配燙青菜和半碗飯。', pro:'雞腿＋蛋＋豆干 ≈ 40g', p:40 },
+  { id:'l9', s:'lazy', f:'curry', e:'🍛', n:'懶人咖哩炊飯', how:'電鍋一鍋炊飯的做法（米放平常的一半＋雞腿丁＋高麗菜＋菇），水照煮飯的量，再丟半塊咖哩塊，外鍋 1 杯水。跳起來拌一拌就是咖哩飯。', pro:'雞腿 ≈ 25g', p:25 },
+  { id:'l10', s:'lazy', f:'kimchi', e:'🧀', n:'泡菜起司雞', how:'即食雞胸撕開鋪在盤子上，蓋一層泡菜，放一片起司，微波 1 分鐘到起司融化。可以配半碗飯或直接吃。', pro:'雞胸＋起司 ≈ 30g', p:30 },
+  { id:'l11', s:'lazy', f:'light', e:'🧄', n:'像鹹酥雞的氣炸豆腐', how:'板豆腐切塊噴一點點油，200 度氣炸 15 分鐘，起鍋淋醬油膏、撒蒜頭酥和胡椒鹽，外酥內軟，很像在吃鹹酥雞。', pro:'豆腐一盒 ≈ 20g', p:20 },
+  { id:'l12', s:'lazy', f:'kimchi', e:'🍲', n:'電鍋韓式泡菜湯', how:'泡菜＋板豆腐＋雞肉片＋金針菇＋水放內鍋，外鍋 1 杯水，跳起來打一顆蛋進去，蓋鍋蓋燜 3 分鐘，蛋半熟最好吃。', pro:'雞肉＋豆腐＋蛋 ≈ 37g', p:37 },
   // --- 外送／火鍋店／連鎖店 ---
   { id:'w1', s:'deli', f:'pot', e:'🍲', n:'個人小火鍋點法', how:'選昆布或番茄湯底，肉盤選雞肉或豬里肌，火鍋料換成菜盤＋豆腐＋蛋，沾醬用醬油＋蔥蒜辣椒。', pro:'肉盤 ≈ 25g', p:25 },
   { id:'w2', s:'deli', f:'kimchi', e:'🥘', n:'泡菜鍋外送', how:'選雞肉或豬里肌的泡菜鍋，不加泡麵和餃類，白飯只吃半碗，湯喝一碗就好。', pro:'肉片＋豆腐 ≈ 22g', p:22 },
@@ -3001,7 +3005,7 @@ const ING = {
   q3: ['微波白飯', '即食雞胸', '泡菜', '海苔', '茶葉蛋'], q4: ['無糖優格', '燕麥片', '香蕉', '堅果'],
   q5: ['高麗菜絲', '椒麻即食雞胸', '小番茄'], q6: ['冷凍地瓜', '茶葉蛋', '無糖豆漿'],
   q7: ['雞肉咖哩調理包', '冷凍花椰菜米', '即食雞胸'], q8: ['冬粉', '高麗菜絲', '即食雞胸', '味噌'],
-  q9: ['雞蛋', '蔥'], q10: ['燕麥片', '無糖豆漿', '香蕉'], l1: ['白米', '去皮雞腿肉', '高麗菜', '鴻喜菇', '醬油'], l2: ['雞胸肉', '雞蛋', '地瓜'], l3: ['泡菜', '板豆腐', '雞胸肉', '金針菇'], l4: ['去皮雞腿排', '花椰菜', '櫛瓜', '杏鮑菇', '黑胡椒'], l5: ['板豆腐', '醬油膏'], l6: ['微波白飯', '即食雞胸', '冷凍綜合蔬菜'], l7: ['冷凍綜合蔬菜', '雞蛋'], l8: ['雞腿', '雞蛋', '豆干', '醬油']
+  q9: ['雞蛋', '蔥'], q10: ['燕麥片', '無糖豆漿', '香蕉'], l1: ['白米', '去皮雞腿肉', '高麗菜', '鴻喜菇', '醬油'], l2: ['雞胸肉', '雞蛋', '地瓜'], l3: ['泡菜', '板豆腐', '雞胸肉', '金針菇'], l4: ['去皮雞腿排', '花椰菜', '櫛瓜', '杏鮑菇', '黑胡椒'], l5: ['板豆腐', '醬油膏'], l6: ['微波白飯', '即食雞胸', '冷凍綜合蔬菜'], l7: ['冷凍綜合蔬菜', '雞蛋'], l8: ['雞腿', '雞蛋', '豆干', '醬油'], l9: ['白米', '去皮雞腿肉', '高麗菜', '鴻喜菇', '咖哩塊'], l10: ['即食雞胸', '泡菜', '起司片'], l11: ['板豆腐', '醬油膏', '蒜頭酥', '胡椒鹽'], l12: ['泡菜', '板豆腐', '雞胸肉', '金針菇', '雞蛋']
 };
 // 🧊 一個人住的冰箱常備清單：[名稱, 一次買多少, 怎麼用／放多久]
 const STAPLES = [
@@ -3133,7 +3137,7 @@ const TOOLS = { rice: '🍚 電鍋', pc: '⏲️ 壓力鍋', af: '🔥 氣炸烤
 const TOOL_OF = { k1:'rice', k2:'rice', k3:'pot', k4:'pot', k5:'pc', k6:'rice', k7:'pot', k8:'pc', k9:'pot', k10:'pot', k11:'rice', k12:'af', k13:'rice', k14:'af',
   k15:'rice', k16:'pot', k17:'rice', k18:'pot', k19:'pot', k20:'mw', k21:'pot', k22:'pot', k23:'pot', k24:'pot', k25:'mw', k26:'pot', k27:'pot', k28:'pot',
   k29:'pc', k30:'af', k31:'mw', k32:'af', k33:'pot', k34:'rice', k35:'rice', k36:'pot', k37:'af', k38:'pot', k39:'af', k40:'af', k41:'pot', k42:'rice', k43:'pot', k44:'rice', k45:'pot', k46:'pot', k47:'pot', k48:'af', k49:'rice', k50:'pot',
-  q1:'none', q2:'none', q3:'mw', q4:'none', q5:'none', q6:'mw', q7:'mw', q8:'mw', q9:'mw', q10:'none', l1:'rice', l2:'rice', l3:'rice', l4:'af', l5:'af', l6:'mw', l7:'mw', l8:'rice', };
+  q1:'none', q2:'none', q3:'mw', q4:'none', q5:'none', q6:'mw', q7:'mw', q8:'mw', q9:'mw', q10:'none', l1:'rice', l2:'rice', l3:'rice', l4:'af', l5:'af', l6:'mw', l7:'mw', l8:'rice', l9:'rice', l10:'mw', l11:'af', l12:'rice', };
 const NK_HOW = {
   k4: '快煮鍋版：一點點油炒雞絞肉和蒜、辣椒，加醬油，關電後拌九層塔；花椰菜米最後也丟進去拌熱。',
   k8: '壓力鍋版：材料全部放進去加水蓋過，壓 8 分鐘，洩壓後放半塊咖哩塊攪到化開。',
@@ -3269,7 +3273,17 @@ function rFood() {
         <li style="border:0;padding:2px 0;display:list-item">冷凍綜合蔬菜是好朋友：不會壞、不用洗、不用切</li>
         <li style="border:0;padding:2px 0;display:list-item">全聯常備：即食雞胸、油雞胸、高麗菜絲、板豆腐、茶葉蛋、無糖豆漿、微波白飯</li>
         <li style="border:0;padding:2px 0;display:list-item">懶得洗碗？直接用電鍋內鍋吃 😆</li>
-      </ul></div>` : ''}
+      </ul>
+      <details style="margin-top:10px"><summary><b>🧂 懶人也能變好吃：加一匙就有味道</b></summary>
+      <ul style="margin:6px 0 0 18px;list-style:disc;font-size:14px">
+        <li style="border:0;padding:2px 0;display:list-item"><b>泡菜</b>：丟進電鍋或倒在飯上，酸辣下飯</li>
+        <li style="border:0;padding:2px 0;display:list-item"><b>咖哩塊半塊</b>：任何電鍋菜丟半塊，馬上變咖哩</li>
+        <li style="border:0;padding:2px 0;display:list-item"><b>醬油膏</b>：淋在蒸蛋、豆腐、雞肉上都好吃</li>
+        <li style="border:0;padding:2px 0;display:list-item"><b>韓式辣醬、是拉差、打拋醬</b>：拌飯拌雞胸，一點點就夠味</li>
+        <li style="border:0;padding:2px 0;display:list-item"><b>蒜頭酥、蔥花、黑胡椒、七味粉</b>：撒上去香氣差很多</li>
+        <li style="border:0;padding:2px 0;display:list-item"><b>起司片一片</b>：最後放上去融化，什麼都變好吃 🧀</li>
+      </ul>
+      <p class="muted" style="font-size:13px;margin-top:6px">💡 從本來就愛吃的開始改：火鍋、咖哩、泡菜。份量控制好、多加菜、換成雞肉或豆腐就好，不用硬吃不喜歡的。</p></details></div>` : ''}
     ${toolScene ? `<div class="card" style="background:#E8F4FF;margin-bottom:12px"><b>🔌 今天插哪一台？</b>
       <div class="row" style="gap:6px;margin-top:6px"><button class="chip ${toolSel === 'all' ? 'on' : ''}" data-act="toolSel" data-v="all">全部</button>${Object.entries(TOOLS).filter(([k]) => RECIPES.some(r => r.s === scene && TOOL_OF[r.id] === k)).map(([k, t]) => `<button class="chip ${toolSel === k ? 'on' : ''}" data-act="toolSel" data-v="${k}">${t}</button>`).join('')}</div>
       ${scene === 'cook' ? `<p class="muted" style="font-size:13px;margin-top:8px">💡 一次只插一台的小撇步：電鍋蒸主菜時，青菜或地瓜放上層一起蒸；快煮鍋就一鍋到底，先肉後菜；飯一次煮多一點分裝冷凍，要吃時微波。</p>` : ''}</div>` : ''}
