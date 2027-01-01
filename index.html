@@ -2550,11 +2550,25 @@ const myLook = () => S.profile.look || {};
 const bmsN = () => { const st = S.profile.start, kg = currentKg(); return st && kg ? Math.floor((st - kg + 1e-6) / 10) : 0; };
 const bmsLabel = n => hid() ? '一個大里程碑' : `${n * 10} 公斤`;
 const bmsLost = n => hid() ? '達成一個大里程碑' : `瘦了 ${n * 10} 公斤`;
+// 照片當天的體重：照片本身有記就用，沒有就找前後 3 天內最近的體重紀錄
+function photoKg(x) {
+  if (x.kg) return x.kg;
+  let best = null, gap = 4;
+  for (const w of S.weights) { const g = Math.abs((toDate(w.date) - toDate(x.date)) / 864e5); if (g < gap) { gap = g; best = w.kg; } }
+  return best;
+}
+const bodySorted = () => [...S.body].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+// 第 n 個 10 公斤：起點照（最早一張）＋第一張瘦到那個數字的照片（優先同角度）
+function bmsPair(n) {
+  const all = bodySorted(), base = all[0]; if (!base || !S.profile.start) return { base, shot: null };
+  const cut = S.profile.start - n * 10 + 0.05, ok = all.filter(x => x !== base && photoKg(x) && photoKg(x) <= cut);
+  return { base, shot: ok.find(x => x.angle === base.angle) || ok[0] || null };
+}
 function bmsState() {
   if (!on('bodyms')) return null;
   const n = bmsN(); if (n < 1) return null;
   const r = (S.profile.bodyMs || {})[n]; if (!r || r.done) return null;
-  return { n, d: r.d, shot: S.body.some(x => !x.demo && x.date >= r.d && (!x.kg || x.kg <= S.profile.start - n * 10 + 0.05)) };
+  return { n, d: r.d, shot: !!bmsPair(n).shot };
 }
 function bmsChip() {
   const b = bmsState(); if (!b) return '';
@@ -2570,10 +2584,12 @@ function bmsCheck() {
   for (let i = 1; i < n; i++) if (!M[i]) M[i] = { d: today(), done: true };   // 一次跨過好幾關：只提醒最新那一關
   M[n] = { d: today(), done: false }; save(); setTimeout(renderAll, 0);
   setTimeout(() => modal(`<div class="gmod" style="text-align:center"><div style="font-size:48px">🎉</div><h2>你${bmsLost(n)}！</h2>
-    <p class="muted" style="margin-top:8px">這是很大的一步，真的很厲害。<br>拍一張體態照當紀念吧，拍好之後 App 會幫你和第一張放在一起對照。</p>
+    ${bmsPair(n).shot ? `<p class="muted" style="margin-top:8px">這是很大的一步，真的很厲害。<br>你已經有這時候的體態照了，馬上和第一張放在一起看看吧！</p>
+    <button class="btn pink" data-act="bmsCmp" style="margin-top:14px;width:100%">📸 和第一張對照</button>
+    <button class="btn ghost" data-act="close" style="margin-top:8px;width:100%">晚點再看</button></div>` : `<p class="muted" style="margin-top:8px">這是很大的一步，真的很厲害。<br>拍一張體態照當紀念吧，拍好之後 App 會幫你和第一張放在一起對照。</p>
     <p class="muted" style="font-size:13px;margin-top:8px">同一個地點、同樣光線、同一套衣服，對照起來最準。</p>
     <button class="btn pink" data-act="bmsGo" style="margin-top:14px;width:100%">📷 現在去拍</button>
-    <button class="btn ghost" data-act="close" style="margin-top:8px;width:100%">晚點再拍（首頁會提醒你）</button></div>`), 1200);
+    <button class="btn ghost" data-act="close" style="margin-top:8px;width:100%">晚點再拍（首頁會提醒你）</button></div>`}`), 1200);
 }
 function checkUnlocks() {
   bmsCheck();
@@ -4035,6 +4051,20 @@ function rBody() {
           : `<p class="soft">${pool.length ? '再拍一張，就能看到前後對比 ✨' : '還沒有照片。拍下第一張當作「起點」，之後會很感動的 🌱'}</p>`}
       </div>
     </div>
+    ${on('bodyms') && S.profile.start && all.length ? (() => {
+      const top = Math.max(bmsN(), ...all.map(x => photoKg(x) ? Math.floor((S.profile.start - photoKg(x) + 1e-6) / 10) : 0)), rows = [];
+      for (let n = 1; n <= top; n++) {
+        const pr = bmsPair(n), t = hid() ? `第 ${n} 個里程碑` : `瘦 ${n * 10} 公斤`;
+        rows.push(pr.shot ? `<div style="margin-top:12px"><div class="hrow"><b>🏅 ${t}</b><button class="btn sm ghost" data-act="bmsBig" data-a="${esc(pr.base.id)}" data-b="${esc(pr.shot.id)}">放大對照</button></div>
+          <div class="cmp" style="margin-top:6px">${fig(pr.base)}${fig(pr.shot)}</div>${cmpMeasHtml(pr.base.date, pr.shot.date)}</div>`
+          : `<div class="rw" style="margin-top:12px"><b>🏅 ${t}</b>・已經達成了！還沒有這時候的照片，拍一張就會自動放進來 📸</div>`);
+      }
+      const nx = top + 1, left = currentKg() - (S.profile.start - nx * 10);
+      return `<div class="card mt" id="bmsBox"><div class="hrow"><h2>🏅 每 10 公斤對照</h2><span class="muted">${top ? `${top} 個` : ''}</span></div>
+        <p class="muted" style="margin-top:4px">照片當天的體重一瘦到 10、20、30 公斤，就會自動和第一張放在一起。之前拍的照片也算。</p>
+        ${rows.join('') || `<p class="soft" style="margin-top:10px">還沒到第一個 10 公斤，先把第一張當起點就好 🌱</p>`}
+        ${left > 0 ? `<p class="muted" style="margin-top:12px;font-size:13px">下一站：${hid() ? `第 ${nx} 個里程碑` : `瘦 ${nx * 10} 公斤，還差 ${fmt(left)} kg`} 💪</p>` : ''}
+      </div>`; })() : ''}
     <div class="card mt">
       <div class="hrow"><h2>體態時間軸</h2><span class="muted">${all.length} 張</span></div>
       ${all.length ? `<div class="bgrid">${all.slice().reverse().map(x => `<div class="bcard">${bodyImg(x, md(x.date) + ' 體態照')}
@@ -5230,13 +5260,14 @@ const ACT = {
   bmsGo() { closeModal(); location.hash = '#body'; },
   bmsSkip(b, e) { const n = bmsN(); if (S.profile.bodyMs?.[n]) S.profile.bodyMs[n].done = true; save(); renderAll(); toast('好，之後想拍隨時都可以 💗'); },
   bmsCmp() {
-    const n = bmsN(), all = [...S.body].filter(x => !x.demo).sort((a, c) => a.date.localeCompare(c.date) || a.id.localeCompare(c.id));
-    const last = all.at(-1), same = all.filter(x => x.angle === last?.angle), first = (same.length > 1 ? same : all)[0];
+    closeModal();
+    const n = bmsN(), pr = bmsPair(n), first = pr.base, last = pr.shot;
     if (S.profile.bodyMs?.[n]) S.profile.bodyMs[n].done = true; save();
     if (first && last && first !== last) { cmpAngle = 'all'; cmpA = first.id; cmpB = last.id; }
     location.hash = '#body'; renderAll();
-    setTimeout(() => toast(first && first !== last ? '左邊是第一張，右邊是最新的紀念照 ✨' : '這是你的第一張體態照，之後就能對照了 📸'), 400);
+    setTimeout(() => { toast(first && last ? '左邊是第一張，右邊是紀念照 ✨' : '這是你的第一張體態照，之後就能對照了 📸'); $('#bmsBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
   },
+  bmsBig(b) { cmpAngle = 'all'; cmpA = b.dataset.a; cmpB = b.dataset.b; renderAll(); setTimeout(() => $('.cmp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); },
   cmpQuick(b) {
     const all = [...S.body].sort((a, c) => a.date.localeCompare(c.date) || a.id.localeCompare(c.id));
     const pool = cmpAngle === 'all' ? all : all.filter(x => x.angle === cmpAngle);
