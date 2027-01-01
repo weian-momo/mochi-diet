@@ -1560,7 +1560,7 @@ const FEATS = [
   ['記錄', [['period', '🩸 生理期紀錄＋溫柔週'], ['sleep', '😴 睡眠紀錄'], ['waist', '📏 腰圍'], ['meas', '📐 全身尺寸'], ['inbody', '📊 InBody'], ['protein', '💪 蛋白質計算']]],
   ['吃', [['pick', '🤔 不知道吃什麼'], ['eatout', '👨‍👩‍👧 跟家人外食怎麼點'], ['dessert', '🍮 低脂甜點教室'], ['supp', '💊 保健食品'], ['shop', '🛒 購物清單'], ['prep', '🍱 週日備餐計畫'], ['staple', '🧊 冰箱常備清單'], ['drink', '🧋 手搖飲小抄']]],
   ['動', [['gym', '🏋️ 運動計畫卡'], ['sweat', '💦 爆汗美照']]],
-  ['心情和獎勵', [['events', '📅 大日子倒數'], ['wardrobe', '🎀 麻糬衣櫃'], ['rewards', '🎁 我的獎勵'], ['joy', '🫙 好事罐'], ['sosi', '😤 爆食怪觀察日記']]]
+  ['心情和獎勵', [['events', '📅 大日子倒數'], ['bodyms', '📸 每瘦 10 公斤拍照提醒'], ['wardrobe', '🎀 麻糬衣櫃'], ['rewards', '🎁 我的獎勵'], ['joy', '🫙 好事罐'], ['sosi', '😤 爆食怪觀察日記']]]
 ];
 const on = k => !(S.profile.off || []).includes(k);
 function featCard() {
@@ -2546,7 +2546,37 @@ function rewardCard() {
 let pendingRw = null;
 const myLook = () => S.profile.look || {};
 // 新解鎖的東西：跳一次提示
+// 📸 每瘦 10 公斤：提醒拍體態照，拍好後一鍵和第一張對照
+const bmsN = () => { const st = S.profile.start, kg = currentKg(); return st && kg ? Math.floor((st - kg + 1e-6) / 10) : 0; };
+const bmsLabel = n => hid() ? '一個大里程碑' : `${n * 10} 公斤`;
+const bmsLost = n => hid() ? '達成一個大里程碑' : `瘦了 ${n * 10} 公斤`;
+function bmsState() {
+  if (!on('bodyms')) return null;
+  const n = bmsN(); if (n < 1) return null;
+  const r = (S.profile.bodyMs || {})[n]; if (!r || r.done) return null;
+  return { n, d: r.d, shot: S.body.some(x => !x.demo && x.date >= r.d && (!x.kg || x.kg <= S.profile.start - n * 10 + 0.05)) };
+}
+function bmsChip() {
+  const b = bmsState(); if (!b) return '';
+  return b.shot
+    ? `<div class="pchip evchip" data-act="bmsCmp" role="button">📸 ${bmsLabel(b.n)}紀念照拍好了！點這裡和第一張對照，看看哪裡變了 <span class="muted">→</span></div>`
+    : `<div class="pchip evchip" data-act="bmsGo" role="button">🎉 ${bmsLost(b.n)}！拍一張體態照當紀念，拍好會幫你和第一張對照 📸 <span class="muted">→</span> <button class="linkbtn muted" data-act="bmsSkip" style="float:right">之後再說</button></div>`;
+}
+function bmsCheck() {
+  if (!on('bodyms')) return;
+  const n = bmsN(); if (n < 1) return;
+  const M = S.profile.bodyMs = S.profile.bodyMs || {};
+  if (M[n]) return;
+  for (let i = 1; i < n; i++) if (!M[i]) M[i] = { d: today(), done: true };   // 一次跨過好幾關：只提醒最新那一關
+  M[n] = { d: today(), done: false }; save(); setTimeout(renderAll, 0);
+  setTimeout(() => modal(`<div class="gmod" style="text-align:center"><div style="font-size:48px">🎉</div><h2>你${bmsLost(n)}！</h2>
+    <p class="muted" style="margin-top:8px">這是很大的一步，真的很厲害。<br>拍一張體態照當紀念吧，拍好之後 App 會幫你和第一張放在一起對照。</p>
+    <p class="muted" style="font-size:13px;margin-top:8px">同一個地點、同樣光線、同一套衣服，對照起來最準。</p>
+    <button class="btn pink" data-act="bmsGo" style="margin-top:14px;width:100%">📷 現在去拍</button>
+    <button class="btn ghost" data-act="close" style="margin-top:8px;width:100%">晚點再拍（首頁會提醒你）</button></div>`), 1200);
+}
 function checkUnlocks() {
+  bmsCheck();
   const st0 = lookStats(), rwNew = (S.profile.rewards || []).filter(r => !r.reached && rwVal(r, st0) >= r.target);
   if (rwNew.length) { rwNew.forEach(r => r.reached = today()); save(); setTimeout(() => toast(`🎉 獎勵達成：${rwNew[0].gift}！去「收藏」頁按「我領了」`), 2600); }
   const st = st0, got = LOOKS.filter(x => lookOK(x, st)).map(x => x.id), known = S.profile.lookKnown;
@@ -2683,6 +2713,7 @@ function rDashSimple() {
     ${welcomeCard()}
     ${on('period') ? periodDashCard() : ''}
     ${on('events') ? evChip() : ''}
+    ${bmsChip()}
     ${eatFirstCard()}
     ${backupNudge()}
     ${hasDemo ? `<div class="demo"><span>👀 這是過去 10 天的假資料，讓你先看看效果。</span><button class="btn sm" data-act="askClearDemo">一鍵清空假資料重新開始</button></div>` : ''}
@@ -2714,6 +2745,7 @@ function rDashFull() {
     ${welcomeCard()}
     ${on('period') ? periodDashCard() : ''}
     ${on('events') ? evChip() : ''}
+    ${bmsChip()}
     ${gradCard()}
     ${eatFirstCard()}
     ${backupNudge()}`}
@@ -3972,6 +4004,7 @@ function rBody() {
   $('#v-body').innerHTML = `
     <div class="grid g2">
       <div class="card">
+        ${(() => { const b = bmsState(); return b && !b.shot ? `<div class="pchip evchip" style="margin-bottom:10px">🎉 ${bmsLost(b.n)}的紀念照！拍好之後首頁會出現「和第一張對照」</div>` : ''; })()}
         <h2>拍一張體態照</h2>
         <p class="muted" style="margin:4px 0 12px">每 2～4 週拍一次就好。同一個地點、同樣光線、同一套衣服，前後比較最準。</p>
         <span class="lbl">角度</span>
@@ -5193,6 +5226,16 @@ const ACT = {
     if (cmpAngle !== 'all' && x.angle !== cmpAngle) cmpAngle = 'all';   // 換到「全部」才看得到這張
     if (b.dataset.side === 'a') cmpA = x.id; else cmpB = x.id;
     renderAll(); $('.cmp')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); toast(`放到${b.dataset.side === 'a' ? '左' : '右'}邊了 📸`);
+  },
+  bmsGo() { closeModal(); location.hash = '#body'; },
+  bmsSkip(b, e) { const n = bmsN(); if (S.profile.bodyMs?.[n]) S.profile.bodyMs[n].done = true; save(); renderAll(); toast('好，之後想拍隨時都可以 💗'); },
+  bmsCmp() {
+    const n = bmsN(), all = [...S.body].filter(x => !x.demo).sort((a, c) => a.date.localeCompare(c.date) || a.id.localeCompare(c.id));
+    const last = all.at(-1), same = all.filter(x => x.angle === last?.angle), first = (same.length > 1 ? same : all)[0];
+    if (S.profile.bodyMs?.[n]) S.profile.bodyMs[n].done = true; save();
+    if (first && last && first !== last) { cmpAngle = 'all'; cmpA = first.id; cmpB = last.id; }
+    location.hash = '#body'; renderAll();
+    setTimeout(() => toast(first && first !== last ? '左邊是第一張，右邊是最新的紀念照 ✨' : '這是你的第一張體態照，之後就能對照了 📸'), 400);
   },
   cmpQuick(b) {
     const all = [...S.body].sort((a, c) => a.date.localeCompare(c.date) || a.id.localeCompare(c.id));
